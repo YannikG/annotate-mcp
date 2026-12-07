@@ -16,7 +16,8 @@ public sealed record DocumentDetail(
     IReadOnlyList<PlanRevision> Revisions,
     bool Archived,
     bool ReadOnly,
-    IReadOnlyList<string> LockedBlockKeys);
+    IReadOnlyList<string> LockedBlockKeys,
+    FolderId? FolderId = null);
 
 public sealed record DocumentRevisionDetail(
     RevisionId RevisionId,

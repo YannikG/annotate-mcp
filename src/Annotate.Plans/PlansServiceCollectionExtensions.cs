@@ -27,6 +27,9 @@ public static class PlansServiceCollectionExtensions
         services.AddSingleton<IDocuments>(provider => new DocumentSubmitter(
             provider.GetRequiredService<IDbContextFactory<PlansDbContext>>(),
             provider.GetRequiredService<ImageStore>()));
+        services.AddSingleton<IFolders>(provider => new FolderCatalog(
+            provider.GetRequiredService<IDbContextFactory<PlansDbContext>>(),
+            provider.GetRequiredService<ImageStore>()));
         return services;
     }
 }

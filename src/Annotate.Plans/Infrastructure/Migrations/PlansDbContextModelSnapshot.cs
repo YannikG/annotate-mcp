@@ -49,6 +49,11 @@ namespace Annotate.Plans.Migrations
                         .HasColumnType("TEXT")
                         .HasColumnName("created_at");
 
+                    b.Property<string>("FolderId")
+                        .HasMaxLength(36)
+                        .HasColumnType("TEXT")
+                        .HasColumnName("folder_id");
+
                     b.Property<string>("ProjectId")
                         .IsRequired()
                         .HasMaxLength(36)
@@ -76,9 +81,44 @@ namespace Annotate.Plans.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("FolderId");
+
                     b.HasIndex("ProjectId");
 
                     b.ToTable("documents", (string)null);
+                });
+
+            modelBuilder.Entity("Annotate.Plans.Domain.Folder", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasMaxLength(36)
+                        .HasColumnType("TEXT")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("TEXT")
+                        .HasColumnName("name");
+
+                    b.Property<string>("ParentId")
+                        .HasMaxLength(36)
+                        .HasColumnType("TEXT")
+                        .HasColumnName("parent_id");
+
+                    b.Property<string>("ProjectId")
+                        .IsRequired()
+                        .HasMaxLength(36)
+                        .HasColumnType("TEXT")
+                        .HasColumnName("project_id");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ParentId");
+
+                    b.HasIndex("ProjectId");
+
+                    b.ToTable("folders", (string)null);
                 });
 
             modelBuilder.Entity("Annotate.Plans.Domain.ImageVersion", b =>
@@ -372,6 +412,25 @@ namespace Annotate.Plans.Migrations
 
             modelBuilder.Entity("Annotate.Plans.Domain.Document", b =>
                 {
+                    b.HasOne("Annotate.Plans.Domain.Folder", null)
+                        .WithMany()
+                        .HasForeignKey("FolderId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("Annotate.Plans.Domain.Project", null)
+                        .WithMany()
+                        .HasForeignKey("ProjectId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Annotate.Plans.Domain.Folder", b =>
+                {
+                    b.HasOne("Annotate.Plans.Domain.Folder", null)
+                        .WithMany()
+                        .HasForeignKey("ParentId")
+                        .OnDelete(DeleteBehavior.Cascade);
+
                     b.HasOne("Annotate.Plans.Domain.Project", null)
                         .WithMany()
                         .HasForeignKey("ProjectId")

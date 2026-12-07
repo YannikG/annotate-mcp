@@ -12,6 +12,8 @@ internal sealed class PlansDbContext(DbContextOptions<PlansDbContext> options) :
 
     public DbSet<Document> Documents => Set<Document>();
 
+    public DbSet<Folder> Folders => Set<Folder>();
+
     public DbSet<Revision> Revisions => Set<Revision>();
 
     public DbSet<StoredBlock> Blocks => Set<StoredBlock>();

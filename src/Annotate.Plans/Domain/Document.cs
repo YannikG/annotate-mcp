@@ -18,6 +18,8 @@ internal sealed class Document
 
     public DateTimeOffset? ReadOnlyAt { get; private set; }
 
+    public string? FolderId { get; private set; }
+
     public Document(
         string id,
         string projectId,
@@ -42,6 +44,8 @@ internal sealed class Document
     public void Restore() => ArchivedAt = null;
 
     public void SetReadOnly(DateTimeOffset? at) => ReadOnlyAt = at;
+
+    public void File(string? folderId) => FolderId = folderId;
 
     private Document()
     {

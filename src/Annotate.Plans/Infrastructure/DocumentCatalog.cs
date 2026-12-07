@@ -76,22 +76,10 @@ internal sealed class DocumentCatalog(IDbContextFactory<PlansDbContext> contexts
             return new DocumentChange.Refused("Document was not found.");
         }
 
-        List<Revision> revisions = await db.Revisions
-            .Where(revision => revision.DocumentId == document.Id)
-            .OrderBy(revision => revision.Number)
-            .ToListAsync(cancellationToken);
-        foreach (Revision revision in revisions)
-        {
-            revision.DetachParent();
-        }
-
+        DocumentRemoval.Staged staged = await DocumentRemoval.StageAsync(db, [document.Id], cancellationToken);
         await db.SaveChangesAsync(cancellationToken);
-        List<string> hashes = await ImageStore.HashesForAsync(db, [], [document.Id], cancellationToken);
-        await ImageStore.RemoveAsync(db, [], [document.Id], cancellationToken);
-        db.Documents.Remove(document);
-        await db.SaveChangesAsync(cancellationToken);
-        await images.ReleaseAsync(hashes, cancellationToken);
-        return new DocumentChange.Done(revisions.Select(revision => revision.Id).ToArray());
+        await images.ReleaseAsync(staged.Hashes, cancellationToken);
+        return new DocumentChange.Done(staged.RevisionIds);
     }
 
     public async Task<DocumentChange> SetReadOnlyAsync(DocumentId id, bool makeReadOnly, CancellationToken cancellationToken)
@@ -197,7 +185,8 @@ internal sealed class DocumentCatalog(IDbContextFactory<PlansDbContext> contexts
                 new Attribution(row.Agent, row.Model, row.ClientName, row.ClientVersion))).ToArray(),
             document.ArchivedAt is not null,
             document.ReadOnlyAt is not null,
-            locks);
+            locks,
+            document.FolderId is null ? null : new FolderId(document.FolderId));
     }
 
     public async Task<DocumentRevisionDetail?> RevisionAsync(RevisionId id, CancellationToken cancellationToken)
