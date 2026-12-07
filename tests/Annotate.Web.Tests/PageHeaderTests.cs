@@ -51,7 +51,7 @@ public sealed class PageHeaderTests
             Assert.Equal("/review/review-rev-2", actions.QuerySelector("a[data-continue-review]")!.GetAttribute("href"));
             Assert.NotNull(actions.QuerySelector("[data-overflow-trigger]"));
             Assert.Equal(
-                ["Archive", "Delete"],
+                ["Download Markdown", "Archive", "Delete"],
                 actions.QuerySelectorAll("[role='menuitem']").Select(item => item.TextContent.Trim()));
             Assert.NotNull(actions.QuerySelector("[data-panel-trigger='contents']"));
             Assert.NotNull(actions.QuerySelector("[data-panel-trigger='annotations']"));
@@ -61,7 +61,7 @@ public sealed class PageHeaderTests
     }
 
     [Fact]
-    public void DocumentOverflowHoldsMakeReadOnlyMoveArchiveAndDelete()
+    public void DocumentOverflowHoldsDownloadMarkdownMakeReadOnlyMoveArchiveAndDelete()
     {
         FakePlans plans = new();
         FakeDocuments documents = new();
@@ -79,7 +79,7 @@ public sealed class PageHeaderTests
         {
             IElement actions = page.Find("[data-page-header] [data-page-actions]");
             Assert.Equal(
-                ["Make read-only", "Move", "Archive", "Delete"],
+                ["Download Markdown", "Make read-only", "Move", "Archive", "Delete"],
                 actions.QuerySelectorAll("[role='menuitem']").Select(item => item.TextContent.Trim()));
             Assert.NotNull(actions.QuerySelector("[data-download-report]"));
             Assert.Equal("v1 · 01 Oct 2026", MetaLine(page.Find("[data-meta]")));

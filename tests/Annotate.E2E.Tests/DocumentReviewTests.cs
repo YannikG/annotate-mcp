@@ -58,6 +58,8 @@ public sealed class DocumentReviewTests(AnnotateSite site)
         await Expect(trigger).ToBeFocusedAsync();
 
         await page.Keyboard.PressAsync("ArrowDown");
+        await Expect(page.Locator("[data-download-markdown]")).ToHaveAttributeAsync("data-active", "true");
+        await page.Keyboard.PressAsync("ArrowDown");
         await Expect(page.Locator("[data-read-only-document]")).ToHaveAttributeAsync("data-active", "true");
         await page.Keyboard.PressAsync("Enter");
 

@@ -16,7 +16,7 @@
 }
 else if (model is not null)
 {
-    <PlanView Model="model" RevisionChanged="Choose" DownloadReport="DownloadReport"
+    <PlanView Model="model" RevisionChanged="Choose" DownloadReport="DownloadReport" DownloadMarkdown="DownloadMarkdown"
         Archive="Archive" Restore="Restore" Delete="Delete" />
 }
 
@@ -164,6 +164,17 @@ else if (model is not null)
                 selected.Markdown,
                 images: await ImageSources.ForAsync(Services, selected.Markdown, CancellationToken.None)),
             "plan.html");
+        model = model with { ReportError = download.Saved ? null : download.Error };
+    }
+
+    private async Task DownloadMarkdown()
+    {
+        if (model?.Selected is not { } selected)
+        {
+            return;
+        }
+
+        ReportDownload download = await RevisionExport.SaveAsync(Report, Services, "plan", selected.Markdown);
         model = model with { ReportError = download.Saved ? null : download.Error };
     }
 

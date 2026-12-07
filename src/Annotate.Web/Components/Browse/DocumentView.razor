@@ -52,6 +52,7 @@ else if (mode == Mode.Delete)
     [Parameter] public EventCallback ClearReadOnly { get; set; }
     [Parameter] public EventCallback Move { get; set; }
     [Parameter] public EventCallback DownloadReport { get; set; }
+    [Parameter] public EventCallback DownloadMarkdown { get; set; }
     [Parameter] public EventCallback<string> RevisionChanged { get; set; }
 
     private Mode mode;
@@ -71,6 +72,7 @@ else if (mode == Mode.Delete)
 
     private MenuItem[] Items =>
     [
+        new("download-markdown", "Download Markdown"),
         Model.ReadOnly ? new("edit-document", "Make editable") : new("read-only-document", "Make read-only"),
         new("move-document", "Move"),
         Model.Archived ? new("restore", "Restore") : new("archive", "Archive"),
@@ -91,6 +93,7 @@ else if (mode == Mode.Delete)
             "read-only-document" => MarkReadOnly.InvokeAsync(),
             "edit-document" => ClearReadOnly.InvokeAsync(),
             "move-document" => Move.InvokeAsync(),
+            "download-markdown" => DownloadMarkdown.InvokeAsync(),
             _ => Task.CompletedTask,
         };
     }

@@ -6,6 +6,8 @@ internal sealed class RecordingReport : IReportScript
 {
     public List<DownloadedReport> Downloads { get; } = [];
 
+    public List<DownloadedFile> Files { get; } = [];
+
     public string? Failure { get; set; }
 
     public TaskCompletionSource<ReportDownload>? Gate { get; set; }
@@ -28,6 +30,13 @@ internal sealed class RecordingReport : IReportScript
             Failure is null ? new ReportDownload(true, "") : new ReportDownload(false, Failure));
     }
 
+    public Task<ReportDownload> DownloadFileAsync(byte[] bytes, string fileName, string contentType)
+    {
+        Files.Add(new DownloadedFile(bytes, fileName, contentType));
+        return Task.FromResult(
+            Failure is null ? new ReportDownload(true, "") : new ReportDownload(false, Failure));
+    }
+
     public Task CloseAsync()
     {
         DecisionRecordedBeforeClose = DecisionRecorded?.Invoke() ?? false;
@@ -37,3 +46,5 @@ internal sealed class RecordingReport : IReportScript
 }
 
 internal sealed record DownloadedReport(string Html, string FileName);
+
+internal sealed record DownloadedFile(byte[] Bytes, string FileName, string ContentType);
