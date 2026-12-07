@@ -96,7 +96,8 @@ else if (model is not null)
             revisions,
             selectedId,
             await Body(selectedId),
-            Folders: trail);
+            Folders: trail,
+            DocumentId: document.DocumentId.Value);
     }
 
     private async Task Choose(string revisionId)

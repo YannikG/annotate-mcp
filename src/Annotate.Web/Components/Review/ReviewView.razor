@@ -13,6 +13,10 @@
             }
             <PanelToggle PanelKey="annotations" Title="Annotations" DesktopToggle="PanelsCollapsed" OnClick="OpenAnnotations" />
             <CopyIds PlanId="@Model.PlanId" ReviewId="@Model.ReviewId" />
+            @if (Model.ChangesHref is not null)
+            {
+                <Button Href="@Model.ChangesHref" data-view-changes>View changes</Button>
+            }
             @if (Model.ExitHref is not null)
             {
                 <Button Href="@Model.ExitHref" data-exit-review>Exit review mode</Button>

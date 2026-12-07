@@ -16,7 +16,7 @@ namespace Annotate.Web.Tests;
 public sealed class RevisionPageTests
 {
     [Fact]
-    public void RevisionShowsBlockTextPositionsAndChanges()
+    public void RevisionShowsItsTextWithoutAChangesPanel()
     {
         const string Markdown = "alpha\nbeta\ngamma\n";
         FakePlans plans = new();
@@ -44,14 +44,7 @@ public sealed class RevisionPageTests
             Assert.Contains("alpha", page.Find("[data-plan]").TextContent, StringComparison.Ordinal);
             Assert.Contains("beta", page.Find("[data-plan]").TextContent, StringComparison.Ordinal);
             Assert.Contains("gamma", page.Find("[data-plan]").TextContent, StringComparison.Ordinal);
-            IReadOnlyList<IElement> items = page.FindAll("[data-changes] li");
-            Assert.Equal(3, items.Count);
-            Assert.Equal("Added", items[0].GetAttribute("data-change"));
-            Assert.Contains("alpha", items[0].TextContent, StringComparison.Ordinal);
-            Assert.Equal("Changed", items[1].GetAttribute("data-change"));
-            Assert.Contains("beta", items[1].TextContent, StringComparison.Ordinal);
-            Assert.Equal("Unchanged", items[2].GetAttribute("data-change"));
-            Assert.Contains("gamma", items[2].TextContent, StringComparison.Ordinal);
+            Assert.Empty(page.FindAll("[data-revision-changes]"));
             Assert.Empty(page.FindAll("pre"));
         });
     }

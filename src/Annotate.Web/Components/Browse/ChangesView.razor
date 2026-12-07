@@ -1,0 +1,44 @@
+@* Two revisions side by side: the section tree on the left, the selected section's diff on the right. *@
+@using System.Globalization
+@inject NavigationManager Navigation
+
+<div class="frame">
+    <PageHeader Title="@Model.Subject.Title" ProjectId="@Model.Subject.ProjectId" ProjectName="@Model.Subject.ProjectName" Folders="Model.Subject.Folders">
+        <Meta>Changes from v@(Model.From) to v@(Model.To)</Meta>
+        <Actions>
+            <Select Label="From" Value="@Model.From.ToString(CultureInfo.InvariantCulture)" Options="Options" ValueChanged="ChooseFrom" data-compare-from />
+            <Select Label="To" Value="@Model.To.ToString(CultureInfo.InvariantCulture)" Options="Options" ValueChanged="ChooseTo" data-compare-to />
+            <Button Href="@Model.Subject.BasePath" data-close-changes>Back to @Model.Subject.Kind</Button>
+        </Actions>
+    </PageHeader>
+    @if (Model.Selected == 0)
+    {
+        <EmptyState Title="Neither revision has any text." />
+    }
+    else
+    {
+        <div class="changes" data-changes>
+            <SectionTree Model="Model" />
+            <SectionDiff Section="Model.Sections[Model.Selected - 1]" From="Model.From" To="Model.To" />
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public ChangesViewModel Model { get; set; } = default!;
+
+    private SelectOption[] Options => Model.Subject.Revisions
+        .Select(revision => new SelectOption(revision.Number.ToString(CultureInfo.InvariantCulture), Label(revision)))
+        .ToArray();
+
+    private static string Label(PlanRevision revision) => string.Join(
+        " · ",
+        new[] { $"v{revision.Number}", revision.Attribution?.Agent, revision.Attribution?.Model }
+            .Where(part => !string.IsNullOrWhiteSpace(part)));
+
+    private void ChooseFrom(string value) => Go(int.Parse(value, CultureInfo.InvariantCulture), Model.To);
+
+    private void ChooseTo(string value) => Go(Model.From, int.Parse(value, CultureInfo.InvariantCulture));
+
+    private void Go(int from, int to) => Navigation.NavigateTo(RevisionChanges.Href(Model.Subject.BasePath, from, to));
+}

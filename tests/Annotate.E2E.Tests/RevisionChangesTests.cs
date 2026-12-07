@@ -1,0 +1,40 @@
+using System.Text.RegularExpressions;
+
+using Microsoft.Playwright;
+
+using static Microsoft.Playwright.Assertions;
+
+namespace Annotate.E2E.Tests;
+
+[Collection(SharedSite.Name)]
+public sealed class RevisionChangesTests(AnnotateSite site)
+{
+    [Fact]
+    public async Task ViewChangesMarksTheSectionsAndHighlightsTheChangedWord()
+    {
+        Submitted first = await site.Mcp.SubmitPlanAsync(
+            "# Storage\n\nKeep one SQLite file.\n\n# Rollout\n\nShip on Monday.\n");
+        Submitted second = await site.Mcp.SubmitPlanAsync(
+            "# Storage\n\nKeep one SQLite file.\n\n# Rollout\n\nShip on Friday.\n\n# Monitoring\n\nWatch the error rate.\n",
+            previousReviewId: first.ReviewId);
+        IPage page = await site.OpenAsync("/plans/" + second.OwnerId);
+
+        await page.Locator("[data-page-actions] [data-view-changes]").ClickAsync();
+
+        await Expect(page).ToHaveURLAsync(new Regex(Regex.Escape("/plans/" + second.OwnerId + "/changes?to=2") + "$"));
+        ILocator files = page.Locator("[data-section-tree] [data-section]");
+        await Expect(files.Locator(".changes-name")).ToHaveTextAsync(["Storage", "Rollout", "Monitoring"]);
+        await Expect(page.Locator("[data-section-tree] [data-change='modified'] .changes-name")).ToHaveTextAsync("Rollout");
+        await Expect(page.Locator("[data-section-tree] [data-change='added'] .changes-name")).ToHaveTextAsync("Monitoring");
+        await Expect(page.Locator("[data-unchanged-group] summary")).ToHaveTextAsync("1 unchanged");
+        await Expect(page.Locator("[data-section-diff] h2")).ToHaveTextAsync("Rollout");
+        await Expect(page.Locator("[data-side='old'] [data-word]")).ToHaveTextAsync("Monday");
+        await Expect(page.Locator("[data-side='new'] [data-word]")).ToHaveTextAsync("Friday");
+
+        await page.Locator("[data-section-tree] [data-change='added']").FocusAsync();
+        await page.Keyboard.PressAsync("Enter");
+
+        await Expect(page.Locator("[data-section-diff] h2")).ToHaveTextAsync("Monitoring");
+        await Expect(page).ToHaveURLAsync(new Regex(Regex.Escape("?from=1&to=2&section=") + "\\d$"));
+    }
+}

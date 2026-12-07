@@ -5,6 +5,10 @@
             <Badges><DocumentStateBadges ReviewOpen="@(Model.PendingReviewId is not null)" ReadOnly="@Model.ReadOnly" Archived="@Model.Archived" /></Badges>
             <Controls>
                 <RevisionPicker Revisions="Model.Revisions" SelectedId="@Model.SelectedId" RevisionChanged="RevisionChanged" />
+                @if (Model.Selected.Number > 1 && Model.DocumentId is not null)
+                {
+                    <Button Href="@($"/documents/{Model.DocumentId}/changes?to={Model.Selected.Number}")" data-view-changes>View changes</Button>
+                }
                 <Button data-download-report OnClick="DownloadReport">Download report</Button>
             </Controls>
             <Actions>

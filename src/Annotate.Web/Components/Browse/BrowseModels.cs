@@ -51,10 +51,11 @@ public sealed record DocumentViewModel(
     RevisionViewModel? Selected,
     string? Error = null,
     string? ReportError = null,
-    IReadOnlyList<Annotate.Plans.Application.FolderSummary>? Folders = null);
+    IReadOnlyList<Annotate.Plans.Application.FolderSummary>? Folders = null,
+    string? DocumentId = null);
 
 public sealed record RevisionViewModel(
-    int Number, IReadOnlyList<BlockRow> Blocks, string Markdown = "",
+    int Number, IReadOnlyList<string> BlockKeys, string Markdown = "",
     IReadOnlyList<Annotate.Reviews.Application.Annotation>? Annotations = null,
     string? Summary = null, string? StoryUrl = null, string? AcceptanceCriteria = null,
     bool Approved = false,
@@ -63,4 +64,20 @@ public sealed record RevisionViewModel(
     string? ReviewId = null,
     DateTimeOffset? CreatedAt = null);
 
-public sealed record BlockRow(string Text, int Start, int End, string Change, string Key = "", bool Locked = false);
+/// <summary>What a changes page compares: a plan or a document, its address, and its revisions by number.</summary>
+public sealed record ChangesSubject(
+    string Title,
+    string Kind,
+    string BasePath,
+    string? ProjectId,
+    string? ProjectName,
+    IReadOnlyList<Annotate.Plans.Application.FolderSummary>? Folders,
+    IReadOnlyList<Annotate.Plans.Application.PlanRevision> Revisions);
+
+/// <summary>Selected is the 1-based section shown beside the tree, or 0 when neither revision has text.</summary>
+public sealed record ChangesViewModel(
+    ChangesSubject Subject,
+    int From,
+    int To,
+    IReadOnlyList<Annotate.Plans.Application.ComparedSection> Sections,
+    int Selected);

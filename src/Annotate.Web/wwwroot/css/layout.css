@@ -325,27 +325,6 @@
     margin-bottom: 1.25rem;
 }
 
-.revision-changes {
-    margin-top: var(--space-5);
-    border: 1px solid var(--line);
-    border-radius: var(--radius-lg);
-    background: var(--surface);
-}
-
-.revision-changes > summary {
-    padding: var(--space-4);
-    font-weight: var(--weight-medium);
-    cursor: pointer;
-}
-
-.revision-changes[open] > summary {
-    border-bottom: 1px solid var(--line);
-}
-
-.revision-changes-body {
-    padding: var(--space-4);
-}
-
 /* Review actions row — inline on desktop, one Actions flyout below 1100px. */
 
 .nav-right {

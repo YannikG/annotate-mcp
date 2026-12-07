@@ -5,6 +5,10 @@
             <Badges><PlanBadges Model="Model" /></Badges>
             <Controls>
                 <RevisionPicker Revisions="Model.Revisions" SelectedId="@Model.SelectedId" RevisionChanged="RevisionChanged" />
+                @if (Model.Selected.Number > 1 && Model.Selected.PlanId is not null)
+                {
+                    <Button Href="@($"/plans/{Model.Selected.PlanId}/changes?to={Model.Selected.Number}")" data-view-changes>View changes</Button>
+                }
                 @if (Model.Selected.Approved)
                 {
                     <Button data-download-report OnClick="DownloadReport">Download report</Button>
