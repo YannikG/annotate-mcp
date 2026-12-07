@@ -2,7 +2,7 @@
     <Badges>@Badges</Badges>
     <Meta><RevisionMeta Number="Model.Number" Attribution="Model.Attribution" CreatedAt="Model.CreatedAt" /></Meta>
     <Actions>
-        @if (ParsedPlans.HasHeadings(Model.Markdown))
+        @if (ParsedPlans.HasContents(Model.Markdown))
         {
             <PanelToggle PanelKey="contents" Title="Contents" Side="left" />
         }

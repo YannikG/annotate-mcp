@@ -157,10 +157,11 @@
 
   document.addEventListener("click", (event) => {
     const target = event.target instanceof Element ? event.target : null;
-    const action = target?.closest("[data-contents] a, [data-prompt]");
+    const action = target?.closest("[data-contents] a, [data-prompt], [data-ref-link]");
     const panel = action?.closest("[data-side-panel]");
     if (panel?.matches(":popover-open")) panel.hidePopover();
-    if (action?.matches("[data-contents] a") && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
+    // Contents, citation, and cross-reference links scroll the main column, which is the scroll container.
+    if (action?.matches("[data-contents] a, [data-ref-link]") && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
       const url = new URL(action.href);
       const heading = document.getElementById(decodeURIComponent(url.hash.slice(1)));
       const main = heading?.closest(".shell > main");

@@ -1,0 +1,72 @@
+/* References — IEEE-style numbering in rendered plan Markdown: citation and cross-reference links, figure and
+   table captions, and the References list at the end. Everything hangs off [data-plan]. */
+
+[data-plan] .number-link {
+    color: var(--accent-ink);
+    text-decoration: none;
+    font-variant-numeric: tabular-nums;
+}
+
+[data-plan] .number-link:hover {
+    text-decoration: underline;
+}
+
+[data-plan] .caption {
+    margin: var(--space-2) 0 var(--space-5);
+    color: var(--muted);
+    font-size: var(--text-sm);
+    text-align: center;
+}
+
+[data-plan] .caption[data-caption="table"] {
+    margin: var(--space-5) 0 var(--space-2);
+}
+
+[data-plan] .caption-label {
+    color: var(--ink);
+    font-weight: var(--weight-semibold);
+}
+
+[data-plan] .caption[data-caption="table"] .caption-label {
+    display: block;
+    letter-spacing: 0.04em;
+}
+
+[data-plan] .references {
+    margin-top: var(--space-7);
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--line);
+}
+
+[data-plan] .reference-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+[data-plan] .reference {
+    display: flex;
+    gap: var(--space-3);
+    margin-block: var(--space-2);
+    padding: var(--space-1) var(--space-2);
+    border-radius: var(--radius-sm);
+    font-size: var(--text-sm);
+}
+
+[data-plan] .reference:target,
+[data-plan] .caption:target,
+[data-plan] .mermaid-block:target,
+[data-plan] p:target {
+    background: var(--accent-soft);
+}
+
+[data-plan] .reference-label {
+    flex: none;
+    min-width: var(--space-6);
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+}
+
+[data-plan] .reference-text {
+    min-width: 0;
+}

@@ -1,0 +1,30 @@
+@* A visible number or caption label stands in for hidden source text. When an annotation covers that source,
+   the label carries the mark, because the hidden text itself cannot show it. *@
+@if (kinds is null)
+{
+    @ChildContent
+}
+else
+{
+    <mark class="annotation-mark" data-annotation-kinds="@kinds" title="@comments">@ChildContent</mark>
+}
+
+@code {
+    [Parameter, EditorRequired] public int Ordinal { get; set; }
+    [Parameter, EditorRequired] public int Start { get; set; }
+    [Parameter, EditorRequired] public int End { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+    [CascadingParameter(Name = "Annotations")] public IReadOnlyList<Annotation>? Annotations { get; set; }
+
+    private string? kinds;
+    private string? comments;
+
+    protected override void OnParametersSet()
+    {
+        Annotation[] covering = Annotations?.Where(a => a.BlockOrdinal == Ordinal
+            && a.EndOffset > a.StartOffset && a.StartOffset < End && a.EndOffset > Start).ToArray() ?? [];
+        kinds = covering.Length == 0 ? null : string.Join(" ", covering.Select(a => a.Kind).Distinct());
+        comments = covering.Length == 0 ? null : string.Join("\n", covering
+            .Where(a => !string.IsNullOrEmpty(a.Comment)).Select(a => a.Comment));
+    }
+}
