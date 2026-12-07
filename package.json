@@ -1,7 +1,8 @@
 {
   "private": true,
   "devDependencies": {
-    "@ast-grep/cli": "0.45.3"
+    "@ast-grep/cli": "0.45.3",
+    "jsdom": "31.0.1"
   },
   "allowScripts": {
     "@ast-grep/cli@0.45.3": true

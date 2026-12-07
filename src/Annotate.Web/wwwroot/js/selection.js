@@ -33,13 +33,41 @@
     return fragment.textContent ?? "";
   }
 
+  // A triple click ends at the start of the next block, and a drag past the line end lands on the block
+  // element itself. Keep the part of the range that lies in the block where the selection starts.
+  function trimmed(range) {
+    const holders = [...document.querySelectorAll("[data-block-index]")]
+      .filter((holder) => range.intersectsNode(holder) && !holder.closest("[data-annotation-extra]"));
+    const block = segment(range.startContainer)?.block ?? (holders.length ? segment(holders[0])?.block : undefined);
+    const own = holders.filter((holder) => Number(holder.getAttribute("data-block-index")) === block);
+    if (own.length === 0) {
+      return null;
+    }
+
+    const result = range.cloneRange();
+    if (segment(range.startContainer)?.block !== block) {
+      result.setStart(own[0], 0);
+    }
+
+    if (segment(range.endContainer)?.block !== block) {
+      const last = own[own.length - 1];
+      result.setEnd(last, last.childNodes.length);
+    }
+
+    return result;
+  }
+
   function read() {
     const selection = window.getSelection();
     if (!selection || selection.rangeCount === 0 || selection.isCollapsed) {
       return null;
     }
 
-    const range = selection.getRangeAt(0);
+    const range = trimmed(selection.getRangeAt(0));
+    if (!range) {
+      return null;
+    }
+
     const startSegment = segment(range.startContainer);
     const endSegment = segment(range.endContainer);
     if (!startSegment || !endSegment || startSegment.block !== endSegment.block) {
