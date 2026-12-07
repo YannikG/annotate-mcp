@@ -1,4 +1,4 @@
-<PageHeader Title="@(Title ?? $"Revision {Model.Number}")" ProjectId="@ProjectId" ProjectName="@ProjectName">
+<PageHeader Title="@(Title ?? $"Revision {Model.Number}")" ProjectId="@ProjectId" ProjectName="@ProjectName" Folders="Folders">
     <Badges>@Badges</Badges>
     <Meta><RevisionMeta Number="Model.Number" Attribution="Model.Attribution" CreatedAt="Model.CreatedAt" /></Meta>
     <Actions>
@@ -60,6 +60,10 @@
 
     [Parameter]
     public string? ProjectName { get; set; }
+
+    /// <summary>A document's folder trail for the breadcrumb; null for plans and revisions.</summary>
+    [Parameter]
+    public IReadOnlyList<Annotate.Plans.Application.FolderSummary>? Folders { get; set; }
 
     [Parameter]
     public RenderFragment? Badges { get; set; }

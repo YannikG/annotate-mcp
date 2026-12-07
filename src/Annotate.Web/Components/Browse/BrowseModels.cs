@@ -50,7 +50,8 @@ public sealed record DocumentViewModel(
     string? SelectedId,
     RevisionViewModel? Selected,
     string? Error = null,
-    string? ReportError = null);
+    string? ReportError = null,
+    IReadOnlyList<Annotate.Plans.Application.FolderSummary>? Folders = null);
 
 public sealed record RevisionViewModel(
     int Number, IReadOnlyList<BlockRow> Blocks, string Markdown = "",

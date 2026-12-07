@@ -38,12 +38,18 @@ public interface IProjectDocumentPages
 {
     public const int PageSize = 20;
 
-    /// <summary>One page of a tab. A non-empty <paramref name="title"/> keeps only documents whose title contains it, ignoring case, in the rows and both counts.</summary>
+    /// <summary>
+    /// One page of a tab. Every tab but Archived lists the documents filed directly in <paramref name="folder"/>, or at the
+    /// top of the library when it is null, and counts them the same way. Archived lists and counts the whole project,
+    /// without folders. A non-empty <paramref name="title"/> keeps only documents whose title contains it, ignoring case,
+    /// in the rows and the counts.
+    /// </summary>
     Task<ProjectDocumentListing> PageAsync(
         ProjectId project,
         ProjectDocumentTab tab,
         int page,
         string? title,
+        string? folder,
         CancellationToken cancellationToken);
 
     /// <summary>The project's documents that are not archived, with no filter: the count beside the Documents tab.</summary>
@@ -65,6 +71,9 @@ public sealed class SqliteProjectDocumentPages(string connectionString) : IProje
 
     private const string TitleMatches = "($title IS NULL OR instr(lower(document.title), lower($title)) > 0)";
 
+    // IS compares NULL with NULL as equal, so a null folder means the top of the library.
+    private const string InFolder = "document.folder_id IS $folder";
+
     private const string ReviewOpen = """
         EXISTS (
             SELECT 1
@@ -78,15 +87,17 @@ public sealed class SqliteProjectDocumentPages(string connectionString) : IProje
         ProjectDocumentTab tab,
         int page,
         string? title,
+        string? folder,
         CancellationToken cancellationToken)
     {
+        object place = string.IsNullOrEmpty(folder) ? DBNull.Value : folder;
         object filter = string.IsNullOrWhiteSpace(title) ? DBNull.Value : title.Trim();
         int requested = page < 1 ? 1 : page;
         int offset = (requested - 1) * IProjectDocumentPages.PageSize;
         await using SqliteConnection connection = new(connectionString);
         await connection.OpenAsync(cancellationToken);
-        (int active, int archived, int reviewOpen, int readOnly) = await Counts(connection, project.Value, filter, cancellationToken);
-        List<ProjectDocumentRow> rows = await Rows(connection, project.Value, tab, offset, filter, cancellationToken);
+        (int active, int archived, int reviewOpen, int readOnly) = await Counts(connection, project.Value, filter, place, cancellationToken);
+        List<ProjectDocumentRow> rows = await Rows(connection, project.Value, tab, offset, filter, place, cancellationToken);
         return new ProjectDocumentListing(active, archived, rows, reviewOpen, readOnly);
     }
 
@@ -94,26 +105,30 @@ public sealed class SqliteProjectDocumentPages(string connectionString) : IProje
     {
         await using SqliteConnection connection = new(connectionString);
         await connection.OpenAsync(cancellationToken);
-        (int active, _, _, _) = await Counts(connection, project.Value, DBNull.Value, cancellationToken);
-        return active;
+        await using SqliteCommand command = connection.CreateCommand();
+        command.CommandText = "SELECT COUNT(*) FROM documents WHERE project_id = $project AND archived_at IS NULL";
+        command.Parameters.AddWithValue("$project", project.Value);
+        return (int)(long)(await command.ExecuteScalarAsync(cancellationToken))!;
     }
 
     private static async Task<(int Active, int Archived, int ReviewOpen, int ReadOnly)> Counts(
         SqliteConnection connection,
         string project,
         object title,
+        object folder,
         CancellationToken cancellationToken)
     {
         await using SqliteCommand command = connection.CreateCommand();
         command.CommandText = $"""
             SELECT
-                (SELECT COUNT(*) FROM documents AS document WHERE document.project_id = $project AND document.archived_at IS NULL AND {TitleMatches}),
+                (SELECT COUNT(*) FROM documents AS document WHERE document.project_id = $project AND document.archived_at IS NULL AND {InFolder} AND {TitleMatches}),
                 (SELECT COUNT(*) FROM documents AS document WHERE document.project_id = $project AND document.archived_at IS NOT NULL AND {TitleMatches}),
-                (SELECT COUNT(*) FROM documents AS document WHERE document.project_id = $project AND document.archived_at IS NULL AND {ReviewOpen} AND {TitleMatches}),
-                (SELECT COUNT(*) FROM documents AS document WHERE document.project_id = $project AND document.archived_at IS NULL AND document.read_only_at IS NOT NULL AND {TitleMatches})
+                (SELECT COUNT(*) FROM documents AS document WHERE document.project_id = $project AND document.archived_at IS NULL AND {InFolder} AND {ReviewOpen} AND {TitleMatches}),
+                (SELECT COUNT(*) FROM documents AS document WHERE document.project_id = $project AND document.archived_at IS NULL AND {InFolder} AND document.read_only_at IS NOT NULL AND {TitleMatches})
             """;
         command.Parameters.AddWithValue("$project", project);
         command.Parameters.AddWithValue("$title", title);
+        command.Parameters.AddWithValue("$folder", folder);
         await using SqliteDataReader reader = await command.ExecuteReaderAsync(cancellationToken);
         await reader.ReadAsync(cancellationToken);
         return ((int)reader.GetInt64(0), (int)reader.GetInt64(1), (int)reader.GetInt64(2), (int)reader.GetInt64(3));
@@ -125,6 +140,7 @@ public sealed class SqliteProjectDocumentPages(string connectionString) : IProje
         ProjectDocumentTab tab,
         int offset,
         object title,
+        object folder,
         CancellationToken cancellationToken)
     {
         await using SqliteCommand command = connection.CreateCommand();
@@ -145,6 +161,7 @@ public sealed class SqliteProjectDocumentPages(string connectionString) : IProje
         command.Parameters.AddWithValue("$limit", IProjectDocumentPages.PageSize);
         command.Parameters.AddWithValue("$offset", offset);
         command.Parameters.AddWithValue("$title", title);
+        command.Parameters.AddWithValue("$folder", folder);
         List<ProjectDocumentRow> rows = [];
         await using SqliteDataReader reader = await command.ExecuteReaderAsync(cancellationToken);
         while (await reader.ReadAsync(cancellationToken))
@@ -165,9 +182,9 @@ public sealed class SqliteProjectDocumentPages(string connectionString) : IProje
     private static string Status(ProjectDocumentTab tab) => tab switch
     {
         ProjectDocumentTab.Archived => "document.archived_at IS NOT NULL",
-        ProjectDocumentTab.ReviewOpen => $"document.archived_at IS NULL AND {ReviewOpen}",
-        ProjectDocumentTab.ReadOnly => "document.archived_at IS NULL AND document.read_only_at IS NOT NULL",
-        _ => "document.archived_at IS NULL",
+        ProjectDocumentTab.ReviewOpen => $"document.archived_at IS NULL AND {InFolder} AND {ReviewOpen}",
+        ProjectDocumentTab.ReadOnly => $"document.archived_at IS NULL AND {InFolder} AND document.read_only_at IS NOT NULL",
+        _ => $"document.archived_at IS NULL AND {InFolder}",
     };
 
     private static DateTimeOffset ReadTime(SqliteDataReader reader, int ordinal)

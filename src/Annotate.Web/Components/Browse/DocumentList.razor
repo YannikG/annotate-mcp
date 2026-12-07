@@ -1,14 +1,28 @@
+@if (InFolderView && Trail.Count > 0)
+{
+    <FolderTrail ProjectId="@ProjectId" Trail="Trail" />
+}
 <div class="list-controls" data-list-controls>
     <FilterChips Items="Chips" Selected="@Key(Tab)" SelectedChanged="Choose" />
-    <TitleFilter Value="@Filter" ValueChanged="FilterChanged" />
+    <span class="list-tools">
+        <TitleFilter Value="@Filter" ValueChanged="FilterChanged" />
+        @if (InFolderView)
+        {
+            <Button data-new-folder OnClick="NewFolder">New folder</Button>
+        }
+    </span>
 </div>
-@if (Listing.Rows.Count == 0)
+@if (Listing.Rows.Count == 0 && ShownFolders.Count == 0)
 {
     <EmptyState Title="@EmptyTitle" />
 }
 else
 {
     <ul class="stack plan-list" data-document-list>
+        @foreach (FolderSummary folder in ShownFolders)
+        {
+            <FolderCard @key="folder.FolderId.Value" ProjectId="@ProjectId" Folder="folder" Requested="FolderRequested" />
+        }
         @foreach (ProjectDocumentRow row in Listing.Rows)
         {
             <DocumentListItem @key="row.DocumentId" DocumentId="@row.DocumentId" Title="@row.Title" RevisionNumber="@row.RevisionNumber"
@@ -41,11 +55,29 @@ else
     [Parameter] public EventCallback<ProjectDocumentTab> TabSelected { get; set; }
     [Parameter] public EventCallback<int> PageSelected { get; set; }
     [Parameter] public EventCallback<string> FilterChanged { get; set; }
+    [Parameter] public string ProjectId { get; set; } = "";
+
+    /// <summary>The child folders of the folder on screen. They show under All, on the first page, narrowed by the title filter.</summary>
+    [Parameter] public IReadOnlyList<FolderSummary> Folders { get; set; } = [];
+
+    /// <summary>The folders from the top down to the folder on screen; empty at the top of the library.</summary>
+    [Parameter] public IReadOnlyList<FolderSummary> Trail { get; set; } = [];
+    [Parameter] public EventCallback<FolderRequest> FolderRequested { get; set; }
+
+    // Archived lists the whole project without folders.
+    private bool InFolderView => Tab != ProjectDocumentTab.Archived;
+
+    private IReadOnlyList<FolderSummary> ShownFolders =>
+        Tab == ProjectDocumentTab.Active && Page == 1
+            ? Folders.Where(folder => folder.Name.Contains(Filter.Trim(), StringComparison.CurrentCultureIgnoreCase)).ToArray()
+            : [];
 
     private FilterChip[] Chips => Filters.Select(filter => new FilterChip(filter.Key, filter.Label, Count(filter.Tab))).ToArray();
 
     private string EmptyTitle =>
-        Filter.Trim().Length > 0 ? "No documents match this filter." : Filters.First(filter => filter.Tab == Tab).Empty;
+        Filter.Trim().Length > 0 ? "No documents match this filter."
+        : Trail.Count > 0 && Tab == ProjectDocumentTab.Active ? "This folder is empty."
+        : Filters.First(filter => filter.Tab == Tab).Empty;
 
     private int Count(ProjectDocumentTab tab) => tab switch
     {
@@ -64,6 +96,8 @@ else
     private static string Key(ProjectDocumentTab tab) => Filters.First(filter => filter.Tab == tab).Key;
 
     private Task Choose(string key) => TabSelected.InvokeAsync(Filters.First(filter => filter.Key == key).Tab);
+
+    private Task NewFolder() => FolderRequested.InvokeAsync(new FolderRequest(FolderAction.Create, null));
 
     private Task Previous() => PageSelected.InvokeAsync(Page - 1);
 

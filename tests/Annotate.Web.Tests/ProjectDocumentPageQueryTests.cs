@@ -41,9 +41,9 @@ public sealed class ProjectDocumentPageQueryTests
         Assert.IsType<DocumentChange.Done>(await documents.ArchiveAsync(shelved.Document, CancellationToken.None));
 
         SqliteProjectDocumentPages pages = new(connectionString);
-        ProjectDocumentListing first = await pages.PageAsync(open.Project, ProjectDocumentTab.Active, 1, null, CancellationToken.None);
-        ProjectDocumentListing second = await pages.PageAsync(open.Project, ProjectDocumentTab.Active, 2, null, CancellationToken.None);
-        ProjectDocumentListing archived = await pages.PageAsync(open.Project, ProjectDocumentTab.Archived, 1, null, CancellationToken.None);
+        ProjectDocumentListing first = await pages.PageAsync(open.Project, ProjectDocumentTab.Active, 1, null, null, CancellationToken.None);
+        ProjectDocumentListing second = await pages.PageAsync(open.Project, ProjectDocumentTab.Active, 2, null, null, CancellationToken.None);
+        ProjectDocumentListing archived = await pages.PageAsync(open.Project, ProjectDocumentTab.Archived, 1, null, null, CancellationToken.None);
 
         Assert.Equal((22, 1), (first.Active, first.Archived));
         Assert.Equal(20, first.Rows.Count);
@@ -59,17 +59,52 @@ public sealed class ProjectDocumentPageQueryTests
         Assert.Equal(("Shelved", true, true), (shelvedRow.Title, shelvedRow.ReviewOpen, shelvedRow.Archived));
 
         Assert.Equal((1, 1), (first.ReviewOpen, first.ReadOnly));
-        ProjectDocumentListing reviewOpen = await pages.PageAsync(open.Project, ProjectDocumentTab.ReviewOpen, 1, null, CancellationToken.None);
+        ProjectDocumentListing reviewOpen = await pages.PageAsync(open.Project, ProjectDocumentTab.ReviewOpen, 1, null, null, CancellationToken.None);
         Assert.Equal("Open", Assert.Single(reviewOpen.Rows).Title);
-        ProjectDocumentListing readOnly = await pages.PageAsync(open.Project, ProjectDocumentTab.ReadOnly, 1, null, CancellationToken.None);
+        ProjectDocumentListing readOnly = await pages.PageAsync(open.Project, ProjectDocumentTab.ReadOnly, 1, null, null, CancellationToken.None);
         Assert.Equal("Frozen", Assert.Single(readOnly.Rows).Title);
 
-        ProjectDocumentListing filtered = await pages.PageAsync(open.Project, ProjectDocumentTab.Active, 1, "filler 1", CancellationToken.None);
+        ProjectDocumentListing filtered = await pages.PageAsync(open.Project, ProjectDocumentTab.Active, 1, "filler 1", null, CancellationToken.None);
         Assert.Equal(11, filtered.Active);
         Assert.Equal(0, filtered.Archived);
         Assert.All(filtered.Rows, row => Assert.StartsWith("Filler 1", row.Title, StringComparison.Ordinal));
         Assert.Equal(11, filtered.Rows.Count);
         Assert.Equal(22, await pages.CountAsync(open.Project, CancellationToken.None));
+    }
+
+    [Fact]
+    public async Task AFolderListsItsOwnDocumentsAndArchivedOnesLeaveIt()
+    {
+        string connectionString = $"Data Source=file:document-folders-{Guid.NewGuid():N}?mode=memory&cache=shared";
+        await using SqliteConnection connection = new(connectionString);
+        await connection.OpenAsync();
+        ServiceCollection services = new();
+        services.AddPlans(new PlansSettings(connectionString, []));
+        services.AddReviews(new ReviewsSettings(connectionString));
+        await using ServiceProvider host = services.BuildServiceProvider();
+        IDocuments documents = host.GetRequiredService<IDocuments>();
+        IFolders folders = host.GetRequiredService<IFolders>();
+        string folder = Path.Combine(Path.GetTempPath(), "annotate-document-folders-" + Guid.NewGuid().ToString("N"));
+        DocumentSubmitOutcome.Created top = await Submit(documents, folder, "Top", null);
+        DocumentSubmitOutcome.Created filed = await Submit(documents, folder, "Filed", null);
+        DocumentSubmitOutcome.Created shelved = await Submit(documents, folder, "Shelved", null);
+        FolderId audits = Assert.IsType<FolderChange.Created>(
+            await folders.CreateAsync(top.Project, null, "Audits", CancellationToken.None)).FolderId;
+        await folders.MoveDocumentAsync(filed.Document, audits, CancellationToken.None);
+        await folders.MoveDocumentAsync(shelved.Document, audits, CancellationToken.None);
+        await documents.ArchiveAsync(shelved.Document, CancellationToken.None);
+        await Open(host.GetRequiredService<IReviews>(), filed.Revision.Value);
+        SqliteProjectDocumentPages pages = new(connectionString);
+
+        ProjectDocumentListing root = await pages.PageAsync(top.Project, ProjectDocumentTab.Active, 1, null, null, CancellationToken.None);
+        ProjectDocumentListing inside = await pages.PageAsync(top.Project, ProjectDocumentTab.Active, 1, null, audits.Value, CancellationToken.None);
+        ProjectDocumentListing archived = await pages.PageAsync(top.Project, ProjectDocumentTab.Archived, 1, null, audits.Value, CancellationToken.None);
+
+        Assert.Equal(("Top", 1, 1), (Assert.Single(root.Rows).Title, root.Active, root.Archived));
+        Assert.Equal(("Filed", 1, 1, 0), (Assert.Single(inside.Rows).Title, inside.Active, inside.Archived, root.ReviewOpen));
+        Assert.Equal(1, inside.ReviewOpen);
+        Assert.Equal("Shelved", Assert.Single(archived.Rows).Title);
+        Assert.Equal(2, await pages.CountAsync(top.Project, CancellationToken.None));
     }
 
     private static async Task Open(IReviews reviews, string revision) =>

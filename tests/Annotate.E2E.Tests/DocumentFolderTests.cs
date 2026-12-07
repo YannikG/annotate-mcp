@@ -1,0 +1,63 @@
+using System.Text.RegularExpressions;
+
+using Microsoft.Playwright;
+
+using static Microsoft.Playwright.Assertions;
+
+namespace Annotate.E2E.Tests;
+
+[Collection(SharedSite.Name)]
+public sealed class DocumentFolderTests(AnnotateSite site)
+{
+    [Fact]
+    public async Task ADocumentMovedIntoAFolderIsFoundThroughItsBreadcrumbAndTheTrail()
+    {
+        Submitted document = await site.Mcp.SubmitDocumentAsync("# Filing guide\n\nKeep this with the audits.\n", "Filing guide");
+        IPage documentPage = await site.OpenAsync("/documents/" + document.OwnerId);
+        string project = (await documentPage.Locator("[data-page-header] .breadcrumb a").Nth(1).GetAttributeAsync("href"))!;
+
+        IPage library = await site.OpenAsync(project + "/documents");
+        await CreateFolderAsync(library, "Audits");
+        await OpenFolderAsync(library, "Audits");
+        await CreateFolderAsync(library, "2026");
+
+        await documentPage.Locator("[data-page-header] [data-overflow-trigger]").ClickAsync();
+        await documentPage.Locator("[data-move-document]").ClickAsync();
+        await documentPage.Locator("[data-folder-target] [data-select-trigger]").ClickAsync();
+        await documentPage.GetByRole(AriaRole.Option, new() { Name = "Documents / Audits / 2026", Exact = true }).ClickAsync();
+        await documentPage.Locator("[data-folder-picker] [data-confirm]").ClickAsync();
+        await Expect(documentPage.Locator("[data-toast]")).ToHaveTextAsync("Moved to Documents / Audits / 2026.");
+        await Expect(documentPage.Locator("[data-page-header] .breadcrumb")).ToHaveTextAsync(new Regex(@"Documents\s*/\s*Audits\s*/\s*2026"));
+        await documentPage.Locator("[data-page-header] [data-breadcrumb-folder]", new() { HasText = "2026" }).ClickAsync();
+        await Expect(documentPage.Locator("[data-folder-trail] [aria-current='location']")).ToHaveTextAsync("2026");
+        await Expect(documentPage.Locator("[data-document-card]", new() { HasText = "Filing guide" })).ToBeVisibleAsync();
+
+        await OpenFolderAsync(library, "2026");
+        ILocator filed = library.Locator("[data-document-card]", new() { HasText = "Filing guide" });
+        await Expect(filed).ToBeVisibleAsync();
+        await Expect(library.Locator("[data-folder-trail]")).ToHaveTextAsync(new Regex(@"Documents\s*/\s*Audits\s*/\s*2026"));
+
+        await library.Locator("[data-folder-trail] a", new() { HasText = "Audits" }).ClickAsync();
+        await Expect(library.Locator("[data-folder-trail] [aria-current='location']")).ToHaveTextAsync("Audits");
+        await Expect(library.Locator("[data-folder-card]", new() { HasText = "2026" })).ToBeVisibleAsync();
+        await Expect(filed).ToHaveCountAsync(0);
+
+        await library.GoBackAsync();
+        await Expect(filed).ToBeVisibleAsync();
+    }
+
+    private static async Task CreateFolderAsync(IPage page, string name)
+    {
+        await page.Locator("[data-new-folder]").ClickAsync();
+        await page.Locator("[data-folder-name]").FillAsync(name);
+        await page.Locator("[data-folder-name-dialog] [data-confirm]").ClickAsync();
+        await Expect(page.Locator("[data-folder-card]", new() { HasText = name })).ToBeVisibleAsync();
+    }
+
+    private static async Task OpenFolderAsync(IPage page, string name)
+    {
+        await page.Locator("[data-folder-card]", new() { HasText = name }).Locator(".card-title").ClickAsync();
+        await Expect(page).ToHaveURLAsync(new Regex(@"\?folder="));
+        await Expect(page.Locator("[data-folder-trail] [aria-current='location']")).ToHaveTextAsync(name);
+    }
+}

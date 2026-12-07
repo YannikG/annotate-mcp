@@ -1,0 +1,34 @@
+<Dialog LabelledBy="@titleId" Close="Cancel">
+    <form data-folder-name-dialog @onsubmit="Submit" @onsubmit:preventDefault="true">
+        <h2 id="@titleId">@Title</h2>
+        <label for="@inputId">Name</label>
+        <input id="@inputId" data-folder-name maxlength="100" value="@draft" @oninput="OnInput" />
+        @if (Error is not null)
+        {
+            <p class="alert" role="alert">@Error</p>
+        }
+        <div class="dialog-actions">
+            <Button data-cancel OnClick="Cancel">Cancel</Button>
+            <Button Variant="ButtonVariant.Primary" Type="submit" data-confirm>@ConfirmLabel</Button>
+        </div>
+    </form>
+</Dialog>
+
+@code {
+    private readonly string titleId = "folder-name-title-" + Guid.NewGuid().ToString("N");
+    private readonly string inputId = "folder-name-" + Guid.NewGuid().ToString("N");
+    private string draft = "";
+
+    [Parameter, EditorRequired] public string Title { get; set; } = "";
+    [Parameter, EditorRequired] public string ConfirmLabel { get; set; } = "";
+    [Parameter] public string Value { get; set; } = "";
+    [Parameter] public string? Error { get; set; }
+    [Parameter] public EventCallback<string> Save { get; set; }
+    [Parameter] public EventCallback Cancel { get; set; }
+
+    protected override void OnInitialized() => draft = Value;
+
+    private void OnInput(ChangeEventArgs change) => draft = change.Value?.ToString() ?? "";
+
+    private Task Submit() => Save.InvokeAsync(draft);
+}
