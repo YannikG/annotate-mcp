@@ -1,9 +1,12 @@
-<PlanTabs Listing="Model.Listing" Tab="Model.Tab" Page="Model.Page"
+<PlanTabs Listing="Model.Listing" Tab="Model.Tab" Page="Model.Page" Filter="@Filter"
     TabSelected="TabSelected" PageSelected="PageSelected" />
 
 @code {
     [Parameter, EditorRequired]
     public ProjectViewModel Model { get; set; } = default!;
+
+    [Parameter]
+    public string Filter { get; set; } = "";
 
     [Parameter]
     public EventCallback<ProjectPlanTab> TabSelected { get; set; }

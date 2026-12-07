@@ -1,37 +1,30 @@
 @inject IPlans Plans
+@inject IProjectDocumentPages DocumentPages
 @inject IReviews Reviews
 @inject NavigationManager Navigation
 
 <div class="frame">
-    <nav class="breadcrumb" aria-label="Breadcrumb">
-        <a href="/projects">Projects</a>
-        <span aria-hidden="true">/</span>
-        <span aria-current="page">@DisplayName</span>
-    </nav>
-    <header class="page-title">
-        <div class="title-block">
-            <h1>@DisplayName</h1>
-            <p class="path mono">@FolderPath</p>
+    <PageHeader Title="@DisplayName" ProjectId="@ProjectId" ProjectName="@DisplayName" CurrentProject="true">
+        <Badges>
             @if (Archived)
             {
-                <Badge>Archived project</Badge>
+                <Badge data-archived-project>Archived</Badge>
             }
-        </div>
-        <div class="page-actions">
+        </Badges>
+        <Meta><span class="mono">@FolderPath</span></Meta>
+        <Actions>
             <Button data-edit OnClick="OpenEdit">Edit</Button>
-            @if (Archived)
-            {
-                <Button data-restore OnClick="OpenRestore">Restore</Button>
-            }
-            else
-            {
-                <Button data-archive OnClick="OpenArchive">Archive</Button>
-            }
-            <Button Variant="ButtonVariant.Destructive" data-delete OnClick="OpenDelete">Delete</Button>
-        </div>
-    </header>
-    <div class="project-browse">
-    <ProjectBrowseNav ProjectId="@ProjectId" Current="@Current" />
+            <OverflowMenu Items="Items" Selected="Choose" />
+        </Actions>
+    </PageHeader>
+    <div class="project-nav">
+        <nav class="project-tabs" data-project-tabs aria-label="Project">
+            <a class="project-tab" href="/projects/@ProjectId" aria-current="@(Current == "plans" ? "page" : null)">Plans <span class="section-count">@PlanCount</span></a>
+            <a class="project-tab" href="/projects/@ProjectId/documents" aria-current="@(Current == "documents" ? "page" : null)">Documents <span class="section-count">@documentCount</span></a>
+        </nav>
+        <input type="search" class="title-filter" data-title-filter placeholder="Filter by title" aria-label="Filter by title"
+               value="@Filter" @oninput="OnFilter" />
+    </div>
     <div class="browse-main">
         @ChildContent
         @if (error is not null && mode == Mode.None)
@@ -72,7 +65,6 @@
                 ConfirmLabel="Delete permanently" ConfirmVariant="ButtonVariant.Destructive" Error="@error" Confirm="ConfirmDelete" Cancel="Close" />
         }
     </div>
-    </div>
 </div>
 
 @code {
@@ -100,6 +92,16 @@
     [Parameter, EditorRequired]
     public string Current { get; set; } = "";
 
+    /// <summary>The project's plans that are not archived, unfiltered.</summary>
+    [Parameter]
+    public int PlanCount { get; set; }
+
+    [Parameter]
+    public string Filter { get; set; } = "";
+
+    [Parameter]
+    public EventCallback<string> FilterChanged { get; set; }
+
     [Parameter]
     public RenderFragment? ChildContent { get; set; }
 
@@ -116,7 +118,21 @@
 
     private Mode mode;
 
-    protected override void OnParametersSet()
+    private int documentCount;
+
+    private MenuItem[] Items =>
+    [
+        Archived ? new("restore", "Restore") : new("archive", "Archive"),
+        new("delete", "Delete", Destructive: true),
+    ];
+
+    protected override async Task OnParametersSetAsync()
+    {
+        documentCount = await DocumentPages.CountAsync(new ProjectId(ProjectId), CancellationToken.None);
+        Sync();
+    }
+
+    private void Sync()
     {
         if (wasArchived == true && !Archived && mode == Mode.Restore)
         {
@@ -138,29 +154,25 @@
         }
     }
 
+    private void Choose(string key)
+    {
+        error = null;
+        mode = key switch
+        {
+            "archive" => Mode.Archive,
+            "restore" => Mode.Restore,
+            "delete" => Mode.Delete,
+            _ => Mode.None,
+        };
+    }
+
+    private Task OnFilter(ChangeEventArgs change) => FilterChanged.InvokeAsync(change.Value?.ToString() ?? "");
+
     private void OpenEdit()
     {
         draft = DisplayName;
         error = null;
         mode = Mode.Edit;
-    }
-
-    private void OpenArchive()
-    {
-        error = null;
-        mode = Mode.Archive;
-    }
-
-    private void OpenRestore()
-    {
-        error = null;
-        mode = Mode.Restore;
-    }
-
-    private void OpenDelete()
-    {
-        error = null;
-        mode = Mode.Delete;
     }
 
     private void Close() => mode = Mode.None;

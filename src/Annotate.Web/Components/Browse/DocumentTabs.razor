@@ -1,6 +1,6 @@
 <div class="review-tabs" role="tablist" aria-label="Documents">
     <button type="button" class="tab" role="tab" data-tab="active" aria-selected="@(Tab == ProjectDocumentTab.Active ? "true" : "false")" @onclick="() => TabSelected.InvokeAsync(ProjectDocumentTab.Active)">
-        <span class="tab-label">Documents</span>
+        <span class="tab-label">Active</span>
         <span class="tab-count">@Listing.Active</span>
     </button>
     <button type="button" class="tab" role="tab" data-tab="archived" aria-selected="@(Tab == ProjectDocumentTab.Archived ? "true" : "false")" @onclick="() => TabSelected.InvokeAsync(ProjectDocumentTab.Archived)">
@@ -10,7 +10,7 @@
 </div>
 @if (Listing.Rows.Count == 0)
 {
-    <EmptyState Title="@(Tab == ProjectDocumentTab.Archived ? "No archived documents." : "This project has no documents.")" />
+    <EmptyState Title="@EmptyTitle" />
 }
 else
 {
@@ -35,8 +35,14 @@ else
     [Parameter, EditorRequired] public ProjectDocumentListing Listing { get; set; } = ProjectDocumentListing.Empty;
     [Parameter] public ProjectDocumentTab Tab { get; set; }
     [Parameter] public int Page { get; set; } = 1;
+    [Parameter] public string Filter { get; set; } = "";
     [Parameter] public EventCallback<ProjectDocumentTab> TabSelected { get; set; }
     [Parameter] public EventCallback<int> PageSelected { get; set; }
+
+    private string EmptyTitle =>
+        Filter.Trim().Length > 0 ? "No documents match this filter."
+        : Tab == ProjectDocumentTab.Archived ? "No archived documents."
+        : "This project has no documents.";
 
     private int Total => Tab == ProjectDocumentTab.Archived ? Listing.Archived : Listing.Active;
 

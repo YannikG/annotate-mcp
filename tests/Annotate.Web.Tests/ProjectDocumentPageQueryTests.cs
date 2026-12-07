@@ -41,9 +41,9 @@ public sealed class ProjectDocumentPageQueryTests
         Assert.IsType<DocumentChange.Done>(await documents.ArchiveAsync(shelved.Document, CancellationToken.None));
 
         SqliteProjectDocumentPages pages = new(connectionString);
-        ProjectDocumentListing first = await pages.PageAsync(open.Project, ProjectDocumentTab.Active, 1, CancellationToken.None);
-        ProjectDocumentListing second = await pages.PageAsync(open.Project, ProjectDocumentTab.Active, 2, CancellationToken.None);
-        ProjectDocumentListing archived = await pages.PageAsync(open.Project, ProjectDocumentTab.Archived, 1, CancellationToken.None);
+        ProjectDocumentListing first = await pages.PageAsync(open.Project, ProjectDocumentTab.Active, 1, null, CancellationToken.None);
+        ProjectDocumentListing second = await pages.PageAsync(open.Project, ProjectDocumentTab.Active, 2, null, CancellationToken.None);
+        ProjectDocumentListing archived = await pages.PageAsync(open.Project, ProjectDocumentTab.Archived, 1, null, CancellationToken.None);
 
         Assert.Equal((22, 1), (first.Active, first.Archived));
         Assert.Equal(20, first.Rows.Count);
@@ -57,6 +57,13 @@ public sealed class ProjectDocumentPageQueryTests
             Assert.Equal((false, false, false), (row.ReviewOpen, row.ReadOnly, row.Archived)));
         ProjectDocumentRow shelvedRow = Assert.Single(archived.Rows);
         Assert.Equal(("Shelved", true, true), (shelvedRow.Title, shelvedRow.ReviewOpen, shelvedRow.Archived));
+
+        ProjectDocumentListing filtered = await pages.PageAsync(open.Project, ProjectDocumentTab.Active, 1, "filler 1", CancellationToken.None);
+        Assert.Equal(11, filtered.Active);
+        Assert.Equal(0, filtered.Archived);
+        Assert.All(filtered.Rows, row => Assert.StartsWith("Filler 1", row.Title, StringComparison.Ordinal));
+        Assert.Equal(11, filtered.Rows.Count);
+        Assert.Equal(22, await pages.CountAsync(open.Project, CancellationToken.None));
     }
 
     private static async Task Open(IReviews reviews, string revision) =>

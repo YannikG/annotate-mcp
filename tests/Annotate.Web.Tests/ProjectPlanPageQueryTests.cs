@@ -44,12 +44,12 @@ public sealed class ProjectPlanPageQueryTests
         await Approve(plans, reviews, clock, folder + "-other", "Elsewhere", null);
 
         SqliteProjectPlanPages pages = new(connectionString);
-        ProjectPlanListing first = await pages.PageAsync(project, ProjectPlanTab.Approved, 1, CancellationToken.None);
-        ProjectPlanListing second = await pages.PageAsync(project, ProjectPlanTab.Approved, 2, CancellationToken.None);
-        ProjectPlanListing third = await pages.PageAsync(project, ProjectPlanTab.Approved, 3, CancellationToken.None);
-        ProjectPlanListing repeated = await pages.PageAsync(project, ProjectPlanTab.Approved, 0, CancellationToken.None);
-        ProjectPlanListing archived = await pages.PageAsync(project, ProjectPlanTab.Archived, 1, CancellationToken.None);
-        ProjectPlanListing pending = await pages.PageAsync(project, ProjectPlanTab.Pending, 1, CancellationToken.None);
+        ProjectPlanListing first = await pages.PageAsync(project, ProjectPlanTab.Approved, 1, null, CancellationToken.None);
+        ProjectPlanListing second = await pages.PageAsync(project, ProjectPlanTab.Approved, 2, null, CancellationToken.None);
+        ProjectPlanListing third = await pages.PageAsync(project, ProjectPlanTab.Approved, 3, null, CancellationToken.None);
+        ProjectPlanListing repeated = await pages.PageAsync(project, ProjectPlanTab.Approved, 0, null, CancellationToken.None);
+        ProjectPlanListing archived = await pages.PageAsync(project, ProjectPlanTab.Archived, 1, null, CancellationToken.None);
+        ProjectPlanListing pending = await pages.PageAsync(project, ProjectPlanTab.Pending, 1, null, CancellationToken.None);
 
         Assert.Equal(21, first.Approved);
         Assert.Equal(23, first.ActivePlans);
@@ -68,6 +68,13 @@ public sealed class ProjectPlanPageQueryTests
         Assert.Null(archived.Rows[0].ReviewId);
         Assert.Empty(pending.Rows);
         Assert.DoesNotContain(archived.Rows, row => row.Title == "20");
+
+        ProjectPlanListing filtered = await pages.PageAsync(project, ProjectPlanTab.Approved, 1, "1", CancellationToken.None);
+        Assert.Equal(["19", "18", "17", "16", "15", "14", "13", "12", "11", "10", "01"], filtered.Rows.Select(row => row.Title));
+        Assert.Equal((11, 0), (filtered.Approved, filtered.Archived));
+        ProjectPlanListing shelf = await pages.PageAsync(project, ProjectPlanTab.Archived, 1, "SHEL", CancellationToken.None);
+        Assert.Equal("Shelved", Assert.Single(shelf.Rows).Title);
+        Assert.Equal(0, shelf.Approved);
     }
 
     private static async Task<ProjectId> Approve(

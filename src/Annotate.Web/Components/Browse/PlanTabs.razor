@@ -15,7 +15,11 @@
 <section id="review-list" role="tabpanel" aria-labelledby="@(Tabs[Active].Key)-tab" tabindex="0">
     @if (Listing.Rows.Count == 0)
     {
-        if (IsEmptyProject)
+        if (Filter.Trim().Length > 0)
+        {
+            <EmptyState Title="No plans match this filter." />
+        }
+        else if (IsEmptyProject)
         {
             <EmptyState Title="This project has no plans." />
         }
@@ -57,6 +61,7 @@
     [Parameter, EditorRequired] public ProjectPlanListing Listing { get; set; } = ProjectPlanListing.Empty;
     [Parameter] public ProjectPlanTab Tab { get; set; }
     [Parameter] public int Page { get; set; } = 1;
+    [Parameter] public string Filter { get; set; } = "";
     [Parameter] public EventCallback<ProjectPlanTab> TabSelected { get; set; }
     [Parameter] public EventCallback<int> PageSelected { get; set; }
 

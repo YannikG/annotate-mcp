@@ -432,12 +432,7 @@
     }
 }
 
-.project-browse {
-    display: grid;
-    grid-template-columns: 12rem minmax(0, 1fr);
-    column-gap: var(--space-6);
-    align-items: start;
-}
+/* Project page — one row of Plans and Documents links, with the title filter at its end. */
 
 .browse-main {
     display: flex;
@@ -446,52 +441,43 @@
     min-width: 0;
 }
 
-.browse-nav {
-    position: sticky;
-    top: 0;
+.project-nav {
     display: flex;
-    flex-direction: column;
-    gap: var(--space-1);
-    padding: var(--space-2);
-    border: 1px solid var(--line);
-    border-radius: var(--radius-lg);
-    background: var(--sheet);
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--space-3) var(--space-4);
+    border-bottom: 1px solid var(--line);
 }
 
-.browse-link {
-    display: block;
+.project-tabs {
+    display: flex;
+    gap: var(--space-2);
+}
+
+.project-tab {
+    display: inline-flex;
+    align-items: center;
     padding: var(--space-2) var(--space-3);
-    border-radius: var(--radius-sm);
+    border-bottom: 2px solid transparent;
     color: var(--muted);
-    font-size: var(--text-sm);
+    font-size: var(--text-base);
     font-weight: var(--weight-medium);
     text-decoration: none;
 }
 
-.browse-link:hover {
-    background: var(--surface-sunken);
+.project-tab:hover {
     color: var(--ink);
 }
 
-.browse-link[aria-current="page"] {
-    background: var(--accent-soft);
-    color: var(--accent-ink);
+.project-tab[aria-current="page"] {
+    border-bottom-color: var(--accent);
+    color: var(--ink);
     font-weight: var(--weight-semibold);
 }
 
-@media (max-width: 699.98px) {
-    .project-browse {
-        grid-template-columns: 1fr;
-        row-gap: var(--space-4);
-    }
-
-    .browse-nav {
-        position: static;
-        flex-direction: row;
-    }
-
-    .browse-link {
-        flex: 1;
-        text-align: center;
-    }
+/* Outranks the full-width text input default in base.css. */
+.project-nav .title-filter[type="search"] {
+    width: min(16rem, 100%);
+    margin-bottom: var(--space-2);
 }

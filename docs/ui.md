@@ -137,7 +137,8 @@ Reports are standalone HTML and cannot link `tokens.css`, so `PlanReportStyles` 
 | Answer a decision | The decision dialog, opened from the card's Answer button |
 | Enlarge a Mermaid diagram | Enlarge on that diagram. Zoom in, Zoom out, and Recenter are in the viewer; dragging pans |
 | Enlarge an image | Enlarge on that image. The viewer is separate from the diagram viewer. A downloaded report shows the picture and has no Enlarge |
-| Project edit, archive, delete | The project header, on both Plans and Documents. Archive, restore, and delete ask for confirmation |
+| Project edit, archive, delete | The project header, on both Plans and Documents: Edit is a button, Archive or Restore and Delete are in its overflow menu. Archive, restore, and delete ask for confirmation |
+| Filter a project list by title | The search field at the end of the project's Plans and Documents row |
 | Theme switch | The shared navigation |
 | Copy a plan or review id | The copy menu in the page header (plan, document, revision) or the review toolbar |
 | Open the collapsed Annotations column | The Annotations toggle in the page header (on the review page, in its toolbar) |
@@ -150,7 +151,7 @@ The heading copy icon shows the tooltip “Copies the review id and this block i
 
 ## Layout
 
-Breakpoints: 600px, 700px, 800px, and 1100px. The only structural one is 1100px: below it side panels become flyouts and review submission moves into the Actions disclosure; at or above it the page is three columns. The shared navigation stays on one row at every width. Project browse puts the project header across the full width. Below it, Plans and Documents sit in a side rail level with the list tabs; the current item uses the accent fill. Below 700px that rail becomes a row above the list. Plan, document, and revision pages have no toolbar; their commands sit in the page header. The review page's editor toolbar is sticky beneath the navigation. A document page puts the revision dropdown in its header, in the same place as a plan page, and shows the document's states beside the title, never a revision's review status. The footer with keyboard hints shows on plan, revision, and review pages only.
+Breakpoints: 600px, 700px, 800px, and 1100px. The only structural one is 1100px: below it side panels become flyouts and review submission moves into the Actions disclosure; at or above it the page is three columns. The shared navigation stays on one row at every width. Project browse puts the project header across the full width. Below it, one row links Plans and Documents with their counts, the current one underlined in the accent, and ends with the title filter. The list's own tabs (the plan review states, or Active and Archived documents) sit under that row. Plan, document, and revision pages have no toolbar; their commands sit in the page header. The review page's editor toolbar is sticky beneath the navigation. A document page puts the revision dropdown in its header, in the same place as a plan page, and shows the document's states beside the title, never a revision's review status. The footer with keyboard hints shows on plan, revision, and review pages only.
 
 ## Accessibility
 
