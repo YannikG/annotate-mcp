@@ -84,3 +84,29 @@ public sealed record ImageInline : Inline
         Destination = destination;
     }
 }
+/// <summary><c>[^key]</c>: a citation of the reference defined by a <c>[^key]: entry</c> line.</summary>
+public sealed record CitationInline : Inline
+{
+    public string Key { get; }
+
+    public CitationInline(string key, int start, int end)
+        : base(start, end)
+    {
+        Key = key;
+    }
+}
+
+/// <summary><c>[@fig:key]</c> or <c>[@tab:key]</c>: a link to a captioned figure or table.</summary>
+public sealed record CrossReferenceInline : Inline
+{
+    public CaptionKind Kind { get; }
+
+    public string Key { get; }
+
+    public CrossReferenceInline(CaptionKind kind, string key, int start, int end)
+        : base(start, end)
+    {
+        Kind = kind;
+        Key = key;
+    }
+}

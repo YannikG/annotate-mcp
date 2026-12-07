@@ -9,9 +9,11 @@ namespace Annotate.Web;
 public sealed record RevisionFile(string FileName, string ContentType, byte[] Bytes);
 
 /// <summary>
-/// A revision's stored Markdown as a file to save. Without stored images it is <c>{name}.md</c>, byte for byte.
+/// A revision's stored Markdown as a file to save. Without stored images it is <c>{name}.md</c>.
 /// With them it is <c>{name}.zip</c>: the Markdown, with each stored image destination pointing at
-/// <c>images/{imageId}-v{n}.{ext}</c>, and those image files. Annotations are not part of it.
+/// <c>images/{imageId}-v{n}.{ext}</c>, and those image files. Without references, captions, or stored images
+/// the Markdown is the stored text byte for byte; otherwise <see cref="NumberedMarkdown"/> writes the numbers
+/// the page shows. Annotations are not part of it.
 /// </summary>
 public static class RevisionExport
 {
@@ -42,15 +44,16 @@ public static class RevisionExport
             }
         }
 
+        string text = Rewrite(markdown, paths);
         if (paths.Count == 0)
         {
-            return new RevisionFile(name + ".md", MarkdownType, Utf8.GetBytes(markdown));
+            return new RevisionFile(name + ".md", MarkdownType, Utf8.GetBytes(text));
         }
 
         using MemoryStream stream = new();
         using (ZipArchive archive = new(stream, ZipArchiveMode.Create, leaveOpen: true))
         {
-            Add(archive, name + ".md", Utf8.GetBytes(Rewrite(markdown, paths)));
+            Add(archive, name + ".md", Utf8.GetBytes(text));
             HashSet<string> written = new(StringComparer.Ordinal);
             foreach ((string destination, string path) in paths.OrderBy(pair => pair.Value, StringComparer.Ordinal))
             {
@@ -65,7 +68,7 @@ public static class RevisionExport
     }
 
     // Rewrites only the destination inside each image's own source span, so a reference quoted in a code
-    // fence or in plain text stays as written.
+    // fence or in plain text stays as written. The numbering edits go into the same pass, ordered by offset.
     private static string Rewrite(string markdown, Dictionary<string, string> paths)
     {
         if (PlanMarkdown.Parse(markdown) is not ParseOutcome.Ok ok)
@@ -73,9 +76,8 @@ public static class RevisionExport
             return markdown;
         }
 
-        StringBuilder text = new(markdown.Length);
-        int copied = 0;
-        foreach (ImageInline image in ImageReference.Images(ok.Document).OrderBy(image => image.Start))
+        List<SourceEdit> edits = NumberedMarkdown.Edits(markdown, ok.Document);
+        foreach (ImageInline image in ImageReference.Images(ok.Document))
         {
             string destination = image.Destination!;
             if (!paths.TryGetValue(destination, out string? path))
@@ -90,16 +92,33 @@ public static class RevisionExport
             }
 
             int start = end - destination.Length;
-            if (start < copied || string.CompareOrdinal(markdown, start, destination, 0, destination.Length) != 0)
+            if (start >= image.Start && string.CompareOrdinal(markdown, start, destination, 0, destination.Length) == 0)
+            {
+                edits.Add(new SourceEdit(start, end, path));
+            }
+        }
+
+        if (edits.Count == 0)
+        {
+            return markdown;
+        }
+
+        StringBuilder text = new(markdown.Length);
+        int copied = 0;
+        foreach (SourceEdit edit in edits.OrderBy(edit => edit.Start).ThenByDescending(edit => edit.End))
+        {
+            // An edit inside a span that an earlier edit replaced, such as an image in a removed definition, is dropped.
+            if (edit.Start < copied)
             {
                 continue;
             }
 
-            text.Append(markdown, copied, start - copied).Append(path);
-            copied = end;
+            text.Append(markdown, copied, edit.Start - copied).Append(edit.Text);
+            copied = edit.End;
         }
 
-        return text.Append(markdown, copied, markdown.Length - copied).ToString();
+        text.Append(markdown, copied, markdown.Length - copied);
+        return NumberedMarkdown.AppendReferences(text.ToString(), markdown, ok.Document.Numbers);
     }
 
     private static void Add(ZipArchive archive, string path, byte[] bytes)

@@ -159,7 +159,7 @@ internal sealed class DocumentHost(
             }
         }
 
-        return Pending(review.Id.Value, created.Document.Value, created.Number, requestHost);
+        return ReferenceWarnings.Append(Pending(review.Id.Value, created.Document.Value, created.Number, requestHost), markdown);
     }
 
     private int WaitSeconds(int? waitSeconds)

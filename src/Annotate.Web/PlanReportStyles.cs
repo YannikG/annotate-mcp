@@ -91,6 +91,16 @@ internal static class PlanReportStyles
         .image-block img { display: block; max-width: 100%; height: auto; margin-inline: auto; }
         hr { margin-block: 2rem; border: 0; border-top: 1px solid var(--line); }
         details { padding: 0.8rem 1rem; border: 1px solid var(--line); border-radius: var(--radius-md); }
+        .number-link { text-decoration: none; font-variant-numeric: tabular-nums; }
+        .caption { margin: 0.5rem 0 1.5rem; color: var(--muted); font-size: var(--text-sm); text-align: center; }
+        .caption[data-caption="table"] { margin: 1.5rem 0 0.5rem; }
+        .caption-label { color: var(--ink); font-weight: var(--weight-semibold); }
+        .caption[data-caption="table"] .caption-label { display: block; letter-spacing: 0.04em; }
+        .references { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--line); }
+        .reference-list { margin: 0; padding: 0; list-style: none; }
+        .reference { display: flex; gap: 0.75rem; font-size: var(--text-sm); }
+        .reference-label { flex: none; min-width: 2rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+        .reference-text { min-width: 0; }
         summary { cursor: pointer; font-weight: 650; }
         .visually-hidden {
             position: absolute;

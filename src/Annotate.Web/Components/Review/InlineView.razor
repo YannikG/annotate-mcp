@@ -10,6 +10,19 @@
         @* The backticks stay in the DOM so selection.js still counts them as source text; they are only hidden. *@
         <code data-block-index="@Ordinal" data-seg-start="@span.Start" data-seg-end="@span.End"><AnnotationText Source="@Source" Ordinal="Ordinal" Start="span.Start" End="span.Start + ticks" Tick="true" /><AnnotationText Source="@Source" Ordinal="Ordinal" Start="span.Start + ticks" End="span.End - ticks" /><AnnotationText Source="@Source" Ordinal="Ordinal" Start="span.End - ticks" End="span.End" Tick="true" /></code>
     }
+    else if (inline is CitationInline citation && Links?.Numbers.Citation(citation.Key) is int number)
+    {
+        @* The marker stays in the DOM as hidden source; the number is a link outside the measured text. *@
+        <span class="citation" data-citation data-block-index="@Ordinal" data-seg-start="@citation.Start" data-seg-end="@citation.End"><AnnotationText Source="@Source" Ordinal="Ordinal" Start="citation.Start" End="citation.End" Hidden="true" /><NumberMark Ordinal="Ordinal" Start="citation.Start" End="citation.End"><a class="number-link" href="@Links.Href(NumberAnchors.Reference(number))" data-ref-link data-annotation-extra data-enhance-nav="false">[@number]</a></NumberMark></span>
+    }
+    else if (inline is CrossReferenceInline cross && Links?.Numbers.Label(cross) is string label)
+    {
+        <span class="cross-reference" data-cross-reference data-block-index="@Ordinal" data-seg-start="@cross.Start" data-seg-end="@cross.End"><AnnotationText Source="@Source" Ordinal="Ordinal" Start="cross.Start" End="cross.End" Hidden="true" /><NumberMark Ordinal="Ordinal" Start="cross.Start" End="cross.End"><a class="number-link" href="@Links.Href(NumberAnchors.Of(cross.Kind, Links.Numbers.Target(cross)!.Value))" data-ref-link data-annotation-extra data-enhance-nav="false">@label</a></NumberMark></span>
+    }
+    else if (inline is CitationInline or CrossReferenceInline)
+    {
+        <span data-block-index="@Ordinal" data-seg-start="@inline.Start" data-seg-end="@inline.End"><AnnotationText Source="@Source" Ordinal="Ordinal" Start="inline.Start" End="inline.End" /></span>
+    }
     else if (inline is EmphasisInline emphasis)
     {
         @if (emphasis.Level >= 2)
@@ -67,6 +80,9 @@
 
     [Parameter, EditorRequired]
     public int Ordinal { get; set; }
+
+    [CascadingParameter]
+    public NumberLinks? Links { get; set; }
 
     private string Alt(ImageInline image)
     {

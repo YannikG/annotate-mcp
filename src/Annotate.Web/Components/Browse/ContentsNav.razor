@@ -1,6 +1,6 @@
 @inject NavigationManager Navigation
 
-@if (headings.Count > 0)
+@if (headings.Count > 0 || references)
 {
     <SidePanel PanelKey="contents" Title="Contents" Side="left" ShowTrigger="ShowTrigger">
     <nav class="contents" data-contents aria-label="Contents">
@@ -8,7 +8,13 @@
             @foreach (HeadingLink heading in headings)
             {
                 <li class="l@(heading.Level)">
-                    <a href="@Anchor(heading.Ordinal)" data-enhance-nav="false">@heading.Text</a>
+                    <a href="@Anchor($"b-{heading.Ordinal}")" data-enhance-nav="false">@heading.Text</a>
+                </li>
+            }
+            @if (references)
+            {
+                <li class="l2">
+                    <a href="@Anchor(NumberAnchors.Section)" data-enhance-nav="false">References</a>
                 </li>
             }
         </ul>
@@ -24,9 +30,12 @@
 
     private List<HeadingLink> headings = [];
 
+    private bool references;
+
     protected override void OnParametersSet()
     {
         headings = Read(Markdown);
+        references = ParsedPlans.Of(Markdown) is ParseOutcome.Ok ok && ok.Document.Numbers.References.Count > 0;
     }
 
     private static List<HeadingLink> Read(string markdown)
@@ -48,17 +57,7 @@
         return found;
     }
 
-    private string Anchor(int ordinal)
-    {
-        string relative = Navigation.ToBaseRelativePath(Navigation.Uri);
-        int hash = relative.IndexOf('#', StringComparison.Ordinal);
-        if (hash >= 0)
-        {
-            relative = relative[..hash];
-        }
-
-        return $"/{relative}#b-{ordinal}";
-    }
+    private string Anchor(string id) => NumberAnchors.PagePath(Navigation) + "#" + id;
 
     private sealed record HeadingLink(int Ordinal, int Level, string Text);
 }

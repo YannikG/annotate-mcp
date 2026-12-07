@@ -78,7 +78,7 @@ internal sealed class PlanHost(
 
         OpenOutcome.Opened review = (OpenOutcome.Opened)opened;
         OpenReview(configuration, browser, requestHost, review.Id.Value);
-        return Pending(review.Id.Value, created.Plan.Value, created.Number, requestHost);
+        return ReferenceWarnings.Append(Pending(review.Id.Value, created.Plan.Value, created.Number, requestHost), submission.Plan);
     }
 
     public async Task<string> WaitAsync(string reviewId, int? waitSeconds, CancellationToken cancellationToken)

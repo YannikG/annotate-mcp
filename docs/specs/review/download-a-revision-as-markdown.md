@@ -2,6 +2,7 @@
 status: accepted
 sources:
   - https://github.com/YannikG/annotate-mcp/issues/38
+  - https://github.com/YannikG/annotate-mcp/issues/39
 ---
 
 # Spec: Download a revision as Markdown
@@ -9,9 +10,10 @@ sources:
 ## Must
 
 - Offer Download Markdown in the More actions menu of the plan page and the document page, for the selected revision, whatever its review status.
-- Without a stored image (`annotate-image:{id}/{n}`) in the revision, save `plan.md` or `document.md`: the stored revision Markdown byte for byte, UTF-8 without a BOM, as `text/markdown`.
+- Without a stored image (`annotate-image:{id}/{n}`) in the revision, save `plan.md` or `document.md`, UTF-8 without a BOM, as `text/markdown`. Without references, captions, or cross-references it is the stored revision Markdown byte for byte.
 - With stored images, save `plan.zip` or `document.zip` (`application/zip`). It holds `plan.md` or `document.md` and one `images/{imageId}-v{n}.{ext}` per stored image version, with the extension from its media type (`png`, `jpg`, `gif`, `webp`).
-- In that Markdown, rewrite each stored image destination to its relative `images/…` path and change nothing else.
+- In that Markdown, rewrite each stored image destination to its relative `images/…` path and change nothing else, apart from the numbering below.
+- When the revision numbers references, figures, or tables, write the numbers the page shows: `[n]` for a citation, `Fig. n` or `Table II` for a cross-reference, `Fig. n.` or `TABLE I.` before a caption, and the definitions as a `## References` list at the end ([number references, figures, and tables](../mcp/number-references-figures-and-tables.md)).
 - Show a failed download as an alert under the page header.
 
 ## Must not

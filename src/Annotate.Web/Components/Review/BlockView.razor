@@ -4,9 +4,17 @@
         <InlineView Source="@Source" Inlines="heading.Inlines" Ordinal="Ordinal" />
     </HeadingView>
 }
+else if (Block is ParagraphBlock definitions && Links?.Numbers.Defines(definitions.Start) == true)
+{
+    @* Reference definitions render in the References list at the end, not in place. *@
+}
+else if (Block is ParagraphBlock captioned && Links?.Numbers.CaptionAt(captioned.Start) is Caption caption)
+{
+    <CaptionView Source="@Source" Caption="caption" Ordinal="Ordinal" />
+}
 else if (Block is ParagraphBlock paragraph)
 {
-    <p><InlineView Source="@Source" Inlines="paragraph.Inlines" Ordinal="Ordinal" /></p>
+    <p id="@FigureId(paragraph)"><InlineView Source="@Source" Inlines="paragraph.Inlines" Ordinal="Ordinal" /></p>
 }
 else if (Block is ListBlock list)
 {
@@ -21,7 +29,7 @@ else if (Block is ListBlock list)
 }
 else if (Block is CodeBlock mermaid && mermaid.Language.Equals("mermaid", StringComparison.OrdinalIgnoreCase))
 {
-    <div class="mermaid-block" data-mermaid>
+    <div class="mermaid-block" data-mermaid id="@FigureId(mermaid)">
         <div class="mermaid-actions">
             <Button Variant="ButtonVariant.Quiet" Small="true" data-mermaid-enlarge hidden="hidden">Enlarge</Button>
         </div>
@@ -112,4 +120,10 @@ else if (Block is DetailsBlock details)
 
     [Parameter]
     public string? BlockKey { get; set; }
+
+    [CascadingParameter]
+    public NumberLinks? Links { get; set; }
+
+    private string? FigureId(Block block) =>
+        Links?.Numbers.FigureAt(block.Start) is Caption figure ? NumberAnchors.Figure(figure.Number) : null;
 }

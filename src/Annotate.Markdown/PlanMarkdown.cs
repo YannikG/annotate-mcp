@@ -35,6 +35,20 @@ public static class PlanMarkdown
         ```
 
         id is a short token: a letter or digit, then letters, digits, underscores, or hyphens. kind is choice or text. prompt is the question. A choice lists options as lines that start with "- ". A label that is only Other is dropped, because the page adds Other. A text question has no option lines. Each id appears once in the plan.
+
+        References, figures, and tables are numbered IEEE style when you use this syntax. A key follows the same rule as a decision id.
+
+        Cite with [^key] in text. Define each reference once, in a paragraph of its own, usually at the end: one line per entry that starts with [^key]: and holds the IEEE entry, which may end in a URL. The page shows [1], [2] by order of first citation and lists the entries under References.
+
+        [^cache]: T. Coder, "Caching at scale," in Proc. SysConf, 2020, pp. 1-9. https://example.com/caching
+
+        A paragraph Figure: <caption> {#fig:key} right after an image paragraph or a mermaid fence is its caption, shown as Fig. 1. <caption>. A paragraph Table: <title> {#tab:key} right before a table is its title, shown as TABLE I above it. The {#...} label is optional. Refer to them with [@fig:key] (Fig. 1) and [@tab:key] (Table I).
+
+        ![Request flow](annotate-image:{id}/{version})
+
+        Figure: Request flow {#fig:flow}
+
+        Once a revision has a definition, a [^key] without one refuses the submit; once it has a caption, a [@fig:key] or [@tab:key] without one does too. Without any definition or caption the brackets stay plain text. A definition that nothing cites is a warning.
         """;
 
     public static ParseOutcome Parse(string source)
@@ -47,6 +61,9 @@ public static class PlanMarkdown
             return new ParseOutcome.Invalid(read.Error);
         }
 
-        return new ParseOutcome.Ok(new PlanDocument(read.Blocks, decisions.Prompts));
+        return new ParseOutcome.Ok(new PlanDocument(read.Blocks, decisions.Prompts)
+        {
+            Numbers = NumberingReader.Read(source, read.Blocks),
+        });
     }
 }

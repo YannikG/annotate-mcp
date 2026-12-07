@@ -36,6 +36,11 @@ internal sealed class PlanSubmitter(
 
         DateTimeOffset now = DateTimeOffset.UtcNow;
         PlanDocument document = ((ParseOutcome.Ok)parsed).Document;
+        if (document.Numbers.Error is string numbering)
+        {
+            return new SubmitOutcome.Refused(numbering);
+        }
+
         if (string.IsNullOrWhiteSpace(request.ParentRevisionId))
         {
             return await CreatePlan(db, request, document, now, cancellationToken);

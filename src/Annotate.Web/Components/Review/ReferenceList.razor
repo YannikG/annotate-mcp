@@ -1,0 +1,40 @@
+@* Each entry keeps its definition paragraph's ordinal and source offsets, so it can be annotated here. The number
+   label and the heading are not source text. *@
+@if (Document.Numbers.References.Count > 0)
+{
+    <section class="references" id="@NumberAnchors.Section" data-references aria-labelledby="references-heading">
+        <h2 class="references-title" id="references-heading">References</h2>
+        <ol class="reference-list">
+            @foreach (ReferenceEntry entry in Document.Numbers.References)
+            {
+                int ordinal = OrdinalOf(entry.Start);
+                <li class="reference" id="@(entry.Number is int number ? NumberAnchors.Reference(number) : null)" data-reference="@entry.Key">
+                    <NumberMark Ordinal="ordinal" Start="entry.Start" End="entry.TextStart"><span class="reference-label" data-reference-label data-annotation-extra>@(entry.Number is int shown ? $"[{shown}]" : "Not cited")</span></NumberMark>
+                    <span class="reference-text"><span data-block-index="@ordinal" data-seg-start="@entry.Start" data-seg-end="@entry.TextStart"><AnnotationText Source="@Source" Ordinal="ordinal" Start="entry.Start" End="entry.TextStart" Hidden="true" /></span><InlineView Source="@Source" Inlines="entry.Inlines" Ordinal="ordinal" /></span>
+                </li>
+            }
+        </ol>
+    </section>
+}
+
+@code {
+    [Parameter, EditorRequired]
+    public string Source { get; set; } = "";
+
+    [Parameter, EditorRequired]
+    public PlanDocument Document { get; set; } = default!;
+
+    // The top-level block that holds the definition, which may sit inside a quote or details.
+    private int OrdinalOf(int start)
+    {
+        for (int index = 0; index < Document.Blocks.Count; index++)
+        {
+            if (Document.Blocks[index].Start <= start && start < Document.Blocks[index].End)
+            {
+                return index;
+            }
+        }
+
+        return -1;
+    }
+}

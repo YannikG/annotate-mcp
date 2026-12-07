@@ -1,0 +1,19 @@
+@* The "Figure:" or "Table:" prefix and the {#key} suffix stay in the DOM as hidden source, so selections in the
+   caption keep their source offsets; the visible label is not source text. *@
+<p class="caption" data-caption="@(Caption.Kind == CaptionKind.Figure ? "figure" : "table")" id="@(Caption.Kind == CaptionKind.Table ? NumberAnchors.Table(Caption.Number) : null)">
+    <span data-block-index="@Ordinal" data-seg-start="@Caption.Start" data-seg-end="@Caption.TitleStart"><AnnotationText Source="@Source" Ordinal="Ordinal" Start="Caption.Start" End="Caption.TitleStart" Hidden="true" /><NumberMark Ordinal="Ordinal" Start="Caption.Start" End="Caption.TitleStart"><span class="caption-label" data-caption-label data-annotation-extra>@Numbering.Label(Caption) </span></NumberMark></span><InlineView Source="@Source" Inlines="Caption.Title" Ordinal="Ordinal" />@if (Caption.TitleEnd < Caption.End)
+    {
+        <span data-block-index="@Ordinal" data-seg-start="@Caption.TitleEnd" data-seg-end="@Caption.End"><AnnotationText Source="@Source" Ordinal="Ordinal" Start="Caption.TitleEnd" End="Caption.End" Hidden="true" /></span>
+    }
+</p>
+
+@code {
+    [Parameter, EditorRequired]
+    public string Source { get; set; } = "";
+
+    [Parameter, EditorRequired]
+    public Caption Caption { get; set; } = default!;
+
+    [Parameter, EditorRequired]
+    public int Ordinal { get; set; }
+}

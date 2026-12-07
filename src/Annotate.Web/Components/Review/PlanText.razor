@@ -1,3 +1,5 @@
+@inject NavigationManager Navigation
+
 <div data-plan>
     @if (parsed is ParseOutcome.Ok ok)
     {
@@ -7,6 +9,7 @@
         <CascadingValue Name="Annotations" Value="Annotations">
         <CascadingValue Name="LockedKeys" Value="LockedKeys">
         <CascadingValue Name="ToggleLock" Value="ToggleLock">
+        <CascadingValue Value="links">
         @for (int index = 0; index < ok.Document.Blocks.Count; index++)
         {
             int end = LockedSectionEnd(ok, index);
@@ -25,6 +28,8 @@
                 <BlockView Source="@Markdown" Block="ok.Document.Blocks[index]" Ordinal="index" ReviewId="@ReviewId" BlockKey="@Key(ok, index)" />
             }
         }
+        <ReferenceList Source="@Markdown" Document="ok.Document" />
+        </CascadingValue>
         </CascadingValue>
         </CascadingValue>
         </CascadingValue>
@@ -65,6 +70,8 @@
 
     private bool changed = true;
 
+    private NumberLinks? links;
+
     protected override void OnParametersSet()
     {
         Inputs next = new(
@@ -74,12 +81,14 @@
             [.. Annotations ?? []],
             Review is null ? null : new(Review.Pending, [.. Review.Prompts], Review.Open),
             LockedKeys is null ? null : [.. LockedKeys.Order(StringComparer.Ordinal)],
-            ToggleLock);
+            ToggleLock,
+            NumberAnchors.PagePath(Navigation));
         changed = shown is null || !shown.Same(next);
         shown = next;
         if (changed)
         {
             parsed = ParsedPlans.Of(Markdown);
+            links = parsed is ParseOutcome.Ok ok ? new NumberLinks(ok.Document.Numbers, next.PagePath) : null;
         }
     }
 
@@ -122,7 +131,8 @@
         Annotation[] Annotations,
         DecisionInputs? Review,
         string[]? LockedKeys,
-        EventCallback<string> ToggleLock)
+        EventCallback<string> ToggleLock,
+        string PagePath)
     {
         public bool Same(Inputs other) =>
             string.Equals(Markdown, other.Markdown, StringComparison.Ordinal)
@@ -131,7 +141,8 @@
             && Annotations.SequenceEqual(other.Annotations)
             && (Review is null ? other.Review is null : other.Review is not null && Review.Same(other.Review))
             && (LockedKeys is null ? other.LockedKeys is null : other.LockedKeys is not null && LockedKeys.SequenceEqual(other.LockedKeys))
-            && ToggleLock.Equals(other.ToggleLock);
+            && ToggleLock.Equals(other.ToggleLock)
+            && PagePath == other.PagePath;
     }
 
     private sealed record DecisionInputs(bool Pending, PromptRow[] Prompts, EventCallback<string> Open)

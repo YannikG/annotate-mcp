@@ -9,4 +9,7 @@ public abstract record ParseOutcome
 
 public sealed record PlanDocument(
     IReadOnlyList<Block> Blocks,
-    IReadOnlyList<DecisionPrompt> Decisions);
+    IReadOnlyList<DecisionPrompt> Decisions)
+{
+    public Numbering Numbers { get; init; } = Numbering.Empty;
+}

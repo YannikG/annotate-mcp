@@ -38,6 +38,7 @@ Stylesheets load in this order from `App.razor`. Each has one job.
 | `layout.css` | Shell, navigation, footer, page frames, the page header, the project tab row, grids, responsive breakpoints |
 | `panels.css` | Side panels, contents nav, flyouts, the 1100px desktop rules |
 | `document.css` | Rendered plan prose: headings, code blocks, mermaid, diff blocks, decision cards, locked sections and the Locked chip |
+| `references.css` | Citation and cross-reference links, figure and table captions, and the References list |
 | `review.css` | Annotation marks in text, annotation cards, the selection popup, the diff list |
 | `copy.css` | Desktop hover controls that copy a plan id, a review id, or a heading's review id and block key, and the toast |
 

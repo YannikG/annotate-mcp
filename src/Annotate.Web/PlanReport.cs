@@ -57,7 +57,7 @@ public static class PlanReport
         bool diagrams = false;
         if (parsed is ParseOutcome.Ok ok)
         {
-            diagrams = PlanReportBlocks.Append(html, markdown, ok.Document.Blocks, images);
+            diagrams = PlanReportBlocks.Append(html, markdown, ok.Document, images);
         }
 
         html.Append("</article></main>");

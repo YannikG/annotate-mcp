@@ -122,3 +122,44 @@ test("a selection across code and the text after it quotes the source with its b
     { block: read.blockOrdinal, start: read.start, end: read.end, text: read.text },
     { block: 0, start: 6, end: 14, text: "oo` here" });
 });
+
+// A citation as InlineView renders it: one holder over the [^cache] source, which stays in the DOM visually
+// hidden, and the visible [1] link marked as an extra that is not source text.
+const citationMarkup = `
+  <div data-plan>
+    <p><span data-block-index="0" data-seg-start="0" data-seg-end="5">Fast </span><span data-citation data-block-index="0" data-seg-start="5" data-seg-end="13"><span class="visually-hidden" aria-hidden="true" data-hidden-source>[^cache]</span><a href="/#ref-1" data-ref-link data-annotation-extra>[1]</a></span><span data-block-index="0" data-seg-start="13" data-seg-end="19"> cache</span></p>
+  </div>`;
+
+function citationPage() {
+  const dom = new JSDOM(citationMarkup, { runScripts: "outside-only" });
+  const { window } = dom;
+  window.matchMedia = () => ({ matches: true, addEventListener() {} });
+  window.ResizeObserver = class { observe() {} disconnect() {} };
+  window.annotateDiagrams = { render() {} };
+  window.Range.prototype.getBoundingClientRect = () => ({ top: 0, left: 0, bottom: 0, width: 0 });
+  window.eval(script);
+  return window;
+}
+
+test("a selection across a citation quotes its source marker, not its number", () => {
+  const window = citationPage();
+  const before = window.document.querySelector("[data-seg-start='0']").firstChild;
+  const after = window.document.querySelector("[data-seg-start='13']").firstChild;
+
+  const read = select(window, before, 1, after, 6);
+
+  assert.deepEqual(
+    { block: read.blockOrdinal, start: read.start, end: read.end, text: read.text },
+    { block: 0, start: 1, end: 19, text: "ast [^cache] cache" });
+});
+
+test("a selection of only the citation number selects the whole marker", () => {
+  const window = citationPage();
+  const number = window.document.querySelector("[data-ref-link]").firstChild;
+
+  const read = select(window, number, 0, number, 3);
+
+  assert.deepEqual(
+    { block: read.blockOrdinal, start: read.start, end: read.end, text: read.text },
+    { block: 0, start: 5, end: 13, text: "[^cache]" });
+});

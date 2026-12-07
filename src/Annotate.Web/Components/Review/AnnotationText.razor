@@ -1,6 +1,6 @@
 @if (matches.Length == 0)
 {
-    @if (Tick)
+    @if (Tick || Hidden)
     {
         <span @attributes="TickAttributes">@SourceSlice.Read(Source, Start, End)</span>
     }
@@ -51,13 +51,26 @@ else
     /// </summary>
     [Parameter] public bool Tick { get; set; }
 
-    private IReadOnlyDictionary<string, object>? TickAttributes => Tick ? TickHooks : null;
+    /// <summary>
+    /// The range is source text that a visible label replaces, such as a citation marker or a caption prefix.
+    /// Like a code tick it is hidden but stays in the DOM, so selections still count it.
+    /// </summary>
+    [Parameter] public bool Hidden { get; set; }
+
+    private IReadOnlyDictionary<string, object>? TickAttributes => Tick ? TickHooks : Hidden ? HiddenHooks : null;
 
     private static readonly Dictionary<string, object> TickHooks = new()
     {
         ["class"] = "visually-hidden",
         ["aria-hidden"] = "true",
         ["data-code-tick"] = true,
+    };
+
+    private static readonly Dictionary<string, object> HiddenHooks = new()
+    {
+        ["class"] = "visually-hidden",
+        ["aria-hidden"] = "true",
+        ["data-hidden-source"] = true,
     };
 
     private Annotation[] matches = [];
