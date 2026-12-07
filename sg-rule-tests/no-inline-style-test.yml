@@ -1,0 +1,6 @@
+id: no-inline-style
+valid:
+  - '<div class="diagram-stage" data-diagram-stage></div>'
+invalid:
+  - '<div style="margin-top: 8px">Note</div>'
+  - '<span style="@Width">Bar</span>'

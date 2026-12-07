@@ -113,7 +113,6 @@ internal sealed class PlanSubmitter(
             .Where(block => block.RevisionId == revision.Id)
             .OrderBy(block => block.Ordinal)
             .ToListAsync(cancellationToken);
-        Dictionary<string, StoredBlock> parent = await ParentBlocks(db, revision.ParentRevisionId, cancellationToken);
         return new RevisionDetail(
             new RevisionId(revision.Id),
             new PlanId(revision.PlanId),
@@ -122,7 +121,7 @@ internal sealed class PlanSubmitter(
             revision.Summary,
             revision.StoryUrl,
             revision.AcceptanceCriteria,
-            blocks.Select(block => ToBlock(block, parent)).ToArray(),
+            blocks.Select(ToBlock).ToArray(),
             revision.ParentRevisionId,
             new Attribution(revision.Agent, revision.Model, revision.ClientName, revision.ClientVersion));
     }
@@ -237,52 +236,14 @@ internal sealed class PlanSubmitter(
         }
     }
 
-    private static async Task<Dictionary<string, StoredBlock>> ParentBlocks(
-        PlansDbContext db,
-        string? parentRevisionId,
-        CancellationToken cancellationToken)
-    {
-        Dictionary<string, StoredBlock> parent = new(StringComparer.Ordinal);
-        if (parentRevisionId is null)
-        {
-            return parent;
-        }
-
-        List<StoredBlock> blocks = await db.Blocks
-            .Where(block => block.RevisionId == parentRevisionId)
-            .ToListAsync(cancellationToken);
-        foreach (StoredBlock block in blocks)
-        {
-            parent[block.BlockKey] = block;
-        }
-
-        return parent;
-    }
-
-    private static RevisionBlock ToBlock(StoredBlock block, Dictionary<string, StoredBlock> parent) =>
+    private static RevisionBlock ToBlock(StoredBlock block) =>
         new(
             block.BlockKey,
             Enum.Parse<BlockKind>(block.Kind),
             block.SectionPath,
             block.SourceStart,
             block.SourceEnd,
-            Change(block, parent),
             block.ContentHash);
-
-    private static BlockChange Change(StoredBlock block, Dictionary<string, StoredBlock> parent)
-    {
-        if (!parent.TryGetValue(block.BlockKey, out StoredBlock? previous))
-        {
-            return BlockChange.Added;
-        }
-
-        if (previous.ContentHash == block.ContentHash && previous.SectionPath == block.SectionPath)
-        {
-            return BlockChange.Unchanged;
-        }
-
-        return BlockChange.Changed;
-    }
 
     private static async Task<(Project? Project, string? ArchivedName)> FindOrAddProject(
         PlansDbContext db,

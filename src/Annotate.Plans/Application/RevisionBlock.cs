@@ -8,6 +8,5 @@ public sealed record RevisionBlock(
     string SectionPath,
     int Start,
     int End,
-    BlockChange Change,
     string ContentHash,
     bool Locked = false);

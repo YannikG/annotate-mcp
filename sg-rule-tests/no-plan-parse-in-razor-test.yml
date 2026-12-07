@@ -1,0 +1,14 @@
+id: no-plan-parse-in-razor
+valid:
+  - |
+    <PlanText Markdown="@Markdown" />
+    @code {
+        private bool HasContents => ParsedPlans.HasContents(Markdown);
+    }
+invalid:
+  - |
+    <p>@Title</p>
+    @code {
+        private ParseOutcome Parsed => PlanMarkdown.Parse(Markdown);
+    }
+  - '<CaptionView Outcome="@(PlanMarkdown.Parse(Markdown))" />'

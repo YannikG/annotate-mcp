@@ -61,7 +61,6 @@ public sealed class RevisionBlockTests
             Assert.Equal(expected.Start, actual.Start);
             Assert.Equal(expected.End, actual.End);
             Assert.Equal(Hash(markdown, expected.Start, expected.End), actual.ContentHash);
-            Assert.Equal(BlockChange.Added, actual.Change);
         }
 
         RevisionBlock storedQuote = Assert.Single(detail.Blocks, block => block.Kind == BlockKind.Quote);
@@ -92,12 +91,11 @@ public sealed class RevisionBlockTests
         RevisionBlock stayed = child.Blocks[3];
 
         Assert.Equal(parent.Blocks[0].Key, edited.Key);
-        Assert.Equal(BlockChange.Changed, edited.Change);
+        Assert.NotEqual(parent.Blocks[0].ContentHash, edited.ContentHash);
         Assert.Equal(parent.Blocks[2].Key, stayed.Key);
-        Assert.Equal(BlockChange.Unchanged, stayed.Change);
+        Assert.Equal(parent.Blocks[2].ContentHash, stayed.ContentHash);
         Assert.Equal(parent.Blocks[1].Key, moved.Key);
-        Assert.Equal(BlockChange.Unchanged, moved.Change);
-        Assert.Equal(BlockChange.Added, inserted.Change);
+        Assert.Equal(parent.Blocks[1].ContentHash, moved.ContentHash);
         Assert.DoesNotContain(parent.Blocks, block => block.Key == inserted.Key);
         Assert.NotEqual(moved.Key, inserted.Key);
         Assert.Equal(4, child.Blocks.Select(block => block.Key).Distinct().Count());

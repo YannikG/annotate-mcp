@@ -2,11 +2,6 @@ using Annotate.Web;
 
 namespace Annotate.Web.Components.Browse;
 
-public sealed record HomeViewModel(
-    IReadOnlyList<ReviewLink> Pending,
-    IReadOnlyList<ReviewLink> Approved,
-    IReadOnlyList<ReviewLink> Changes);
-
 public sealed record ReviewLink(
     string ReviewId, string Title, string PlanId, string? ProjectId, string? ProjectName,
     int RevisionNumber, DateTimeOffset Date);

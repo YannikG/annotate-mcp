@@ -29,9 +29,9 @@ public sealed class RevisionPageTests
             null,
             null,
             [
-                Block("k1", 0, 6, BlockChange.Added),
-                Block("k2", 6, 11, BlockChange.Changed),
-                Block("k3", 11, 17, BlockChange.Unchanged),
+                Block("k1", 0, 6),
+                Block("k2", 6, 11),
+                Block("k3", 11, 17),
             ],
             null);
 
@@ -96,6 +96,6 @@ public sealed class RevisionPageTests
         });
     }
 
-    private static RevisionBlock Block(string key, int start, int end, BlockChange change) =>
-        new(key, BlockKind.Paragraph, "", start, end, change, key);
+    private static RevisionBlock Block(string key, int start, int end) =>
+        new(key, BlockKind.Paragraph, "", start, end, key);
 }

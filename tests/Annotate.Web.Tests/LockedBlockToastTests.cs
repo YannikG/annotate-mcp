@@ -41,8 +41,8 @@ public sealed class LockedBlockToastTests
             "# Method\n\nOpen the notes.\n",
             null,
             [
-                new RevisionBlock("heading", BlockKind.Heading, "Method", 0, 9, BlockChange.Unchanged, "h", true),
-                new RevisionBlock("body", BlockKind.Paragraph, "Method", 11, 26, BlockChange.Unchanged, "b", true),
+                new RevisionBlock("heading", BlockKind.Heading, "Method", 0, 9, "h", true),
+                new RevisionBlock("body", BlockKind.Paragraph, "Method", 11, 26, "b", true),
             ],
             null,
             null,

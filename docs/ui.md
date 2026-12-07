@@ -19,8 +19,10 @@ The design language for Annotate. Read this before touching `Components/` or `ww
 - Colour literals (`#hex`, `rgb()`, `hsl()`) exist only in `tokens.css`.
 - `z-index` outside `tokens.css` is always `var(--z-*)`.
 - `!important` is forbidden everywhere.
-- Bare element selectors (`button`, `input`, `a`, `textarea`, `kbd`) exist only in `base.css`. Everything else styles classes or `data-*` attributes. There is no native `<select>` anywhere; dropdowns are `<Select>`.
-- `class="btn…"` appears in `.razor` files only inside `Components/Ui/`. Every other view uses `<Button>`, with `Href` when it navigates (`sg-rules/no-hand-written-button.yml`; `sgconfig.yml` parses `.razor` as HTML for it).
+- Bare element selectors (`button`, `input`, `a`, `textarea`, `kbd`) exist only in `base.css`. Everything else styles classes or `data-*` attributes. There is no native `<select>` anywhere; dropdowns are `<Select>` (`no-native-select`).
+- The `btn` class appears in `.razor` files only inside `Components/Ui/`, wherever it sits in the class list. Every other view uses `<Button>`, with `Href` when it navigates (`sg-rules/no-hand-written-button.yml`; `sgconfig.yml` parses `.razor` as HTML for it).
+- No `.razor` file has an inline `style` attribute (`no-inline-style`).
+- Components never call `PlanMarkdown.Parse`; they read `ParsedPlans.Of`, which parses each revision string once (`no-plan-parse-in-razor`, `no-plan-parse-in-components`).
 - Every `.css` file stays at or under 500 physical lines.
 
 ## Stylesheet map
@@ -51,7 +53,7 @@ Scoped `.razor.css` files remain for Blazor infrastructure only (`MainLayout`, `
 
 **Accent and status.** `--accent`, `--accent-ink`, `--accent-soft`, `--on-accent`. Status triples follow the same shape: `--danger*`, `--success*`. Approval is its own pair: `--approve`, `--on-approve`. Focus rings use `--focus`.
 
-**Navigation band.** The top navigation is always accent-coloured, in both themes, and uses its own `--nav-*` token set so contrast never depends on the page theme.
+**Navigation band.** The top navigation is dark neutral in both themes and uses its own `--nav-*` token set so contrast never depends on the page theme.
 
 **Annotation marks.** `--mark-*` for comment highlights, deletions, and insertions in the plan text.
 
@@ -91,7 +93,7 @@ All live in `src/Annotate.Web/Components/Ui/` and are in scope via `_Imports.raz
 
 **`<ContextBlock>`** — a labelled block of revision context (Story, Acceptance criteria). Extra attributes splat, so `data-criteria` stays on the criteria block.
 
-**`<EmptyState>`** — the only empty state: a title and an optional hint. Lists and side panels share it.
+**`<EmptyState>`** — the only empty state: one title. Lists and side panels share it.
 
 **`<ToastHost>`** — the one toast, mounted in the shell. Any page calls `IToast.Show`. A newer message replaces the one on screen, and the toast leaves on its own.
 

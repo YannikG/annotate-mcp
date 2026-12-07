@@ -19,6 +19,30 @@ Annotate.Markdown is the shared project (`build/shared-projects.txt`). Annotate.
 | Annotate.E2E.Tests | Annotate.Web |
 | Annotate.Architecture.Tests | Annotate.Markdown, Annotate.Plans, Annotate.Reviews, Annotate.Web |
 
+```mermaid
+flowchart LR
+    agent["Agent (MCP client)"] -- "annotate_plan, await_plan_review, archive_plan<br>annotate_document, await_document_review, archive_document<br>add_image, annotate_block, list_revision_blocks<br>read_revision_block, get_plan_markdown_guide" --> mcp["/mcp"]
+    person["Person (browser)"] --> pages["Blazor pages"]
+    subgraph web["Annotate.Web (composition root)"]
+        mcp
+        pages
+    end
+    web --> plans["Annotate.Plans<br>projects, plans, documents,<br>folders, revisions, images"]
+    web --> reviews["Annotate.Reviews<br>reviews, annotations, answers"]
+    web --> markdown["Annotate.Markdown (shared)"]
+    plans --> markdown
+    reviews --> markdown
+    subgraph data["Data directory"]
+        db["annotate.db (SQLite, WAL)"]
+        prefs["preferences.json"]
+        images["images/{content_hash}"]
+    end
+    plans --> db
+    plans --> images
+    reviews --> db
+    web --> prefs
+```
+
 Inside a feature the code sits in three layers. Domain has no Entity Framework and no I/O. Application holds the public interface and records. Infrastructure is internal: the DbContext, mappings, and migrations. There is no repository interface. Tests call the public interface and use SQLite in memory.
 
 ## Source layout
@@ -73,7 +97,7 @@ An archived plan leaves the active lists: pending, changes requested, recently a
 
 `preferences.json` in the same directory as `annotate.db`, storing `autoCloseOnSubmit`.
 
-A block key is reused when the content hash and section path are the same. Otherwise, the same section path and the same position within that section reuse the key and mark the block changed. Otherwise the block gets a new key. Revision 1 is all new keys.
+A block key is reused when the content hash and section path are the same. Otherwise, the same section path and the same position within that section reuse the key for the edited block. Otherwise the block gets a new key. Revision 1 is all new keys.
 
 ## Public surfaces
 

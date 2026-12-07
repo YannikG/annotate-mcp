@@ -1,0 +1,14 @@
+id: no-native-select
+language: Html
+severity: error
+message: "Dropdowns are <Select>; a native <select> popup cannot follow the design system."
+files:
+  - src/**/*.razor
+ignores:
+  - "**/bin/**"
+  - "**/obj/**"
+rule:
+  kind: start_tag
+  has:
+    kind: tag_name
+    regex: "^select$"

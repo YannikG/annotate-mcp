@@ -1,0 +1,13 @@
+id: no-region-or-pragma-in-razor
+language: Html
+severity: error
+message: "#region and #pragma warning disable are not allowed in .razor files either."
+files:
+  - src/**/*.razor
+  - tests/**/*.razor
+ignores:
+  - "**/bin/**"
+  - "**/obj/**"
+rule:
+  kind: document
+  regex: "(?m)^[ \\t]*#(region|endregion|pragma warning disable)\\b"
