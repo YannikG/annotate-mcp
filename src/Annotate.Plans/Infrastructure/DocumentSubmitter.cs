@@ -30,6 +30,11 @@ internal sealed class DocumentSubmitter(IDbContextFactory<PlansDbContext> contex
 
         DateTimeOffset now = DateTimeOffset.UtcNow;
         PlanDocument markdown = ((ParseOutcome.Ok)parsed).Document;
+        if (markdown.Numbers.Error is string numbering)
+        {
+            return new DocumentSubmitOutcome.Refused(numbering);
+        }
+
         if (string.IsNullOrWhiteSpace(request.ParentRevisionId))
         {
             return await Create(db, request, title, markdown, now, cancellationToken);

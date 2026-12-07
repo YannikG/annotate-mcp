@@ -64,6 +64,15 @@ internal static class InlineReader
                 continue;
             }
 
+            if (current == '[' && MarkerReader.TryRead(source, index, end, out Inline? made) && made is not null)
+            {
+                AddText(pieces, textStart, index);
+                pieces.Add(new Piece(PieceKind.Ready, index, made.End) { Made = made });
+                index = made.End;
+                textStart = index;
+                continue;
+            }
+
             if (current is '*' or '_' or '~')
             {
                 int run = index + 1;
@@ -202,6 +211,12 @@ internal static class InlineReader
                 AppendText(result, textStart, textEnd);
                 textStart = -1;
                 result.Add(new ImageInline(piece.Children ?? [], piece.Destination, piece.Start, piece.End));
+            }
+            else if (piece.Kind == PieceKind.Ready)
+            {
+                AppendText(result, textStart, textEnd);
+                textStart = -1;
+                result.Add(piece.Made!);
             }
         }
 
@@ -425,6 +440,7 @@ internal static class InlineReader
         Code,
         Link,
         Image,
+        Ready,
         Removed,
     }
 
@@ -458,5 +474,7 @@ internal static class InlineReader
         public string? Destination { get; init; }
 
         public IReadOnlyList<Inline>? Children { get; set; }
+
+        public Inline? Made { get; init; }
     }
 }
