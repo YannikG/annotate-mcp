@@ -45,6 +45,9 @@ else if (model is not null)
 
     private ReviewStatus status;
 
+    // A review opens when its revision is submitted, so its creation dates the revision in the meta line.
+    private DateTimeOffset? reviewCreatedAt;
+
     private bool notFound;
 
     private bool failed;
@@ -377,6 +380,8 @@ else if (model is not null)
             BlockNames.Of(revision),
             allowApprove,
             allowApprove ? null : lockedBlocks,
-            allowApprove ? "/plans/" + revision.PlanId.Value : documentId is null ? null : "/documents/" + documentId);
+            allowApprove ? "/plans/" + revision.PlanId.Value : documentId is null ? null : "/documents/" + documentId,
+            revision.Number,
+            reviewCreatedAt);
     }
 }

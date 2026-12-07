@@ -92,7 +92,7 @@ public sealed class InterfaceStructureTests
         IElement actions = toolbar.QuerySelector("[data-actions]")!;
         Assert.NotNull(actions);
         Assert.Empty(view.FindAll(".actions, .panel-tools"));
-        Assert.Equal("Storage", view.Find(".editor-heading h1").TextContent);
+        Assert.Equal("Storage", view.Find("[data-page-header] h1").TextContent);
         Assert.Empty(toolbar.QuerySelectorAll("[data-side-panel]"));
         Assert.NotNull(actions.QuerySelector("[data-approve]"));
         Assert.NotNull(actions.QuerySelector("[data-download]"));
@@ -149,7 +149,7 @@ public sealed class InterfaceStructureTests
     }
 
     [Fact]
-    public async Task PlanToolbarGroupsRevisionWithAnnotationsAndKeepsContentsOnTheLeft()
+    public async Task PlanHeaderHoldsRevisionPanelTogglesAndNoToolbar()
     {
         using BunitContext context = new();
         string? selected = null;
@@ -160,13 +160,15 @@ public sealed class InterfaceStructureTests
             .Add(component => component.Model, model)
             .Add(component => component.RevisionChanged, value => selected = value));
 
-        IElement toolbar = Assert.Single(plan.FindAll("[data-editor-toolbar]"));
-        Assert.NotNull(toolbar.QuerySelector(".editor-toolbar-leading [data-panel-trigger='contents']"));
-        Assert.NotNull(toolbar.QuerySelector(".editor-toolbar-trailing [data-panel-trigger='annotations']"));
-        Assert.NotNull(toolbar.QuerySelector(".editor-toolbar-leading [data-revision]"));
-        Assert.Empty(plan.FindAll(".page-title [data-revision]"));
-        Assert.Equal("Revision", toolbar.QuerySelector(".select-label")!.TextContent.Trim());
-        Assert.Empty(toolbar.QuerySelectorAll("[data-side-panel]"));
+        Assert.Empty(plan.FindAll("[data-editor-toolbar]"));
+        IElement actions = plan.Find("[data-page-header] [data-page-actions]");
+        Assert.Equal(
+            ["contents", "annotations"],
+            actions.QuerySelectorAll("[data-panel-trigger]").Select(trigger => trigger.GetAttribute("data-panel-trigger")));
+        Assert.NotNull(actions.QuerySelector("[data-revision]"));
+        Assert.Empty(plan.FindAll(".page-header-title [data-revision]"));
+        Assert.Equal("Revision", actions.QuerySelector(".select-label")!.TextContent.Trim());
+        Assert.Empty(actions.QuerySelectorAll("[data-side-panel]"));
         Assert.Empty(plan.FindAll(".panel-tools, .actions"));
         await plan.Find("[data-revision] [data-select-trigger]").ClickAsync();
         await plan.FindAll("[role='option']").Single(option => option.TextContent.Trim() == "v1 · Approved").ClickAsync();

@@ -77,7 +77,7 @@
 }
 
 .side-panel-control:has(.side-panel:popover-open) .side-panel-trigger,
-.editor-toolbar .side-panel-trigger[aria-expanded="true"] {
+.side-panel-trigger[aria-expanded="true"] {
     background: var(--panel-inset);
     border-color: var(--accent);
 }
@@ -234,6 +234,19 @@
 
     .side-panel-trigger,
     .side-panel-close {
+        display: none;
+    }
+
+    /* An empty right column collapses; its trigger stays to open it again. */
+    .side-panel-trigger[data-desktop-toggle] {
+        display: inline-flex;
+    }
+
+    .review-board[data-panels="collapsed"] {
+        grid-template-columns: clamp(14rem, 18vw, 20rem) minmax(0, 1fr);
+    }
+
+    .review-board[data-panels="collapsed"] .panel-tools-right {
         display: none;
     }
 

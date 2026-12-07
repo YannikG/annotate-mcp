@@ -31,7 +31,7 @@
             {
                 <PlanListItem @key="row.PlanId" PlanId="@row.PlanId" Title="@row.Title"
                     RevisionNumber="@row.RevisionNumber" UpdatedAt="@row.UpdatedAt"
-                    Status="@StatusTone.Label(row.Status)" StatusKey="@StatusTone.Of(row.Status)" />
+                    ReviewOpen="@(row.Status == ReviewStatus.Pending)" />
             }
         </ul>
     }

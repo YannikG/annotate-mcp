@@ -59,6 +59,7 @@ public sealed record RevisionViewModel(
     bool Approved = false,
     Annotate.Plans.Application.Attribution? Attribution = null,
     string? PlanId = null,
-    string? ReviewId = null);
+    string? ReviewId = null,
+    DateTimeOffset? CreatedAt = null);
 
 public sealed record BlockRow(string Text, int Start, int End, string Change, string Key = "", bool Locked = false);

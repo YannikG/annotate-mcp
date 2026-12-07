@@ -1,0 +1,30 @@
+@* The one page header: breadcrumb, title with state badges, meta line, and the page actions on the right. *@
+<header class="page-header" data-page-header>
+    <ProjectBreadcrumb ProjectId="@ProjectId" ProjectName="@ProjectName" Current="CurrentProject" />
+    <div class="page-header-row">
+        <div class="page-header-main">
+            <div class="page-header-title">
+                <h1>@Title</h1>
+                @Badges
+            </div>
+            @if (Meta is not null)
+            {
+                <p class="page-header-meta" data-meta>@Meta</p>
+            }
+        </div>
+        @if (Actions is not null)
+        {
+            <div class="page-actions" data-page-actions role="group" aria-label="Page actions">@Actions</div>
+        }
+    </div>
+</header>
+
+@code {
+    [Parameter, EditorRequired] public string Title { get; set; } = "";
+    [Parameter] public string? ProjectId { get; set; }
+    [Parameter] public string? ProjectName { get; set; }
+    [Parameter] public bool CurrentProject { get; set; }
+    [Parameter] public RenderFragment? Badges { get; set; }
+    [Parameter] public RenderFragment? Meta { get; set; }
+    [Parameter] public RenderFragment? Actions { get; set; }
+}

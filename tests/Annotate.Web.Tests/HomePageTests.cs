@@ -35,7 +35,7 @@ public sealed class HomePageTests
             Assert.Empty(page.FindAll("[data-metric='waiting'], [data-metric='revisions-to-approval']"));
             IElement pending = page.Find("[data-pending]");
             Assert.Equal("Store plans", pending.QuerySelector(".card-title")!.TextContent);
-            Assert.Equal("/review/review-1", pending.QuerySelector(".card-title")!.GetAttribute("href"));
+            Assert.Equal("/plans/plan-1", pending.QuerySelector(".card-title")!.GetAttribute("href"));
             Assert.Equal("/projects/project-1", pending.QuerySelector(".project-link")!.GetAttribute("href"));
             Assert.DoesNotContain("Old", pending.TextContent, StringComparison.Ordinal);
             Assert.Equal(12, page.FindAll("[data-week]").Count);

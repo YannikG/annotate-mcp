@@ -3,7 +3,14 @@
     @if (!string.IsNullOrWhiteSpace(ProjectId))
     {
         <span aria-hidden="true">/</span>
-        <a href="/projects/@ProjectId">@ProjectName</a>
+        @if (Current)
+        {
+            <span aria-current="page">@ProjectName</span>
+        }
+        else
+        {
+            <a href="/projects/@ProjectId">@ProjectName</a>
+        }
     }
 </nav>
 
@@ -13,4 +20,8 @@
 
     [Parameter]
     public string? ProjectName { get; set; }
+
+    /// <summary>The project is the page itself, so its name is not a link.</summary>
+    [Parameter]
+    public bool Current { get; set; }
 }

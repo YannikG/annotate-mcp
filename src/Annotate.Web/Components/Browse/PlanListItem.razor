@@ -2,8 +2,11 @@
 
 <li class="plan-card" data-plan-card>
     <div class="card-heading">
-        <a class="card-title" href="@(ReviewId is null ? $"/plans/{PlanId}" : $"/review/{ReviewId}")">@Title</a>
-        <Badge Tone="@StatusKey">@Status</Badge>
+        <a class="card-title" href="/plans/@PlanId">@Title</a>
+        @if (ReviewOpen)
+        {
+            <Badge Tone="@StatusTone.Pending" data-plan-state="review-open">Review open</Badge>
+        }
     </div>
     <div class="card-meta">
         @if (ProjectId is not null)
@@ -27,9 +30,7 @@
     [Parameter, EditorRequired] public string Title { get; set; } = "";
     [Parameter] public int RevisionNumber { get; set; }
     [Parameter] public DateTimeOffset? UpdatedAt { get; set; }
-    [Parameter] public string Status { get; set; } = "No review";
-    [Parameter] public string StatusKey { get; set; } = "none";
-    [Parameter] public string? ReviewId { get; set; }
+    [Parameter] public bool ReviewOpen { get; set; }
     [Parameter] public string? ProjectId { get; set; }
     [Parameter] public string? ProjectName { get; set; }
 }

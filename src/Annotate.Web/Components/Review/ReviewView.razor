@@ -1,15 +1,14 @@
 <div tabindex="0" class="review-page" data-review @onkeydown="OnKey">
-    <ProjectBreadcrumb ProjectId="@Model.ProjectId" ProjectName="@Model.ProjectName" />
-    <header class="editor-heading">
-        <h1>@Model.Title</h1>
-        <div class="page-actions">
-            <Badge Tone="@StatusTone.OfLabel(Model.Status)" data-status>@Model.Status</Badge>
+    <PageHeader Title="@Model.Title" ProjectId="@Model.ProjectId" ProjectName="@Model.ProjectName">
+        <Badges><Badge Tone="@StatusTone.OfLabel(Model.Status)" data-status>@Model.Status</Badge></Badges>
+        <Meta><RevisionMeta Number="Model.RevisionNumber" Attribution="Model.Attribution" CreatedAt="Model.CreatedAt" /></Meta>
+        <Actions>
             @if (Model.ExitHref is not null)
             {
                 <Button Href="@Model.ExitHref" data-exit-review>Exit review mode</Button>
             }
-        </div>
-    </header>
+        </Actions>
+    </PageHeader>
     <EditorToolbar Markdown="@Model.Markdown">
         <Trailing>
             <CopyIds PlanId="@Model.PlanId" ReviewId="@Model.ReviewId" />
@@ -17,7 +16,7 @@
             {
                 <PanelToggle PanelKey="decisions" Title="Decisions" />
             }
-            <PanelToggle PanelKey="annotations" Title="Annotations" />
+            <PanelToggle PanelKey="annotations" Title="Annotations" DesktopToggle="PanelsCollapsed" OnClick="OpenAnnotations" />
         <div class="review-actions-control" data-actions>
         <Button class="review-actions-trigger" data-review-actions-trigger aria-expanded="@(actionsOpen ? "true" : "false")" aria-controls="@actionsId" OnClick="ToggleActions">Actions <span aria-hidden="true">⌄</span></Button>
         @if (actionsOpen)
@@ -50,7 +49,7 @@
         </div>
         </Trailing>
     </EditorToolbar>
-    <DocumentBoard Markdown="@Model.Markdown">
+    <DocumentBoard Markdown="@Model.Markdown" PanelsCollapsed="PanelsCollapsed">
         <Panels>
             @if (Model.Prompts.Count > 0)
             {
@@ -75,7 +74,7 @@
         <ChildContent>
     <div class="review-document">
     <header class="review-header">
-        <RevisionContext StoryUrl="@Model.StoryUrl" AcceptanceCriteria="@Model.AcceptanceCriteria" Attribution="@Model.Attribution" />
+        <RevisionContext StoryUrl="@Model.StoryUrl" AcceptanceCriteria="@Model.AcceptanceCriteria" />
     </header>
     @if (!string.IsNullOrEmpty(Model.Notice))
     {
@@ -220,6 +219,12 @@
     private EventCallback<string> LockToggle => Model.AllowApprove ? default : ToggleLock;
 
     private int dropCount;
+
+    private bool annotationsOpened;
+
+    private bool PanelsCollapsed => !annotationsOpened && Model.Annotations.Count == 0 && Model.Prompts.Count == 0;
+
+    private void OpenAnnotations() => annotationsOpened = true;
 
     private string DropBody =>
         dropCount == 1

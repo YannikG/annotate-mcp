@@ -26,6 +26,8 @@ else if (model is not null)
     private DocumentViewModel? model;
     private bool missing;
 
+    private readonly Dictionary<string, DateTimeOffset> created = [];
+
     protected override async Task OnParametersSetAsync() => await Load();
 
     private async Task Load()
@@ -51,6 +53,7 @@ else if (model is not null)
                 pendingReviewId = review.Id.Value;
             }
 
+            created[revision.RevisionId.Value] = revision.CreatedAt;
             revisions.Add(new RevisionRow(
                 revision.RevisionId.Value,
                 revision.Number,
@@ -113,7 +116,8 @@ else if (model is not null)
         ReviewDetail? review = await Reviews.ForRevisionAsync(
             new Annotate.Reviews.Application.RevisionId(revisionId),
             CancellationToken.None);
-        return RevisionBody.FromDocument(revision, review?.Annotations, review?.Id.Value);
+        return RevisionBody.FromDocument(revision, review?.Annotations, review?.Id.Value)
+            with { CreatedAt = created.TryGetValue(revisionId, out DateTimeOffset at) ? at : null };
     }
 
     private async Task DownloadReport()

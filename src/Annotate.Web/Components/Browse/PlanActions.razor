@@ -1,0 +1,74 @@
+@* The plan's primary action and its overflow menu, with the confirmations they open. *@
+@if (Model.PendingReviewId is not null)
+{
+    <Button Variant="ButtonVariant.Primary" Href="@($"/review/{Model.PendingReviewId}")" data-continue-review>Continue review</Button>
+}
+<OverflowMenu Items="Items" Selected="Choose" />
+@if (mode == Mode.Archive)
+{
+    <ConfirmDialog Title="Archive this plan?" Body="You can restore it later. It leaves the active plan lists until then."
+        ConfirmLabel="Archive" Error="@Model.Error" Confirm="Archive" Cancel="Close" />
+}
+else if (mode == Mode.Restore)
+{
+    <ConfirmDialog Title="Restore this plan?" Body="It returns to the active plan lists."
+        ConfirmLabel="Restore" Error="@Model.Error" Confirm="Restore" Cancel="Close" />
+}
+else if (mode == Mode.Delete)
+{
+    <ConfirmDialog Title="Delete this plan permanently?" Body="This cannot be undone. The plan and its reviews are removed."
+        ConfirmLabel="Delete permanently" ConfirmVariant="ButtonVariant.Destructive" Error="@Model.Error" Confirm="Delete" Cancel="Close" />
+}
+
+@code {
+    private enum Mode
+    {
+        None,
+        Archive,
+        Restore,
+        Delete,
+    }
+
+    [Parameter, EditorRequired]
+    public PlanViewModel Model { get; set; } = default!;
+
+    [Parameter]
+    public EventCallback Archive { get; set; }
+
+    [Parameter]
+    public EventCallback Restore { get; set; }
+
+    [Parameter]
+    public EventCallback Delete { get; set; }
+
+    private bool? wasArchived;
+
+    private Mode mode;
+
+    private MenuItem[] Items =>
+    [
+        Model.Archived ? new("restore", "Restore") : new("archive", "Archive"),
+        new("delete", "Delete", Destructive: true),
+    ];
+
+    protected override void OnParametersSet()
+    {
+        if ((wasArchived == false && Model.Archived && mode == Mode.Archive)
+            || (wasArchived == true && !Model.Archived && mode == Mode.Restore))
+        {
+            mode = Mode.None;
+        }
+
+        wasArchived = Model.Archived;
+    }
+
+    private void Choose(string key) => mode = key switch
+    {
+        "archive" => Mode.Archive,
+        "restore" => Mode.Restore,
+        "delete" => Mode.Delete,
+        _ => Mode.None,
+    };
+
+    private void Close() => mode = Mode.None;
+}

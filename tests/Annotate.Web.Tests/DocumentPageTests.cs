@@ -47,13 +47,12 @@ public sealed class DocumentPageTests
 
         page.WaitForAssertion(() =>
         {
-            IElement toolbar = page.Find("[data-editor-toolbar]");
-            IElement picker = toolbar.QuerySelector(".editor-toolbar-leading [data-revision]")!;
+            IElement picker = page.Find("[data-page-actions] [data-revision]");
             Assert.Equal("v2 · Pending · Cursor · grok-4.7", picker.QuerySelector("[data-select-trigger]")!.TextContent.Trim());
-            Assert.Equal(["Review open"], page.FindAll(".page-title .badge").Select(badge => badge.TextContent.Trim()));
-            Assert.Equal("pending", page.Find(".page-title [data-document-state='review-open']").GetAttribute("data-state"));
-            Assert.Empty(page.FindAll(".page-title [data-status]"));
-            Assert.Empty(page.FindAll(".page-title [data-revision]"));
+            Assert.Equal(["Review open"], page.FindAll(".page-header-title .badge").Select(badge => badge.TextContent.Trim()));
+            Assert.Equal("pending", page.Find("[data-page-header] [data-document-state='review-open']").GetAttribute("data-state"));
+            Assert.Empty(page.FindAll(".page-header-title [data-status]"));
+            Assert.Empty(page.FindAll(".page-header-title [data-revision]"));
             Assert.Contains("Second draft.", page.Find("[data-plan]").TextContent, StringComparison.Ordinal);
         });
 
@@ -65,7 +64,7 @@ public sealed class DocumentPageTests
         page.WaitForAssertion(() =>
         {
             Assert.Contains("First draft.", page.Find("[data-plan]").TextContent, StringComparison.Ordinal);
-            Assert.Equal(["Review open"], page.FindAll(".page-title .badge").Select(badge => badge.TextContent.Trim()));
+            Assert.Equal(["Review open"], page.FindAll(".page-header-title .badge").Select(badge => badge.TextContent.Trim()));
         });
     }
 
@@ -83,9 +82,9 @@ public sealed class DocumentPageTests
         page.WaitForAssertion(() =>
             Assert.Equal(
                 ["Read-only", "Archived"],
-                page.FindAll(".page-title .badge").Select(badge => badge.TextContent.Trim())));
-        Assert.NotNull(page.Find(".page-title [data-document-state='read-only']"));
-        Assert.NotNull(page.Find(".page-title [data-document-state='archived']"));
+                page.FindAll(".page-header-title .badge").Select(badge => badge.TextContent.Trim())));
+        Assert.NotNull(page.Find("[data-page-header] [data-document-state='read-only']"));
+        Assert.NotNull(page.Find("[data-page-header] [data-document-state='archived']"));
     }
 
     [Fact]
@@ -98,7 +97,7 @@ public sealed class DocumentPageTests
         context.Services.AddSingleton<IReportScript>(report);
         IRenderedComponent<DocumentPage> page = context.Render<DocumentPage>(parameters =>
             parameters.Add(component => component.Id, "doc-1"));
-        page.WaitForAssertion(() => Assert.NotNull(page.Find("[data-editor-toolbar] [data-download-report]")));
+        page.WaitForAssertion(() => Assert.NotNull(page.Find("[data-page-actions] [data-download-report]")));
 
         await page.Find("[data-download-report]").ClickAsync();
 

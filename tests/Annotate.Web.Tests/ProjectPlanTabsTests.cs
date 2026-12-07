@@ -28,7 +28,7 @@ public sealed class ProjectPlanTabsTests
                 page.FindAll("[role='tab'] .tab-label").Select(node => node.TextContent));
             Assert.Equal(["1", "1", "1", "0"], page.FindAll(".tab-count").Select(node => node.TextContent));
             Assert.Empty(page.FindAll("[data-tab='all']"));
-            Assert.Equal("Pending", page.Find("[data-plan-card] .badge").TextContent);
+            Assert.Equal("Review open", page.Find("[data-plan-card] .badge").TextContent);
             Assert.NotNull(page.Find("a[href='/plans/plan-pending']"));
             Assert.Empty(page.FindAll("a[href='/review/review-pending']"));
             Assert.Empty(page.FindAll("[data-page-next]"));
