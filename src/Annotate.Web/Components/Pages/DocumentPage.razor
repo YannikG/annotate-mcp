@@ -17,7 +17,7 @@
 }
 else if (model is not null)
 {
-    <DocumentView Model="model" Archive="Archive" Restore="Restore" Delete="Delete" MarkReadOnly="MarkReadOnly" ClearReadOnly="ClearReadOnly" DownloadReport="DownloadReport" RevisionChanged="Choose" Move="OpenMove" />
+    <DocumentView Model="model" Archive="Archive" Restore="Restore" Delete="Delete" MarkReadOnly="MarkReadOnly" ClearReadOnly="ClearReadOnly" DownloadReport="DownloadReport" DownloadMarkdown="DownloadMarkdown" RevisionChanged="Choose" Move="OpenMove" />
     @if (moveOptions is not null)
     {
         <FolderPickerDialog Title="Move this document" Options="moveOptions" Value="@moveFrom" Error="@moveError" Confirm="Move" Cancel="CloseMove" />
@@ -152,6 +152,17 @@ else if (model is not null)
                 "Document",
                 await ImageSources.ForAsync(Services, selected.Markdown, CancellationToken.None)),
             "document.html");
+        model = model with { ReportError = download.Saved ? null : download.Error };
+    }
+
+    private async Task DownloadMarkdown()
+    {
+        if (model?.Selected is not RevisionViewModel selected)
+        {
+            return;
+        }
+
+        ReportDownload download = await RevisionExport.SaveAsync(Report, Services, "document", selected.Markdown);
         model = model with { ReportError = download.Saved ? null : download.Error };
     }
 

@@ -10,7 +10,7 @@
                     <Button data-download-report OnClick="DownloadReport">Download report</Button>
                 }
             </Controls>
-            <Actions><PlanActions Model="Model" Archive="Archive" Restore="Restore" Delete="Delete" /></Actions>
+            <Actions><PlanActions Model="Model" DownloadMarkdown="DownloadMarkdown" Archive="Archive" Restore="Restore" Delete="Delete" /></Actions>
         </RevisionView>
     }
     else
@@ -36,6 +36,9 @@
 
     [Parameter]
     public EventCallback DownloadReport { get; set; }
+
+    [Parameter]
+    public EventCallback DownloadMarkdown { get; set; }
 
     [Parameter]
     public EventCallback Archive { get; set; }

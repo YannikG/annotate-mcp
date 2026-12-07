@@ -33,6 +33,9 @@ else if (mode == Mode.Delete)
     public PlanViewModel Model { get; set; } = default!;
 
     [Parameter]
+    public EventCallback DownloadMarkdown { get; set; }
+
+    [Parameter]
     public EventCallback Archive { get; set; }
 
     [Parameter]
@@ -45,11 +48,13 @@ else if (mode == Mode.Delete)
 
     private Mode mode;
 
-    private MenuItem[] Items =>
-    [
-        Model.Archived ? new("restore", "Restore") : new("archive", "Archive"),
-        new("delete", "Delete", Destructive: true),
-    ];
+    private MenuItem[] Items => Model.Selected is null
+        ? [Lifecycle, Remove]
+        : [new("download-markdown", "Download Markdown"), Lifecycle, Remove];
+
+    private MenuItem Lifecycle => Model.Archived ? new("restore", "Restore") : new("archive", "Archive");
+
+    private static MenuItem Remove => new("delete", "Delete", Destructive: true);
 
     protected override void OnParametersSet()
     {
@@ -62,13 +67,17 @@ else if (mode == Mode.Delete)
         wasArchived = Model.Archived;
     }
 
-    private void Choose(string key) => mode = key switch
+    private Task Choose(string key)
     {
-        "archive" => Mode.Archive,
-        "restore" => Mode.Restore,
-        "delete" => Mode.Delete,
-        _ => Mode.None,
-    };
+        mode = key switch
+        {
+            "archive" => Mode.Archive,
+            "restore" => Mode.Restore,
+            "delete" => Mode.Delete,
+            _ => Mode.None,
+        };
+        return key == "download-markdown" ? DownloadMarkdown.InvokeAsync() : Task.CompletedTask;
+    }
 
     private void Close() => mode = Mode.None;
 }

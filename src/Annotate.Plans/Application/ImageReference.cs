@@ -53,9 +53,13 @@ public static class ImageReference
         return true;
     }
 
-    public static List<string> Destinations(PlanDocument document)
+    public static List<string> Destinations(PlanDocument document) =>
+        Images(document).Select(image => image.Destination!).ToList();
+
+    /// <summary>Every image that has a destination, with the source span it was read from.</summary>
+    public static List<ImageInline> Images(PlanDocument document)
     {
-        List<string> found = [];
+        List<ImageInline> found = [];
         foreach (Block block in document.Blocks)
         {
             Collect(block, found);
@@ -64,7 +68,7 @@ public static class ImageReference
         return found;
     }
 
-    private static void Collect(Block block, List<string> found)
+    private static void Collect(Block block, List<ImageInline> found)
     {
         switch (block)
         {
@@ -110,7 +114,7 @@ public static class ImageReference
         }
     }
 
-    private static void Collect(IReadOnlyList<ListItem> items, List<string> found)
+    private static void Collect(IReadOnlyList<ListItem> items, List<ImageInline> found)
     {
         foreach (ListItem item in items)
         {
@@ -119,14 +123,14 @@ public static class ImageReference
         }
     }
 
-    private static void Collect(IReadOnlyList<Inline> inlines, List<string> found)
+    private static void Collect(IReadOnlyList<Inline> inlines, List<ImageInline> found)
     {
         foreach (Inline inline in inlines)
         {
             switch (inline)
             {
                 case ImageInline image when image.Destination is not null:
-                    found.Add(image.Destination);
+                    found.Add(image);
                     break;
                 case EmphasisInline emphasis:
                     Collect(emphasis.Children, found);
