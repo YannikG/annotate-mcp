@@ -46,6 +46,7 @@ builder.Services.AddScoped<IClipboard, JsClipboard>();
 builder.Services.AddScoped<ToastHub>();
 builder.Services.AddScoped<IToast>(provider => provider.GetRequiredService<ToastHub>());
 builder.Services.AddSingleton<IAutoClosePreference>(new FileAutoClosePreference(dataDirectory));
+builder.Services.AddMemoryCache();
 builder.Services.AddHostedService<DatabaseStartup>();
 
 var app = builder.Build();

@@ -101,98 +101,15 @@ else if (model is not null)
         allowApprove = true;
         documentId = null;
         lockedBlocks.Clear();
-        ReviewDetail? review;
-        try
+        revision = null;
+        pending = false;
+        ReviewLoad? load = TakePrerendered() ?? await Load();
+        if (load is null)
         {
-            review = await Reviews.FindAsync(new ReviewId(Id), CancellationToken.None);
-        }
-        catch (Exception)
-        {
-            failed = true;
-            revision = null;
-            pending = false;
             return;
         }
 
-        if (review is null)
-        {
-            notFound = true;
-            revision = null;
-            pending = false;
-            return;
-        }
-
-        try
-        {
-            revision = await Plans.RevisionAsync(
-                new Annotate.Plans.Application.RevisionId(review.RevisionId.Value),
-                CancellationToken.None);
-        }
-        catch (Exception)
-        {
-            failed = true;
-            revision = null;
-            pending = false;
-            return;
-        }
-
-        foreach (Annotation annotation in review.Annotations)
-        {
-            (annotation.BlockKey is null ? drafts : threads).Add(annotation);
-        }
-        draftSaveStatus = review.Status == ReviewStatus.Pending && drafts.Count > 0 ? "Draft saved" : null;
-        status = review.Status;
-        pending = review.Status == ReviewStatus.Pending;
-        prompts.Load(review.Prompts, review.Answers);
-        if (revision is null)
-        {
-            DocumentReviewLoad loaded = await DocumentReviewLoad.Load(
-                Services, Navigation, review.RevisionId.Value, CancellationToken.None);
-            if (loaded.Redirected)
-            {
-                return;
-            }
-
-            if (loaded.Missing || loaded.Revision is null)
-            {
-                failed = true;
-                return;
-            }
-
-            revision = loaded.Revision;
-            allowApprove = false;
-            documentId = revision.PlanId.Value;
-            planTitle = loaded.Title;
-            projectId = loaded.ProjectId;
-            projectName = loaded.ProjectName;
-            foreach (string key in loaded.LockedKeys)
-            {
-                lockedBlocks.Add(key);
-            }
-        }
-
-        if (allowApprove)
-        {
-        autoClose = await Preferences.ReadAsync(CancellationToken.None);
-        try
-        {
-            PlanDetail? plan = await Plans.PlanAsync(revision.PlanId, CancellationToken.None);
-            planTitle = plan?.Title ?? "";
-            if (plan is not null)
-            {
-                ProjectSummary? project = await Plans.ProjectAsync(plan.ProjectId, CancellationToken.None);
-                projectId = project?.ProjectId.Value;
-                projectName = project?.DisplayName;
-            }
-        }
-        catch (Exception)
-        {
-            planTitle = "";
-            projectId = null;
-            projectName = null;
-        }
-        }
-
+        Apply(load);
         Publish();
     }
 

@@ -23,9 +23,7 @@ else
     <ChildContent>
         <div class="revision-document">
             <RevisionContext StoryUrl="@Model.StoryUrl" AcceptanceCriteria="@Model.AcceptanceCriteria" Attribution="@Model.Attribution" />
-            <CascadingValue Name="Annotations" Value="@(Model.Annotations ?? Array.Empty<Annotation>())">
-                <PlanText Markdown="@Model.Markdown" ReviewId="@Model.ReviewId" BlockKeys="@BlockKeys" />
-            </CascadingValue>
+            <PlanText Markdown="@Model.Markdown" ReviewId="@Model.ReviewId" BlockKeys="@BlockKeys" Annotations="Model.Annotations" />
             <details class="revision-changes" data-revision-changes @key="Model">
                 <summary>Changes</summary>
                 <div class="revision-changes-body">

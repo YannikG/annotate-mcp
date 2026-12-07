@@ -1,11 +1,20 @@
 <div data-plan>
     @if (parsed is ParseOutcome.Ok ok)
     {
+        @* The cascades live here, behind ShouldRender, so an unchanged plan does not wake every annotated span. *@
         <CascadingValue Value="ok.Document.Decisions">
+        <CascadingValue Value="Review">
+        <CascadingValue Name="Annotations" Value="Annotations">
+        <CascadingValue Name="LockedKeys" Value="LockedKeys">
+        <CascadingValue Name="ToggleLock" Value="ToggleLock">
         @for (int index = 0; index < ok.Document.Blocks.Count; index++)
         {
             <BlockView Source="@Markdown" Block="ok.Document.Blocks[index]" Ordinal="index" ReviewId="@ReviewId" BlockKey="@Key(ok, index)" />
         }
+        </CascadingValue>
+        </CascadingValue>
+        </CascadingValue>
+        </CascadingValue>
         </CascadingValue>
     }
     else
@@ -24,12 +33,43 @@
     [Parameter]
     public IReadOnlyList<string>? BlockKeys { get; set; }
 
+    [Parameter]
+    public IReadOnlyList<Annotation>? Annotations { get; set; }
+
+    [Parameter]
+    public ReviewDecisionContext? Review { get; set; }
+
+    [Parameter]
+    public IReadOnlySet<string>? LockedKeys { get; set; }
+
+    [Parameter]
+    public EventCallback<string> ToggleLock { get; set; }
+
     private ParseOutcome? parsed;
+
+    private Inputs? shown;
+
+    private bool changed = true;
 
     protected override void OnParametersSet()
     {
-        parsed = PlanMarkdown.Parse(Markdown);
+        Inputs next = new(
+            Markdown,
+            ReviewId,
+            [.. BlockKeys ?? []],
+            [.. Annotations ?? []],
+            Review is null ? null : new(Review.Pending, [.. Review.Prompts], Review.Open),
+            LockedKeys is null ? null : [.. LockedKeys.Order(StringComparer.Ordinal)],
+            ToggleLock);
+        changed = shown is null || !shown.Same(next);
+        shown = next;
+        if (changed)
+        {
+            parsed = ParsedPlans.Of(Markdown);
+        }
     }
+
+    protected override bool ShouldRender() => changed;
 
     private string? Key(ParseOutcome.Ok ok, int index)
     {
@@ -39,5 +79,31 @@
         }
 
         return ok.Document.Blocks[index] is HeadingBlock ? BlockKeys[index] : null;
+    }
+
+    // LockedKeys is copied because the review page changes that set in place.
+    private sealed record Inputs(
+        string Markdown,
+        string? ReviewId,
+        string[] BlockKeys,
+        Annotation[] Annotations,
+        DecisionInputs? Review,
+        string[]? LockedKeys,
+        EventCallback<string> ToggleLock)
+    {
+        public bool Same(Inputs other) =>
+            string.Equals(Markdown, other.Markdown, StringComparison.Ordinal)
+            && ReviewId == other.ReviewId
+            && BlockKeys.SequenceEqual(other.BlockKeys)
+            && Annotations.SequenceEqual(other.Annotations)
+            && (Review is null ? other.Review is null : other.Review is not null && Review.Same(other.Review))
+            && (LockedKeys is null ? other.LockedKeys is null : other.LockedKeys is not null && LockedKeys.SequenceEqual(other.LockedKeys))
+            && ToggleLock.Equals(other.ToggleLock);
+    }
+
+    private sealed record DecisionInputs(bool Pending, PromptRow[] Prompts, EventCallback<string> Open)
+    {
+        public bool Same(DecisionInputs other) =>
+            Pending == other.Pending && Prompts.SequenceEqual(other.Prompts) && Open.Equals(other.Open);
     }
 }

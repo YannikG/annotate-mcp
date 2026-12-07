@@ -24,6 +24,7 @@ public sealed class AnnotationDraftPageTests
         await using SqliteConnection connection = new(connectionString);
         await connection.OpenAsync();
         using BunitContext context = new();
+        context.AddBunitPersistentComponentState();
         context.Services.AddReviews(new ReviewsSettings(connectionString));
         FakePlans plans = new();
         plans.Revisions["revision"] = new(new("revision"), new PlanId("plan"), 1, "# Keep me", null, null, null, [], null);

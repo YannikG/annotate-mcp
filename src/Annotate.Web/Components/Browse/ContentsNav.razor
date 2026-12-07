@@ -31,7 +31,7 @@
 
     private static List<HeadingLink> Read(string markdown)
     {
-        if (PlanMarkdown.Parse(markdown) is not ParseOutcome.Ok ok)
+        if (ParsedPlans.Of(markdown) is not ParseOutcome.Ok ok)
         {
             return [];
         }

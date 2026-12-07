@@ -32,6 +32,8 @@ A later block scanner goes in `Scanners/`. A later reader goes in `Readers/`. A 
 
 `dotnet run` binds to 127.0.0.1:24173, loopback only. MCP is at `/mcp`.
 
+Pages are interactive server components and stay prerendered, so a plain GET returns the page's HTML; the review page hands its prerendered load to the interactive page in server memory under a token, so one page load reads the review once. A revision's Markdown is parsed once per string, and the plan text renders again only when its Markdown, block keys, annotations, decisions, or locks change, so typing a note does not redraw the plan.
+
 The container process listens on 0.0.0.0:24173. Compose publishes 127.0.0.1:24173, and that connection arrives on the container network interface.
 
 One SQLite file, `annotate.db`, lives in `Annotate:DataDir` when that setting is set, otherwise `$XDG_CONFIG_HOME/annotate`, otherwise `~/.config/annotate`. The file uses WAL. Migrations run at startup. Each feature owns its DbContext and its migrations history table. There are no cross-feature foreign keys. Reviews stores `revision_id` as a plain value.
