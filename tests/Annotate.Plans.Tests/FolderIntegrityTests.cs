@@ -47,6 +47,34 @@ public sealed class FolderIntegrityTests
     }
 
     [Fact]
+    public async Task FoldersCreatedAtOnceResolveToOne()
+    {
+        await using OpenPlans open = await OpenPlans.Open();
+        await using ServiceProvider host = open.Plans();
+        IFolders folders = host.GetRequiredService<IFolders>();
+        DocumentSubmitOutcome.Created document = await Submit(host, Folder(), null);
+        FolderId parent = Created(await folders.CreateAsync(document.Project, null, "Parent", CancellationToken.None));
+
+        FolderChange[] changes = await Task.WhenAll(Enumerable.Range(0, 8).Select(index => Task.Run(() =>
+            folders.CreateAsync(document.Project, parent, index % 2 == 0 ? "Audits" : "audits", CancellationToken.None))));
+
+        FolderSummary audits = Assert.Single(
+            await folders.FoldersAsync(document.Project, CancellationToken.None),
+            folder => folder.ParentId == parent);
+        Assert.All(changes, change =>
+        {
+            if (change is FolderChange.Refused refused)
+            {
+                Assert.Equal("A folder with this name already exists here.", refused.Error);
+            }
+            else
+            {
+                Assert.Equal(audits.FolderId, Created(change));
+            }
+        });
+    }
+
+    [Fact]
     public async Task DeletingAFolderMovesAChildWithItsOwnNameUpInItsPlace()
     {
         await using OpenPlans open = await OpenPlans.Open();
