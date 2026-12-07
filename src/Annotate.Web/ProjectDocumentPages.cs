@@ -1,7 +1,6 @@
 using System.Globalization;
 
 using Annotate.Plans.Application;
-using Annotate.Reviews.Application;
 
 using Microsoft.Data.Sqlite;
 
@@ -19,7 +18,8 @@ public sealed record ProjectDocumentRow(
     int RevisionNumber,
     DateTimeOffset UpdatedAt,
     bool ReadOnly,
-    ReviewStatus? Status);
+    bool ReviewOpen,
+    bool Archived);
 
 public sealed record ProjectDocumentListing(
     int Active,
@@ -94,11 +94,16 @@ public sealed class SqliteProjectDocumentPages(string connectionString) : IProje
     {
         await using SqliteCommand command = connection.CreateCommand();
         command.CommandText = Newest + """
-            SELECT document.id, document.title, document.updated_at, newest.number, review.status,
-                   document.read_only_at IS NOT NULL
+            SELECT document.id, document.title, document.updated_at, newest.number,
+                   EXISTS (
+                       SELECT 1
+                       FROM revisions AS revision
+                       JOIN reviews AS review ON review.revision_id = revision.id
+                       WHERE revision.document_id = document.id AND review.status = 'pending'),
+                   document.read_only_at IS NOT NULL,
+                   document.archived_at IS NOT NULL
             FROM documents AS document
             JOIN newest ON newest.document_id = document.id
-            LEFT JOIN reviews AS review ON review.revision_id = newest.revision_id
             WHERE document.project_id = $project
               AND ((@archived = 0 AND document.archived_at IS NULL) OR (@archived = 1 AND document.archived_at IS NOT NULL))
             ORDER BY document.updated_at DESC, document.id ASC
@@ -118,20 +123,12 @@ public sealed class SqliteProjectDocumentPages(string connectionString) : IProje
                 reader.GetInt32(3),
                 ReadTime(reader, 2),
                 reader.GetInt64(5) != 0,
-                ParseStatus(reader.IsDBNull(4) ? null : reader.GetString(4))));
+                reader.GetInt64(4) != 0,
+                reader.GetInt64(6) != 0));
         }
 
         return rows;
     }
-
-    private static ReviewStatus? ParseStatus(string? status) => status switch
-    {
-        "pending" => ReviewStatus.Pending,
-        "approved" => ReviewStatus.Approved,
-        "changes_requested" => ReviewStatus.ChangesRequested,
-        null or "" => null,
-        _ => throw new InvalidOperationException("Review status was not recognised."),
-    };
 
     private static DateTimeOffset ReadTime(SqliteDataReader reader, int ordinal)
     {

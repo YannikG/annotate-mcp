@@ -1,0 +1,19 @@
+@* A document has no approval. Its title and its list card show only these states, never a revision's review status. *@
+@if (ReviewOpen)
+{
+    <Badge Tone="@StatusTone.Pending" data-document-state="review-open">Review open</Badge>
+}
+@if (ReadOnly)
+{
+    <Badge Tone="@StatusTone.None" data-document-state="read-only">Read-only</Badge>
+}
+@if (Archived)
+{
+    <Badge Tone="@StatusTone.None" data-document-state="archived">Archived</Badge>
+}
+
+@code {
+    [Parameter] public bool ReviewOpen { get; set; }
+    [Parameter] public bool ReadOnly { get; set; }
+    [Parameter] public bool Archived { get; set; }
+}

@@ -14,7 +14,9 @@ internal sealed class DocumentSubmitter(IDbContextFactory<PlansDbContext> contex
     {
         await using PlansDbContext db = await contexts.CreateDbContextAsync(cancellationToken);
         await PlansDatabase.EnsureMigratedAsync(db, cancellationToken);
-        string? error = RevisionLimits.Reject(request.Markdown, request.Summary, null, request.SessionId);
+        string? title = DocumentTitle.Explicit(request.Title);
+        string? error = RevisionLimits.Reject(request.Markdown, request.Summary, null, request.SessionId)
+            ?? DocumentTitle.Reject(title);
         if (error is not null)
         {
             return new DocumentSubmitOutcome.Refused(error);
@@ -30,10 +32,10 @@ internal sealed class DocumentSubmitter(IDbContextFactory<PlansDbContext> contex
         PlanDocument markdown = ((ParseOutcome.Ok)parsed).Document;
         if (string.IsNullOrWhiteSpace(request.ParentRevisionId))
         {
-            return await Create(db, request, markdown, now, cancellationToken);
+            return await Create(db, request, title, markdown, now, cancellationToken);
         }
 
-        return await Continue(db, request, markdown, now, cancellationToken);
+        return await Continue(db, request, title, markdown, now, cancellationToken);
     }
 
     public Task<IReadOnlyList<DocumentSummary>> DocumentsAsync(ProjectId id, CancellationToken cancellationToken) =>
@@ -70,6 +72,7 @@ internal sealed class DocumentSubmitter(IDbContextFactory<PlansDbContext> contex
     private static async Task<DocumentSubmitOutcome> Create(
         PlansDbContext db,
         SubmitDocument request,
+        string? title,
         PlanDocument markdown,
         DateTimeOffset now,
         CancellationToken cancellationToken)
@@ -94,7 +97,7 @@ internal sealed class DocumentSubmitter(IDbContextFactory<PlansDbContext> contex
         Document document = new(
             NewId(),
             project!.Id,
-            PlanTitle.Choose(request.Summary, markdown),
+            title ?? PlanTitle.Choose(request.Summary, markdown),
             EmptyToNull(request.SessionId),
             now);
         Revision revision = NewRevision(request, document.Id, 1, null, now);
@@ -108,6 +111,7 @@ internal sealed class DocumentSubmitter(IDbContextFactory<PlansDbContext> contex
     private static async Task<DocumentSubmitOutcome> Continue(
         PlansDbContext db,
         SubmitDocument request,
+        string? title,
         PlanDocument markdown,
         DateTimeOffset now,
         CancellationToken cancellationToken)
@@ -173,7 +177,10 @@ internal sealed class DocumentSubmitter(IDbContextFactory<PlansDbContext> contex
             .Where(revision => revision.DocumentId == document.Id)
             .MaxAsync(revision => revision.Number, cancellationToken) + 1;
         document.Touch(now);
-        document.Retitle(PlanTitle.Choose(request.Summary, markdown));
+        if (title is not null)
+        {
+            document.Retitle(title);
+        }
         Revision revision = NewRevision(request, document.Id, number, parent.Id, now);
         foreach (StoredBlock block in BlockKeys.Assign(revision.Id, request.Markdown, markdown.Blocks, parentBlocks))
         {

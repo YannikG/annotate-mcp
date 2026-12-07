@@ -7,18 +7,7 @@
                 <header class="page-title">
                     <div class="title-block">
                         <h1>@Model.Title</h1>
-                        @if (SelectedRevision is not null)
-                        {
-                            <Badge Tone="@StatusTone.OfLabel(SelectedRevision.Status)" data-status>@SelectedRevision.Status</Badge>
-                        }
-                        @if (Model.ReadOnly)
-                        {
-                            <Badge data-read-only>Read-only</Badge>
-                        }
-                        @if (Model.Archived)
-                        {
-                            <Badge data-archived-document>Archived</Badge>
-                        }
+                        <DocumentStateBadges ReviewOpen="@(Model.PendingReviewId is not null)" ReadOnly="@Model.ReadOnly" Archived="@Model.Archived" />
                     </div>
                     <div class="page-actions">
                         @if (Model.PendingReviewId is not null && !Model.ReadOnly)
@@ -93,9 +82,6 @@ else if (mode == Mode.Delete)
     private Mode mode;
 
     private bool? wasArchived;
-
-    private RevisionRow? SelectedRevision =>
-        Model.Revisions.FirstOrDefault(revision => revision.RevisionId == Model.SelectedId);
 
     protected override void OnParametersSet()
     {

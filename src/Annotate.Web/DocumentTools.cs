@@ -19,6 +19,7 @@ internal sealed class DocumentTools
         string? cwd = null,
         [Description("Required. Agent product making this call, for example Cursor, Claude Code, or Codex CLI.")] string? agent = null,
         [Description("Required. Exact model id currently generating this document. Send it on every call.")] string? model = null,
+        [Description("Optional. The document title. It names the topic and stays stable across revisions; never put a revision number in it. Send it to set or change the title. Without it, a revised document keeps its title, and a new one is named from summary or its first heading.")] string? title = null,
         CancellationToken cancellationToken = default)
     {
         string requestHost = http.HttpContext?.Request.Host.Value ?? "";
@@ -32,7 +33,8 @@ internal sealed class DocumentTools
                 agent,
                 model,
                 server.ClientInfo?.Name,
-                server.ClientInfo?.Version),
+                server.ClientInfo?.Version,
+                title),
             requestHost,
             cancellationToken);
     }

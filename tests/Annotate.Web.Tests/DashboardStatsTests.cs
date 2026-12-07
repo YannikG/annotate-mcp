@@ -170,6 +170,37 @@ public sealed class DashboardStatsTests
         Assert.Equal("67% of 3", model.Approval.Value);
     }
 
+    [Fact]
+    public void ProjectPendingCountsPlansWhoseNewestRevisionIsPending()
+    {
+        RevisionActivity first = Revision("rev-first", "plan-twice", "Atlas", 1, Now.AddDays(-3), "Cursor", "opus");
+        RevisionActivity second = Revision("rev-second", "plan-twice", "Atlas", 2, Now.AddDays(-2), "Cursor", "opus");
+        RevisionActivity third = Revision("rev-third", "plan-twice", "Atlas", 3, Now.AddDays(-1), "Cursor", "opus");
+        RevisionActivity done = Revision("rev-done", "plan-done", "Atlas", 1, Now.AddDays(-5), "Cursor", "opus");
+        RevisionActivity stale = Revision("rev-stale", "plan-stale", "Atlas", 1, Now.AddDays(-6), "Cursor", "opus");
+        RevisionActivity staleNewer = Revision("rev-stale-2", "plan-stale", "Atlas", 2, Now.AddDays(-4), "Cursor", "opus");
+        RevisionActivity shelved = Revision("rev-shelf", "plan-shelf", "Atlas", 1, Now.AddDays(-7), "Cursor", "opus", planArchived: true);
+        ListedReview[] reviews =
+        [
+            Review("review-first", "rev-first", ReviewStatus.Pending, Now.AddDays(-3)),
+            Review("review-second", "rev-second", ReviewStatus.Pending, Now.AddDays(-2)),
+            Review("review-third", "rev-third", ReviewStatus.Pending, Now.AddDays(-1)),
+            Review("review-done", "rev-done", ReviewStatus.Approved, Now.AddDays(-5), Now.AddDays(-4)),
+            Review("review-stale", "rev-stale", ReviewStatus.Pending, Now.AddDays(-6)),
+            Review("review-stale-2", "rev-stale-2", ReviewStatus.Approved, Now.AddDays(-4), Now.AddDays(-3)),
+            Review("review-shelf", "rev-shelf", ReviewStatus.Pending, Now.AddDays(-7)),
+            Review("review-document", "rev-document", ReviewStatus.Pending, Now.AddDays(-1)),
+        ];
+
+        DashboardModel model = DashboardStats.Compute(
+            [first, second, third, done, stale, staleNewer, shelved], reviews, Now, Zone);
+
+        ProjectStat atlas = Assert.Single(model.Projects);
+        Assert.Equal(4, atlas.Plans);
+        Assert.Equal(1, atlas.Pending);
+        Assert.Equal(["review-third"], model.Pending.Select(item => item.ReviewId));
+    }
+
     private static RevisionActivity Revision(
         string id,
         string plan,
