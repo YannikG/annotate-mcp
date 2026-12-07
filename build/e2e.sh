@@ -20,4 +20,5 @@ else
   "$output"/.playwright/node/*/node "$output/.playwright/package/cli.js" "${install[@]}"
 fi
 
-dotnet test "$project" --no-build
+# The Screenshots category writes docs/images; build/screenshots.sh runs it.
+dotnet test "$project" --no-build --filter "Category!=Screenshots"

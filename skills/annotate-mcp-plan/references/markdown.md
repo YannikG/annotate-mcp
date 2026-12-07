@@ -41,6 +41,6 @@ Numbering is opt-in. It is worth it for a larger plan or document that rests on 
 
 - Cite a source in the text and define it once, usually at the end. The page numbers sources by first citation and lists them under References.
 - A caption after an image or a Mermaid fence numbers it as a figure; a caption before a table numbers the table. The text can refer to both by key.
-- A citation without a definition, or a cross-reference without a caption, refuses the submit. A definition nothing cites only adds a warning to the result.
+- Once the revision has a definition, a citation without one refuses the submit; once it has a caption, a cross-reference without one does too. Without any definition or caption, `[^…]` and `[@…]` stay plain text. A definition nothing cites only adds a warning to the result.
 
 The guide has the exact form of citations, definitions, captions, and cross-references.

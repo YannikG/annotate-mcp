@@ -28,4 +28,4 @@ A decision fence asks the person one question. Use it only for a choice that is 
 
 ## References, figures, and tables
 
-Numbering is opt-in. Use it when the document rests on outside sources (standards, papers, vendor documentation, measurements) or refers to several figures or tables from the text. A citation without a definition, or a cross-reference without a caption, refuses the submit. The guide has the exact form.
+Numbering is opt-in. Use it when the document rests on outside sources (standards, papers, vendor documentation, measurements) or refers to several figures or tables from the text. Once the document has a definition, a citation without one refuses the submit; once it has a caption, a cross-reference without one does too. Without any definition or caption, `[^…]` and `[@…]` stay plain text. The guide has the exact form.

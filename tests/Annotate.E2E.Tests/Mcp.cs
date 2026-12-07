@@ -6,46 +6,49 @@ using System.Text.RegularExpressions;
 namespace Annotate.E2E.Tests;
 
 // Seeds data the way an agent does: JSON-RPC tools/call against /mcp.
-public sealed class Mcp(HttpClient http)
+// Without a folder, the run gets one temporary project folder: a revision must come from its plan's folder.
+public sealed class Mcp(HttpClient http, string? projectFolder = null, string agent = "Playwright", string model = "e2e-model")
 {
-    // One project folder for the run: a revision must come from its plan's folder.
-    private readonly string folder = Path.Combine(Path.GetTempPath(), "annotate-e2e-project-" + Guid.NewGuid().ToString("N"));
+    private readonly string folder = projectFolder ?? Path.Combine(Path.GetTempPath(), "annotate-e2e-project-" + Guid.NewGuid().ToString("N"));
 
     private int nextId;
 
-    public async Task<Submitted> SubmitPlanAsync(string markdown, string? previousReviewId = null)
+    public async Task<Submitted> SubmitPlanAsync(string markdown, string? previousReviewId = null, string? summary = null)
     {
         string text = await CallAsync("annotate_plan", new Dictionary<string, object?>
         {
             ["plan"] = markdown,
+            ["summary"] = summary,
             ["previousReviewId"] = previousReviewId,
             ["cwd"] = folder,
-            ["agent"] = "Playwright",
-            ["model"] = "e2e-model",
+            ["agent"] = agent,
+            ["model"] = model,
         });
         return new Submitted(Field(text, "Review ID"), Field(text, "Plan ID"), PathOf(Field(text, "Review URL")));
     }
 
-    public async Task<Submitted> SubmitDocumentAsync(string markdown, string title)
+    public async Task<Submitted> SubmitDocumentAsync(string markdown, string title, string? libraryFolder = null, string? previousReviewId = null)
     {
         string text = await CallAsync("annotate_document", new Dictionary<string, object?>
         {
             ["document"] = markdown,
             ["title"] = title,
+            ["folder"] = libraryFolder,
+            ["previousReviewId"] = previousReviewId,
             ["cwd"] = folder,
-            ["agent"] = "Playwright",
-            ["model"] = "e2e-model",
+            ["agent"] = agent,
+            ["model"] = model,
         });
         return new Submitted(Field(text, "Review ID"), Field(text, "Document ID"), PathOf(Field(text, "Review URL")));
     }
 
-    public async Task<string> AddImageAsync(string planId, string pngBase64)
+    public async Task<string> AddImageAsync(string ownerId, string pngBase64, bool toDocument = false)
     {
         string text = await CallAsync("add_image", new Dictionary<string, object?>
         {
             ["contentBase64"] = pngBase64,
             ["mediaType"] = "image/png",
-            ["planId"] = planId,
+            [toDocument ? "documentId" : "planId"] = ownerId,
         });
         return Field(text, "reference");
     }

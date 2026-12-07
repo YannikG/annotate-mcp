@@ -1,7 +1,32 @@
-# Dashboard
+# Dashboard and projects
 
-The dashboard is the start page. Above the metrics, a pending list shows every plan in an active project whose newest revision still has a pending review (oldest first). The card opens the plan page, where Continue review takes you into the review.
+## Dashboard
 
-Headline numbers cover active projects only: approval rate, first-pass approval, median time to decision (last 30 days), median annotations on change requests, and plans plus revisions created in the last 30 days. The project table lists every project, archived last. Its Pending column counts plans whose newest revision is still pending, so a plan counts once. Agent and model tables also count active projects only.
+![The dashboard with two pending plans and the headline numbers](../images/dashboard.webp)
 
-Project pages filter their plans with status chips (All, Review open, Changes requested, Approved, Archived). Those lists show a plan once, by the newest revision's review.
+The dashboard is the start page. Everything on it except the Projects table counts active projects only.
+
+- **Pending plans** lists every plan whose newest revision still waits for a review, oldest first. A card opens the plan page, where Continue review takes you into the review.
+- **Headline numbers:** Approval rate, First-pass approval, Time to decision (median, last 30 days), Feedback per change request (median annotations), and Activity (plans and revisions in the last 30 days).
+- **Review outcomes** charts approvals and change requests by week.
+- **Projects** lists every project, archived ones last, with its approval rate and revisions to approval. The Pending column counts plans whose newest revision is pending, so a plan counts once.
+- **Agents** and **Models** show, per agent and per model, the revisions and plans it wrote, its approval rate, first-pass approval, and rounds to approval.
+- **Switches** lists plans whose agent or model changed between revisions.
+
+## Projects
+
+A project groups plans and documents by the working directory the agent sent (`cwd`). Projects in the top navigation lists them all.
+
+![A project's plan list with the status chips](../images/project.webp)
+
+The project page shows the folder path under the name and two tabs, Plans and Documents, each with the number of items that are not archived.
+
+- Status chips filter the list. Plans: All, Review open, Changes requested, Approved, Archived. Documents: All, Review open, Read-only, Archived.
+- Filter by title narrows the list.
+- A plan shows once, by the review of its newest revision. Lists show 20 items a page.
+- Edit renames the project. The display name changes; the folder path does not.
+- More actions archives, restores, or deletes the project. Delete removes every plan, document, and review in it.
+
+While a project, a plan, or a document is archived, the agent cannot add revisions to it and is told to ask you. Restore it, or let the agent start a new one.
+
+Documents can also sit in folders: see [Review a document](review-a-document.md#folders).
