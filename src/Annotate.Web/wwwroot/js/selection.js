@@ -130,37 +130,29 @@
     });
   }, true);
 
-  // Measure the shared editor toolbar so panels and heading links clear it.
-  let observedLayout = [];
-  function measureToolbar() {
+  // Measure the scrolling main area so the sticky side panels fit inside it.
+  let observedMain = null;
+  function measureMain() {
     const shell = document.querySelector(".shell");
     const main = shell?.querySelector(":scope > main");
     if (!main) return;
-    const toolbar = main.querySelector("[data-editor-toolbar]");
-    const values = {
-      "--panel-header-offset": 0,
-      "--panel-toolbar-height": toolbar?.getBoundingClientRect().height ?? 0,
-      "--panel-scroll-height": main.clientHeight
-    };
-    for (const [name, height] of Object.entries(values)) {
-      const value = height + "px";
-      if (shell.style.getPropertyValue(name) !== value) shell.style.setProperty(name, value);
-    }
+    const value = main.clientHeight + "px";
+    if (shell.style.getPropertyValue("--panel-scroll-height") !== value) shell.style.setProperty("--panel-scroll-height", value);
   }
-  const layoutObserver = new ResizeObserver(measureToolbar);
-  function observeToolbar() {
-    const elements = [...document.querySelectorAll(".shell > main, [data-editor-toolbar]")];
-    if (elements.length !== observedLayout.length || elements.some((element, index) => element !== observedLayout[index])) {
+  const layoutObserver = new ResizeObserver(measureMain);
+  function observeMain() {
+    const main = document.querySelector(".shell > main");
+    if (main !== observedMain) {
       layoutObserver.disconnect();
-      elements.forEach((element) => layoutObserver.observe(element));
-      observedLayout = elements;
+      if (main) layoutObserver.observe(main);
+      observedMain = main;
     }
-    measureToolbar();
+    measureMain();
   }
 
   desktopPanels.addEventListener("change", () => {
     initializePanels();
-    measureToolbar();
+    measureMain();
   });
 
   document.addEventListener("click", (event) => {
@@ -183,7 +175,7 @@
 
   new MutationObserver(() => {
     initializePanels();
-    observeToolbar();
+    observeMain();
     document.querySelectorAll("[data-top]").forEach(place);
     renderDiagrams();
   }).observe(document.documentElement, {
@@ -194,7 +186,7 @@
   });
 
   initializePanels();
-  observeToolbar();
+  observeMain();
   renderDiagrams();
 
   window.addEventListener("resize", () => document.querySelectorAll("[data-top]").forEach(place));

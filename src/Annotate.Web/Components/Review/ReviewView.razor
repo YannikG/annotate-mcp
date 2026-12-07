@@ -3,52 +3,52 @@
         <Badges><Badge Tone="@StatusTone.OfLabel(Model.Status)" data-status>@Model.Status</Badge></Badges>
         <Meta><RevisionMeta Number="Model.RevisionNumber" Attribution="Model.Attribution" CreatedAt="Model.CreatedAt" /></Meta>
         <Actions>
-            @if (Model.ExitHref is not null)
+            @if (ParsedPlans.HasHeadings(Model.Markdown))
             {
-                <Button Href="@Model.ExitHref" data-exit-review>Exit review mode</Button>
+                <PanelToggle PanelKey="contents" Title="Contents" Side="left" />
             }
-        </Actions>
-    </PageHeader>
-    <EditorToolbar Markdown="@Model.Markdown">
-        <Trailing>
-            <CopyIds PlanId="@Model.PlanId" ReviewId="@Model.ReviewId" />
             @if (Model.Prompts.Count > 0)
             {
                 <PanelToggle PanelKey="decisions" Title="Decisions" />
             }
             <PanelToggle PanelKey="annotations" Title="Annotations" DesktopToggle="PanelsCollapsed" OnClick="OpenAnnotations" />
-        <div class="review-actions-control" data-actions>
-        <Button class="review-actions-trigger" data-review-actions-trigger aria-expanded="@(actionsOpen ? "true" : "false")" aria-controls="@actionsId" OnClick="ToggleActions">Actions <span aria-hidden="true">⌄</span></Button>
-        @if (actionsOpen)
-        {
-            <button type="button" class="backdrop" data-actions-dismiss aria-label="Close review actions" tabindex="-1" @onclick="CloseActions"></button>
-        }
-        <div class="nav-right @(actionsOpen ? "is-open" : null)" id="@actionsId" role="group" aria-label="Review actions">
-            @if (Model.AllowApprove)
+            <CopyIds PlanId="@Model.PlanId" ReviewId="@Model.ReviewId" />
+            @if (Model.ExitHref is not null)
             {
-            <label class="check">
-                <input type="checkbox" data-auto-close checked="@Model.AutoCloseOnSubmit" @onchange="OnAutoClose" />
-                Auto-close
-            </label>
+                <Button Href="@Model.ExitHref" data-exit-review>Exit review mode</Button>
             }
-            <Button Variant="ButtonVariant.Destructive" data-request-changes Disabled="@(!Model.Pending)" OnClick="AskRequestChanges">Request changes</Button>
-            @if (Model.AllowApprove)
-            {
-            <div class="split">
-                <Button Variant="ButtonVariant.Primary" data-approve Disabled="@(!Model.CanApprove)" OnClick="Approve">Approve</Button>
-                <button type="button" class="split-toggle" aria-haspopup="menu" aria-expanded="@(menuOpen ? "true" : "false")" aria-label="Approve and Download report" disabled="@(!Model.CanApprove)" @onclick="ToggleMenu">
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>
-                </button>
-                <button type="button" class="backdrop" hidden="@(!menuOpen)" aria-label="Close" @onclick="CloseMenu"></button>
-                <div class="split-menu" role="menu" hidden="@(!menuOpen)">
-                    <button type="button" class="split-item" role="menuitem" data-download disabled="@(!Model.CanApprove)" @onclick="ChooseDownload">Approve and Download report</button>
+            <div class="review-actions-control" data-actions>
+                <Button class="review-actions-trigger" data-review-actions-trigger aria-expanded="@(actionsOpen ? "true" : "false")" aria-controls="@actionsId" OnClick="ToggleActions">Actions <span aria-hidden="true">⌄</span></Button>
+                @if (actionsOpen)
+                {
+                    <button type="button" class="backdrop" data-actions-dismiss aria-label="Close review actions" tabindex="-1" @onclick="CloseActions"></button>
+                }
+                <div class="nav-right @(actionsOpen ? "is-open" : null)" id="@actionsId" role="group" aria-label="Review actions">
+                    @if (Model.AllowApprove)
+                    {
+                        <label class="check">
+                            <input type="checkbox" data-auto-close checked="@Model.AutoCloseOnSubmit" @onchange="OnAutoClose" />
+                            Auto-close
+                        </label>
+                    }
+                    <Button Variant="ButtonVariant.Destructive" data-request-changes Disabled="@(!Model.Pending)" OnClick="AskRequestChanges">Request changes</Button>
+                    @if (Model.AllowApprove)
+                    {
+                        <div class="split">
+                            <Button Variant="ButtonVariant.Primary" data-approve Disabled="@(!Model.CanApprove)" OnClick="Approve">Approve</Button>
+                            <button type="button" class="split-toggle" aria-haspopup="menu" aria-expanded="@(menuOpen ? "true" : "false")" aria-label="Approve and Download report" disabled="@(!Model.CanApprove)" @onclick="ToggleMenu">
+                                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>
+                            </button>
+                            <button type="button" class="backdrop" hidden="@(!menuOpen)" aria-label="Close" @onclick="CloseMenu"></button>
+                            <div class="split-menu" role="menu" hidden="@(!menuOpen)">
+                                <button type="button" class="split-item" role="menuitem" data-download disabled="@(!Model.CanApprove)" @onclick="ChooseDownload">Approve and Download report</button>
+                            </div>
+                        </div>
+                    }
                 </div>
             </div>
-            }
-        </div>
-        </div>
-        </Trailing>
-    </EditorToolbar>
+        </Actions>
+    </PageHeader>
     <DocumentBoard Markdown="@Model.Markdown" PanelsCollapsed="PanelsCollapsed">
         <Panels>
             @if (Model.Prompts.Count > 0)

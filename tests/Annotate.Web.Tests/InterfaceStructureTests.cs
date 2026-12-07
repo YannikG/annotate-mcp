@@ -88,7 +88,8 @@ public sealed class InterfaceStructureTests
         IRenderedComponent<ReviewView> view = context.Render<ReviewView>(parameters =>
             parameters.Add(component => component.Model, Sample(reportFailure: null)));
 
-        IElement toolbar = Assert.Single(view.FindAll("[data-editor-toolbar]"));
+        Assert.Empty(view.FindAll("[data-editor-toolbar]"));
+        IElement toolbar = view.Find("[data-page-header] [data-page-actions]");
         IElement actions = toolbar.QuerySelector("[data-actions]")!;
         Assert.NotNull(actions);
         Assert.Empty(view.FindAll(".actions, .panel-tools"));
@@ -108,8 +109,9 @@ public sealed class InterfaceStructureTests
         Assert.Equal("Annotations", annotationsPanel.QuerySelector("h2")!.TextContent.Trim());
         Assert.Equal(annotationsPanel.Id, view.Find("[data-panel-trigger='annotations']").GetAttribute("popovertarget"));
         Assert.NotNull(annotationsPanel.QuerySelector("[data-annotations]"));
-        Assert.NotNull(view.Find(".editor-toolbar-leading [data-panel-trigger='contents']"));
-        Assert.NotNull(view.Find(".editor-toolbar-trailing [data-panel-trigger='annotations']"));
+        Assert.Equal(
+            ["contents", "decisions", "annotations"],
+            toolbar.QuerySelectorAll("[data-panel-trigger]").Select(trigger => trigger.GetAttribute("data-panel-trigger")));
 
         IElement annotation = view.Find("[data-annotations] li");
         Assert.Equal("Deletion", annotation.QuerySelector(".kind")!.TextContent);

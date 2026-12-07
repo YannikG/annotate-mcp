@@ -224,8 +224,8 @@
         align-items: stretch;
         gap: 0.6rem;
         position: sticky;
-        top: calc(var(--panel-toolbar-height, 0px) - var(--main-pad-top, 0px) + 1rem);
-        max-height: calc(var(--panel-scroll-height, 100dvh) - var(--panel-toolbar-height, 0px) - 2rem);
+        top: calc(var(--space-4) - var(--main-pad-top, 0px));
+        max-height: calc(var(--panel-scroll-height, 100dvh) - 2rem);
     }
 
     .panel-tools-right .side-panel {
@@ -258,7 +258,7 @@
         margin: 0;
         width: 100%;
         height: auto;
-        max-height: calc(var(--panel-scroll-height, 100dvh) - var(--panel-toolbar-height, 0px) - 2rem);
+        max-height: calc(var(--panel-scroll-height, 100dvh) - 2rem);
         border: 1px solid var(--panel-line);
         border-radius: var(--radius-xl);
         box-shadow: var(--shadow-panel);
@@ -268,7 +268,7 @@
         grid-column: 1;
         grid-row: 1;
         position: sticky;
-        top: calc(var(--panel-toolbar-height, 0px) - var(--main-pad-top, 0px) + 1rem);
+        top: calc(var(--space-4) - var(--main-pad-top, 0px));
         align-self: start;
     }
 

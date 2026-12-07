@@ -2,7 +2,7 @@
     <Badges>@Badges</Badges>
     <Meta><RevisionMeta Number="Model.Number" Attribution="Model.Attribution" CreatedAt="Model.CreatedAt" /></Meta>
     <Actions>
-        @if (HasHeadings)
+        @if (ParsedPlans.HasHeadings(Model.Markdown))
         {
             <PanelToggle PanelKey="contents" Title="Contents" Side="left" />
         }
@@ -75,9 +75,6 @@
     private bool annotationsOpened;
 
     private bool PanelsCollapsed => !annotationsOpened && (Model.Annotations?.Count ?? 0) == 0;
-
-    private bool HasHeadings =>
-        ParsedPlans.Of(Model.Markdown) is ParseOutcome.Ok ok && ok.Document.Blocks.OfType<HeadingBlock>().Any();
 
     private IReadOnlyList<string> BlockKeys => Model.Blocks.Select(block => block.Key).ToArray();
 

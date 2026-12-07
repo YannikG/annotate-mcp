@@ -118,7 +118,7 @@ public sealed class PageHeaderTests
     }
 
     [Fact]
-    public void ReviewHeadingUsesThePageHeaderAndKeepsReviewActionsInTheToolbar()
+    public void ReviewHeaderHoldsExitPanelTogglesAndReviewActionsWithNoToolbar()
     {
         using BunitContext context = new();
         ReviewViewModel model = new(
@@ -133,7 +133,12 @@ public sealed class PageHeaderTests
         Assert.Equal("pending", header.QuerySelector("[data-status]")!.GetAttribute("data-state"));
         Assert.Equal("v3 · Cursor · grok", MetaLine(header.QuerySelector("[data-meta]")!));
         Assert.Equal("/plans/plan-1", header.QuerySelector("[data-page-actions] a[data-exit-review]")!.GetAttribute("href"));
-        Assert.NotNull(view.Find("[data-editor-toolbar] [data-actions] [data-approve]"));
+        IElement actions = header.QuerySelector("[data-page-actions]")!;
+        Assert.NotNull(actions.QuerySelector("[data-actions] [data-approve]"));
+        Assert.NotNull(actions.QuerySelector("[data-actions] [data-request-changes]"));
+        Assert.NotNull(actions.QuerySelector("[data-review-actions-trigger]"));
+        Assert.NotNull(actions.QuerySelector("[data-panel-trigger='annotations']"));
+        Assert.Empty(view.FindAll("[data-editor-toolbar]"));
         Assert.Equal("collapsed", view.Find(".review-board").GetAttribute("data-panels"));
     }
 

@@ -35,7 +35,7 @@ Stylesheets load in this order from `App.razor`. Each has one job.
 | `cards.css` | Plan and project cards |
 | `dashboard.css` | Dashboard metrics, the weekly chart, and the summary tables |
 | `dialogs.css` | Dialog shell, backdrops, choices, split buttons, the overflow menu |
-| `layout.css` | Shell, navigation, footer, page frames, the page header, the review toolbar, the project tab row, grids, responsive breakpoints |
+| `layout.css` | Shell, navigation, footer, page frames, the page header, the project tab row, grids, responsive breakpoints |
 | `panels.css` | Side panels, contents nav, flyouts, the 1100px desktop rules |
 | `document.css` | Rendered plan prose: headings, code blocks, mermaid, diff blocks, decision cards, locked sections and the Locked chip |
 | `review.css` | Annotation marks in text, annotation cards, the selection popup, the diff list |
@@ -67,7 +67,7 @@ Scoped `.razor.css` files remain for Blazor infrastructure only (`MainLayout`, `
 
 **Radius.** `--radius-xs` (4px) for small inline elements, `--radius-sm` (6px), `--radius-md` (8px) for buttons and inputs, `--radius-lg` (12px) for cards and dialogs, `--radius-pill` for badges.
 
-**Layers.** `--z-raised` 1, `--z-sticky` 10 (toolbar), `--z-backdrop` 20, `--z-flyout` 30, `--z-modal` 40, `--z-popover` 50 (selection popup), `--z-system` 100 (reconnect UI). Nothing escapes this scale.
+**Layers.** `--z-raised` 1, `--z-backdrop` 20, `--z-flyout` 30, `--z-modal` 40, `--z-popover` 50 (selection popup), `--z-system` 100 (reconnect UI). Nothing escapes this scale.
 
 ## Components
 
@@ -108,11 +108,11 @@ All live in `src/Annotate.Web/Components/Ui/` and are in scope via `_Imports.raz
 Every plan, document, revision, review, and project page opens with `<PageHeader>`, in this order:
 
 1. **Breadcrumb.** Projects, then the project. On the project page the project name is the current page, not a link.
-2. **Title and state badges.** The `h1`, with the states that hold now beside it: Review open, Read-only, Archived. A revision's review status is not a page state; it shows only in the revision dropdown. The review page shows its review status here.
+2. **Title and state badges.** The `h1`, with the states that hold now inline after its text, wrapping with it: Review open, Read-only, Archived. A revision's review status is not a page state; it shows only in the revision dropdown. The review page shows its review status here.
 3. **Meta line.** One muted line under the title: `v3 · agent · model · date` for a revision, the folder path for a project. There is no separate Written by block.
 4. **Actions on the right.** Panel toggles (below 1100px), the copy menu, the revision dropdown, actions on the selected revision (Download report), the one primary action (Continue review, Exit review mode, Edit), and last the `<OverflowMenu>`.
 
-Secondary and destructive actions (Make read-only, Archive, Restore, Delete) live only in the overflow menu, destructive last. Below 700px the actions wrap under the title. The review page keeps its sticky editor toolbar below the header because review submission must stay in reach while the document scrolls.
+Secondary and destructive actions (Make read-only, Archive, Restore, Delete) live only in the overflow menu, destructive last. Below 700px the actions wrap under the title. On the review page the action row also holds the review actions (Auto-close, Request changes, Approve with Approve and Download report) after Exit review mode; below 1100px they collapse into one Actions flyout in that row. No page has a separate toolbar.
 
 **Status badges.** A badge says something that is true now and needs attention or explains why an action is missing. Lists show a badge only while a review is open (plus Read-only and Archived on documents); a plan card never shows Changes requested or Approved, because its tab already says so.
 
@@ -139,15 +139,15 @@ Reports are standalone HTML and cannot link `tokens.css`, so `PlanReportStyles` 
 | Download a plan report | The plan page header, beside the revision dropdown, when the selected revision is approved (the review page's Approve and Download is part of submitting a review) |
 | Download a document report | The document page header, beside the revision dropdown. It saves the selected revision as standalone HTML |
 | Annotate (delete, replace, insert, comment) | The selection popup beside the quote. A locked block shows a toast instead of the popup |
-| Submit review (approve, request changes) | Review actions: right panel on desktop, Actions flyout below 1100px |
+| Submit review (approve, request changes) | Review actions at the end of the review page header's action row; below 1100px, the Actions flyout in that row |
 | Answer a decision | The decision dialog, opened from the card's Answer button |
 | Enlarge a Mermaid diagram | Enlarge on that diagram. Zoom in, Zoom out, and Recenter are in the viewer; dragging pans |
 | Enlarge an image | Enlarge on that image. The viewer is separate from the diagram viewer. A downloaded report shows the picture and has no Enlarge |
 | Project edit, archive, delete | The project header, on both Plans and Documents: Edit is a button, Archive or Restore and Delete are in its overflow menu. Archive, restore, and delete ask for confirmation |
 | Filter a project list by title | The search field at the end of the project's Plans and Documents row |
 | Theme switch | The shared navigation |
-| Copy a plan or review id | The copy menu in the page header (plan, document, revision) or the review toolbar |
-| Open the collapsed Annotations column | The Annotations toggle in the page header (on the review page, in its toolbar) |
+| Copy a plan or review id | The copy menu in the page header |
+| Open the collapsed Annotations column | The Annotations toggle in the page header |
 | Copy a heading's review id and block key | The copy icon at the start of that heading |
 | Reply to an annotation | The reply field on that annotation card |
 | Delete an annotation or a reply | Delete on that card, after the confirm dialog |
@@ -157,7 +157,7 @@ The heading copy icon shows the tooltip “Copies the review id and this block i
 
 ## Layout
 
-Breakpoints: 600px, 700px, 800px, and 1100px. The only structural one is 1100px: below it side panels become flyouts and review submission moves into the Actions disclosure; at or above it the page is three columns. The shared navigation stays on one row at every width. Project browse puts the project header across the full width. Below it, one row links Plans and Documents with their counts, the current one underlined in the accent, and ends with the title filter. The list's own tabs (the plan review states, or Active and Archived documents) sit under that row. Plan, document, and revision pages have no toolbar; their commands sit in the page header. The review page's editor toolbar is sticky beneath the navigation. A document page puts the revision dropdown in its header, in the same place as a plan page, and shows the document's states beside the title, never a revision's review status. The footer with keyboard hints shows on plan, revision, and review pages only.
+Breakpoints: 600px, 700px, 800px, and 1100px. The only structural one is 1100px: below it side panels become flyouts and review submission moves into the Actions disclosure; at or above it the page is three columns. The shared navigation stays on one row at every width. Project browse puts the project header across the full width. Below it, one row links Plans and Documents with their counts, the current one underlined in the accent, and ends with the title filter. The list's own tabs (the plan review states, or Active and Archived documents) sit under that row. No page has a toolbar; page commands sit in the page header. A document page puts the revision dropdown in its header, in the same place as a plan page, and shows the document's states beside the title, never a revision's review status. The footer with keyboard hints shows on plan, revision, and review pages only.
 
 ## Accessibility
 

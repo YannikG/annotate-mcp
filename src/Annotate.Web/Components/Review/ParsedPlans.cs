@@ -4,7 +4,7 @@ using Annotate.Markdown;
 
 namespace Annotate.Web.Components.Review;
 
-// The toolbar, contents, and plan text all render the same revision string, often on every keystroke.
+// The page header, contents, and plan text all render the same revision string, often on every keystroke.
 // Keyed by string identity, an entry lives exactly as long as the revision text it was parsed from.
 public static class ParsedPlans
 {
@@ -12,4 +12,8 @@ public static class ParsedPlans
 
     public static ParseOutcome Of(string markdown) =>
         Parsed.GetValue(markdown, static text => PlanMarkdown.Parse(text));
+
+    /// <summary>Whether the revision has a heading, so the Contents panel has something to list.</summary>
+    public static bool HasHeadings(string markdown) =>
+        Of(markdown) is ParseOutcome.Ok ok && ok.Document.Blocks.OfType<HeadingBlock>().Any();
 }

@@ -118,7 +118,6 @@
 
     /* Layers */
     --z-raised: 1;
-    --z-sticky: 10;
     --z-backdrop: 20;
     --z-flyout: 30;
     --z-modal: 40;
