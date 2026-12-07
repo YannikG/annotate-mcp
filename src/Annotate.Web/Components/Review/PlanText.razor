@@ -9,7 +9,21 @@
         <CascadingValue Name="ToggleLock" Value="ToggleLock">
         @for (int index = 0; index < ok.Document.Blocks.Count; index++)
         {
-            <BlockView Source="@Markdown" Block="ok.Document.Blocks[index]" Ordinal="index" ReviewId="@ReviewId" BlockKey="@Key(ok, index)" />
+            int end = LockedSectionEnd(ok, index);
+            if (end > index)
+            {
+                <div class="locked-section" data-locked-section>
+                    @for (int inner = index; inner < end; inner++)
+                    {
+                        <BlockView Source="@Markdown" Block="ok.Document.Blocks[inner]" Ordinal="inner" ReviewId="@ReviewId" BlockKey="@Key(ok, inner)" />
+                    }
+                </div>
+                index = end - 1;
+            }
+            else
+            {
+                <BlockView Source="@Markdown" Block="ok.Document.Blocks[index]" Ordinal="index" ReviewId="@ReviewId" BlockKey="@Key(ok, index)" />
+            }
         }
         </CascadingValue>
         </CascadingValue>
@@ -80,6 +94,25 @@
 
         return ok.Document.Blocks[index] is HeadingBlock ? BlockKeys[index] : null;
     }
+
+    // A lock covers its heading and the blocks after it up to the next heading; LockedKeys holds every covered key.
+    private int LockedSectionEnd(ParseOutcome.Ok ok, int index)
+    {
+        if (LockedKeys is null || BlockKeys is null || ok.Document.Blocks[index] is not HeadingBlock || !Covered(index))
+        {
+            return index;
+        }
+
+        int end = index + 1;
+        while (end < ok.Document.Blocks.Count && ok.Document.Blocks[end] is not HeadingBlock && Covered(end))
+        {
+            end++;
+        }
+
+        return end;
+    }
+
+    private bool Covered(int index) => (uint)index < (uint)BlockKeys!.Count && LockedKeys!.Contains(BlockKeys[index]);
 
     // LockedKeys is copied because the review page changes that set in place.
     private sealed record Inputs(

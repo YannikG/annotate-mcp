@@ -24,10 +24,11 @@ sources:
 - Show `locked: true` or `locked: false` from `list_revision_blocks` for a document revision. Text under a locked heading is `locked: true`.
 - Refuse `annotate_block` on a locked heading, on the text under it, or on a read-only document.
 - Selecting a locked heading, or the text under it, shows a toast and does not open the annotation popup.
+- Tint a locked heading and the text under it as one section, with a Locked chip at the heading, in the document review. The text keeps full contrast.
 - Refuse `await_plan_review` for a document review, and `await_document_review` for a plan review.
-- Show the revision dropdown on the document page, in the editor toolbar, and open an older revision at `/documents/{id}/revisions/{revisionId}`.
+- Show the revision dropdown on the document page, in the page header, and open an older revision at `/documents/{id}/revisions/{revisionId}`.
 - Show Exit review mode in the document review heading, beside the status. It opens the document.
-- Download the selected document revision from the document page toolbar as standalone HTML. A download failure shows an alert.
+- Download the selected document revision from the document page header as standalone HTML. A download failure shows an alert.
 - Confirm archive, restore, and permanent delete before changing the document.
 - Recheck read-only before saving a draft or requesting changes from an already open review.
 - Show the parent diff for a document revision when the reviewer uses the diff shortcut.

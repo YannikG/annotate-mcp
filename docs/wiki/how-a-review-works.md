@@ -10,4 +10,4 @@ A review belongs to exactly one revision. You decide on that snapshot; the next 
 
 **Changes requested.** Your saved annotations become feedback the agent sees next. Expect a new revision when it comes back.
 
-Continue a pending review from the plan page header when you left mid-way. The dashboard pending list opens the review for the newest pending revision.
+Continue a pending review from the plan page header when you left mid-way. The dashboard pending list opens the plan page, where Continue review leads to the newest pending revision.

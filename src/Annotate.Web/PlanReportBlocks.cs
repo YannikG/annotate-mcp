@@ -221,8 +221,9 @@ internal static class PlanReportBlocks
                     PlanReport.AppendText(html, SourceSlice.Read(source, text.Start, text.End));
                     break;
                 case CodeInline span:
+                    int ticks = CodeTicks.Width(source, span);
                     html.Append("<code>");
-                    PlanReport.AppendText(html, SourceSlice.Read(source, span.Start, span.End));
+                    PlanReport.AppendText(html, SourceSlice.Read(source, span.Start + ticks, span.End - ticks));
                     html.Append("</code>");
                     break;
                 case EmphasisInline emphasis:

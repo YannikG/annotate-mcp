@@ -126,13 +126,10 @@
         new("delete", "Delete", Destructive: true),
     ];
 
-    protected override async Task OnParametersSetAsync()
-    {
+    protected override async Task OnParametersSetAsync() =>
         documentCount = await DocumentPages.CountAsync(new ProjectId(ProjectId), CancellationToken.None);
-        Sync();
-    }
 
-    private void Sync()
+    protected override void OnParametersSet()
     {
         if (wasArchived == true && !Archived && mode == Mode.Restore)
         {

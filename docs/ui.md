@@ -34,10 +34,10 @@ Stylesheets load in this order from `App.razor`. Each has one job.
 | `ui.css` | The component library: buttons, badges, tabs, stacks, empty states, notices, alerts, context blocks, breadcrumbs, the select dropdown |
 | `cards.css` | Plan and project cards |
 | `dashboard.css` | Dashboard metrics, the weekly chart, and the summary tables |
-| `dialogs.css` | Dialog shell, backdrops, choices, split buttons |
-| `layout.css` | Shell, navigation, footer, page frames, toolbars, grids, responsive breakpoints |
+| `dialogs.css` | Dialog shell, backdrops, choices, split buttons, the overflow menu |
+| `layout.css` | Shell, navigation, footer, page frames, the page header, the review toolbar, the project tab row, grids, responsive breakpoints |
 | `panels.css` | Side panels, contents nav, flyouts, the 1100px desktop rules |
-| `document.css` | Rendered plan prose: headings, code blocks, mermaid, diff blocks, decision cards |
+| `document.css` | Rendered plan prose: headings, code blocks, mermaid, diff blocks, decision cards, locked sections and the Locked chip |
 | `review.css` | Annotation marks in text, annotation cards, the selection popup, the diff list |
 | `copy.css` | Desktop hover controls that copy a plan id, a review id, or a heading's review id and block key, and the toast |
 
@@ -52,6 +52,8 @@ Scoped `.razor.css` files remain for Blazor infrastructure only (`MainLayout`, `
 **Navigation band.** The top navigation is always accent-coloured, in both themes, and uses its own `--nav-*` token set so contrast never depends on the page theme.
 
 **Annotation marks.** `--mark-*` for comment highlights, deletions, and insertions in the plan text.
+
+**Locks.** `--lock` and `--lock-ink` for the lock control and the Locked chip; `--lock-soft` tints a locked section.
 
 **Diff editor.** `--editor-*` for rendered diff fences.
 
@@ -116,6 +118,10 @@ Secondary and destructive actions (Make read-only, Archive, Restore, Delete) liv
 
 **Empty panels collapse.** The right panel column takes space only when it has something in it. With no annotations (and no decisions on a review), the column collapses at 1100px and up and the Annotations toggle stays visible to open it. The first annotation opens it.
 
+**Locked sections are tinted.** In a document review, a locked heading and every block under it up to the next heading sit in one `--lock-soft` tinted section (`data-locked-section`), and the heading carries a Locked chip (lock icon and text) beside the lock control. The text keeps full ink contrast; locking says the agent may not change it, not that it is unimportant. The chip is `data-annotation-extra`, so it never counts as source text.
+
+**Inline code has no visible backticks.** The backtick runs stay in the DOM inside `.visually-hidden` spans (`data-code-tick`), because annotation offsets are source offsets and `selection.js` measures the DOM text. Never mark them `data-annotation-extra`. The contents nav and the downloaded report show the code without backticks.
+
 ## Downloaded reports
 
 Reports are standalone HTML and cannot link `tokens.css`, so `PlanReportStyles` embeds its own `:root` block mirroring the light theme and uses `var()` everywhere else. `ReportStyleTests` pins every shared token to `tokens.css` and forbids color literals outside the report's `:root` block — change a token and the test tells you to update the report. A mermaid fence in that file is the SVG drawn at download, in the light theme. Enlarge opens that SVG in the same viewer as on the page: zoom, pan, and Recenter. The report inlines the viewer only when the revision contains a mermaid fence, and does not include the Mermaid bundle. A stored image is inlined and centered. That file does not include Enlarge or the image viewer.
@@ -128,7 +134,7 @@ Reports are standalone HTML and cannot link `tokens.css`, so `PlanReportStyles` 
 | Continue a pending document review | The document page header (Continue review) |
 | Make a document read-only, or lift it | The document page header's overflow menu (Make read-only, Make editable) |
 | Archive, restore, or delete a plan or document | That page header's overflow menu, after confirmation |
-| Lock or unlock a heading and the text under it | The end of that heading in the document review. Hover or keyboard focus reveals it on a fine pointer; it stays visible on touch. A locked heading keeps an orange lock visible. The text stays locked until the next heading |
+| Lock or unlock a heading and the text under it | The end of that heading in the document review. Hover or keyboard focus reveals it on a fine pointer; it stays visible on touch. A locked heading keeps an orange lock and a Locked chip visible. The text stays locked until the next heading |
 | Exit review mode | The right of the review page header, in the same place as Continue review on the document page. It opens the plan or the document |
 | Download a plan report | The plan page header, beside the revision dropdown, when the selected revision is approved (the review page's Approve and Download is part of submitting a review) |
 | Download a document report | The document page header, beside the revision dropdown. It saves the selected revision as standalone HTML |
