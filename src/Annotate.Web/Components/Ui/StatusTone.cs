@@ -22,6 +22,10 @@ public static class StatusTone
         _ => throw new InvalidOperationException("Review status was not recognised."),
     };
 
+    // A document review that ends approved was accepted: the document stays editable, so it is never called approved.
+    public static string DocumentLabel(ReviewStatus? status) =>
+        status == ReviewStatus.Approved ? "Accepted" : Label(status);
+
     public static string Of(ReviewStatus? status) => status switch
     {
         ReviewStatus.Pending => Pending,
@@ -34,7 +38,7 @@ public static class StatusTone
     public static string OfLabel(string label) => label switch
     {
         "Pending" => Pending,
-        "Approved" => Approved,
+        "Approved" or "Accepted" => Approved,
         "Changes requested" => Changes,
         _ => None,
     };

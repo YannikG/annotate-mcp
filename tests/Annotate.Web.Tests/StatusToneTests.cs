@@ -15,6 +15,14 @@ public sealed class StatusToneTests
         Assert.Equal(tone, StatusTone.Of(status));
     }
 
+    [Theory]
+    [InlineData(ReviewStatus.Pending, "Pending")]
+    [InlineData(ReviewStatus.Approved, "Accepted")]
+    [InlineData(ReviewStatus.ChangesRequested, "Changes requested")]
+    [InlineData(null, "No review")]
+    public void ADocumentReadsAnApprovedReviewAsAccepted(ReviewStatus? status, string label) =>
+        Assert.Equal(label, StatusTone.DocumentLabel(status));
+
     [Fact]
     public void MissingReviewReadsAsNoReviewWithNeutralTone()
     {
@@ -25,6 +33,7 @@ public sealed class StatusToneTests
     [Theory]
     [InlineData("Pending", StatusTone.Pending)]
     [InlineData("Approved", StatusTone.Approved)]
+    [InlineData("Accepted", StatusTone.Approved)]
     [InlineData("Changes requested", StatusTone.Changes)]
     [InlineData("No review", StatusTone.None)]
     [InlineData("anything else", StatusTone.None)]

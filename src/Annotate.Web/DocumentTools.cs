@@ -7,7 +7,7 @@ namespace Annotate.Web;
 [McpServerToolType]
 internal sealed class DocumentTools
 {
-    [McpServerTool(Name = "annotate_document"), Description("Returns immediately with a pending document review and a review URL. Send that URL to the user before await_document_review. There is no approval. The user requests changes, or sets the document read-only. agent and model are required on every call.")]
+    [McpServerTool(Name = "annotate_document"), Description("Returns immediately with a pending document review and a review URL. Send that URL to the user before await_document_review. There is no approval. The user accepts the revision, requests changes, or sets the document read-only. agent and model are required on every call.")]
     public static Task<string> AnnotateDocument(
         IDocumentHost host,
         IHttpContextAccessor http,
@@ -39,7 +39,7 @@ internal sealed class DocumentTools
             cancellationToken);
     }
 
-    [McpServerTool(Name = "await_document_review"), Description("Call only after the user has the review URL. Returns changes_requested or read_only. A pending result is normal. Call again with the same review id. Never returns approved.")]
+    [McpServerTool(Name = "await_document_review"), Description("Call only after the user has the review URL. Returns accepted, changes_requested, or read_only. A pending result is normal. Call again with the same review id. Never returns approved. accepted closes the review and leaves the document editable.")]
     public static Task<string> AwaitDocumentReview(
         IDocumentHost host,
         string reviewId,

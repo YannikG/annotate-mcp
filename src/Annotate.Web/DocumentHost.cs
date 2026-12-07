@@ -182,7 +182,7 @@ internal sealed class DocumentHost(
 
         if (review.Status == ReviewStatus.Approved)
         {
-            return Error("Documents have no approval.");
+            return Accepted(review.Id.Value, revision.DocumentId.Value);
         }
 
         return revision.ReadOnly ? ReadOnlyResult(revision.DocumentId.Value) : null;
@@ -217,6 +217,14 @@ internal sealed class DocumentHost(
         {feedback}
 
         Revise the document using this feedback, then submit the revised draft once via `annotate_document` with previousReviewId="{reviewId}".
+        """;
+
+    private static string Accepted(string reviewId, string documentId) =>
+        $"""
+        Document review status: accepted.
+        Document ID: {documentId}
+
+        The user accepted this revision. The document stays editable. Do not submit a revision unless the user asks for one. When they do, submit it via `annotate_document` with previousReviewId="{reviewId}".
         """;
 
     private static string ReadOnlyResult(string documentId) =>

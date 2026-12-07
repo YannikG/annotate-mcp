@@ -58,7 +58,7 @@ else if (model is not null)
                 revision.RevisionId.Value,
                 revision.Number,
                 revision.CreatedAt.ToString("u"),
-                StatusTone.Label(review?.Status),
+                StatusTone.DocumentLabel(review?.Status),
                 revision.Attribution?.Agent,
                 revision.Attribution?.Model));
         }

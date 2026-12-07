@@ -28,7 +28,7 @@
 
 **Plan.** A titled sequence of revisions in one project. It can be archived, which removes it from the active lists until it is restored, or deleted, which removes it and its reviews.
 
-**Document.** A titled sequence of revisions in one project, meant to stay open across many rounds. It can be archived or deleted. It has no approval. Read-only freezes it until a person lifts that. Locking a heading keeps that heading and the text under it, until the next heading.
+**Document.** A titled sequence of revisions in one project, meant to stay open across many rounds. It can be archived or deleted. It has no approval: a person accepts a revision, which closes that review and leaves the document editable. Read-only freezes it until a person lifts that. Locking a heading keeps that heading and the text under it, until the next heading.
 
 **Revision.** An immutable Markdown snapshot numbered 1..n.
 
@@ -41,6 +41,8 @@
 **Image version.** One byte sequence of an image, numbered from 1. The same bytes are not stored again. A different picture is appended only when the agent says it is a new version.
 
 **Review.** A decision record for exactly one revision.
+
+**Accept.** The decision that closes a document review without feedback. It is stored as the approved review status and shown as Accepted on a document. The document stays editable, unlike Read-only. A plan is approved, never accepted.
 
 **Annotation.** A deletion, replacement, insertion, or comment. A deletion, replacement, or insertion is anchored to a selected phrase. A person comments on a selected phrase. A block comment comes from an agent.
 
