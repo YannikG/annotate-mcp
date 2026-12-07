@@ -23,4 +23,5 @@ fi
 node --test "tests/js/*.test.mjs"
 ./build/publish-wiki-test.sh
 dotnet build
-dotnet test
+# The browser journeys need Chromium; build/e2e.sh installs it and runs them.
+dotnet test --filter "FullyQualifiedName!~Annotate.E2E.Tests"

@@ -15,6 +15,7 @@ internal static class ProjectReferences
             ["Annotate.Plans.Tests"] = ["Annotate.Plans"],
             ["Annotate.Reviews.Tests"] = ["Annotate.Reviews"],
             ["Annotate.Web.Tests"] = ["Annotate.Web"],
+            ["Annotate.E2E.Tests"] = ["Annotate.Web"],
             ["Annotate.Architecture.Tests"] =
             [
                 "Annotate.Markdown",

@@ -16,6 +16,7 @@ Annotate.Markdown is the shared project (`build/shared-projects.txt`). Annotate.
 | Annotate.Plans.Tests | Annotate.Plans |
 | Annotate.Reviews.Tests | Annotate.Reviews |
 | Annotate.Web.Tests | Annotate.Web |
+| Annotate.E2E.Tests | Annotate.Web |
 | Annotate.Architecture.Tests | Annotate.Markdown, Annotate.Plans, Annotate.Reviews, Annotate.Web |
 
 Inside a feature the code sits in three layers. Domain has no Entity Framework and no I/O. Application holds the public interface and records. Infrastructure is internal: the DbContext, mappings, and migrations. There is no repository interface. Tests call the public interface and use SQLite in memory.

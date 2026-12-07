@@ -26,7 +26,7 @@ Set `Annotate__TrustedStoryDomains__0` to the host. The next host is `Annotate__
 
 Read [docs/design.md](../design.md) and [docs/vocabulary.md](../vocabulary.md) before changing the code. Read [docs/ui.md](../ui.md) before changing `Components/` or `wwwroot/css/`.
 
-`build/check.sh` runs `dotnet format --verify-no-changes`, `ast-grep scan`, `ast-grep test`, `build/source-limits.sh`, `node --test "tests/js/*.test.mjs"`, `build/publish-wiki-test.sh`, `dotnet build`, and `dotnet test`. The line script fails when a `.cs` or `.razor` file under `src/` or `tests/`, or a `.css` file under `src/Annotate.Web`, is over 500 physical lines. It skips `bin`, `obj`, `Migrations`, and `*.g.cs`.
+`build/check.sh` runs `dotnet format --verify-no-changes`, `ast-grep scan`, `ast-grep test`, `build/source-limits.sh`, `node --test "tests/js/*.test.mjs"`, `build/publish-wiki-test.sh`, `dotnet build`, and `dotnet test` without `Annotate.E2E.Tests`. The line script fails when a `.cs` or `.razor` file under `src/` or `tests/`, or a `.css` file under `src/Annotate.Web`, is over 500 physical lines. It skips `bin`, `obj`, `Migrations`, and `*.g.cs`.
 
 Once, point Git at the hooks in this repo:
 
@@ -37,3 +37,13 @@ git config core.hooksPath .githooks
 The hook runs `build/check.sh`.
 
 Issues and pull requests are in the [contribution guide](../contributing/README.md).
+
+## Browser tests
+
+`tests/Annotate.E2E.Tests` drives the real app in headless Chromium with Playwright. Each run starts Annotate on Kestrel at a free loopback port with its own temporary `Annotate:DataDir`, seeds plans and documents through `/mcp` the way an agent does, and deletes that directory afterwards. The tests find elements by their `data-*` hooks and wait through Playwright, never with sleeps.
+
+```bash
+./build/e2e.sh
+```
+
+The script builds the project, installs Chromium into the Playwright cache (`~/Library/Caches/ms-playwright` on macOS, `~/.cache/ms-playwright` on Linux), and runs the tests. It installs through `bin/Debug/net10.0/playwright.ps1` when `pwsh` is on the path. Without `pwsh` it calls the Node driver that the Playwright package copies next to the tests; `playwright.ps1` hands its arguments to that same driver. On Linux CI it adds `--with-deps` for Chromium's system libraries. Once Chromium is installed, `dotnet test tests/Annotate.E2E.Tests` runs the tests alone. CI runs the script in the `e2e` job of `.github/workflows/quality.yml`.
