@@ -30,6 +30,8 @@
 
 **Document.** A titled sequence of revisions in one project, meant to stay open across many rounds. It can be archived or deleted. It has no approval: a person accepts a revision, which closes that review and leaves the document editable. Read-only freezes it until a person lifts that. Locking a heading keeps that heading and the text under it, until the next heading.
 
+**Folder.** A named place in a project's document library. It holds documents and child folders; plans never sit in one. A document with no folder sits at the top of the library. Folder names are unique among siblings, ignoring case.
+
 **Revision.** An immutable Markdown snapshot numbered 1..n.
 
 **Block.** A top-level Markdown block stored with a revision.
