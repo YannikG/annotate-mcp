@@ -7,6 +7,7 @@
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Annotate.Architecture.Tests/Annotate.Architecture.Tests.csproj" />
+    <Project Path="tests/Annotate.E2E.Tests/Annotate.E2E.Tests.csproj" />
     <Project Path="tests/Annotate.Markdown.Tests/Annotate.Markdown.Tests.csproj" />
     <Project Path="tests/Annotate.Plans.Tests/Annotate.Plans.Tests.csproj" />
     <Project Path="tests/Annotate.Reviews.Tests/Annotate.Reviews.Tests.csproj" />
