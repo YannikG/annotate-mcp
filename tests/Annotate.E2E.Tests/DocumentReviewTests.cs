@@ -77,7 +77,7 @@ public sealed class DocumentReviewTests(AnnotateSite site)
         await page.Locator("[data-accept]").ClickAsync();
 
         await Expect(page).ToHaveURLAsync(new Regex("/documents/" + Regex.Escape(document.OwnerId) + "$"));
-        await Expect(page.GetByRole(AriaRole.Heading, new PageGetByRoleOptions { Name = "Accept guide", Level = 1 })).ToBeVisibleAsync();
+        await Expect(page.Locator("[data-download-report]")).ToBeVisibleAsync();
         await Expect(page.Locator("[data-document-state='review-open']")).ToHaveCountAsync(0);
 
         string result = await site.Mcp.AwaitDocumentReviewAsync(document.ReviewId);
