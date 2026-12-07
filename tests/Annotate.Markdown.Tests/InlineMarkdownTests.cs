@@ -94,6 +94,7 @@ public sealed class InlineMarkdownTests
 
     [Theory]
     [InlineData("![alt](https://example.com/a.png)", "https://example.com/a.png")]
+    [InlineData("![alt](annotate-image:11111111-1111-1111-1111-111111111111/1)", "annotate-image:11111111-1111-1111-1111-111111111111/1")]
     [InlineData("![alt](data:image/png,xx)", null)]
     [InlineData("![alt](javascript:alert(1))", null)]
     public void ImageKeepsOnlySafeDestination(string source, string? destination)

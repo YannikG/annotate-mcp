@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Annotate.Plans.Infrastructure;
 
-internal sealed class DocumentCatalog(IDbContextFactory<PlansDbContext> contexts)
+internal sealed class DocumentCatalog(IDbContextFactory<PlansDbContext> contexts, ImageStore images)
 {
     public async Task<IReadOnlyList<DocumentSummary>> ListAsync(
         ProjectId id,
@@ -86,8 +86,11 @@ internal sealed class DocumentCatalog(IDbContextFactory<PlansDbContext> contexts
         }
 
         await db.SaveChangesAsync(cancellationToken);
+        List<string> hashes = await ImageStore.HashesForAsync(db, [], [document.Id], cancellationToken);
+        await ImageStore.RemoveAsync(db, [], [document.Id], cancellationToken);
         db.Documents.Remove(document);
         await db.SaveChangesAsync(cancellationToken);
+        await images.ReleaseAsync(hashes, cancellationToken);
         return new DocumentChange.Done(revisions.Select(revision => revision.Id).ToArray());
     }
 

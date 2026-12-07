@@ -179,6 +179,28 @@
     height: auto;
 }
 
+.image-block {
+    display: block;
+    margin: 0.9rem auto;
+    text-align: center;
+}
+
+.image-actions {
+    display: flex;
+    justify-content: flex-end;
+}
+
+.image-actions .btn {
+    margin-bottom: var(--space-2);
+}
+
+.image-block img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin-inline: auto;
+}
+
 [data-plan] del {
     color: var(--muted);
 }

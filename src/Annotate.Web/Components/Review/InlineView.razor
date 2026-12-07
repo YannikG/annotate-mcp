@@ -34,6 +34,15 @@
             <a href="@link.Destination"><InlineView Source="@Source" Inlines="link.Children" Ordinal="Ordinal" /></a>
         }
     }
+    else if (inline is ImageInline stored && ImageReference.Source(stored.Destination) is string imageSource)
+    {
+        <span class="image-block" data-image>
+            <span class="image-actions">
+                <Button Variant="ButtonVariant.Quiet" class="btn-sm" data-image-enlarge>Enlarge</Button>
+            </span>
+            <img src="@imageSource" alt="@Alt(stored)" data-image-picture />
+        </span>
+    }
     else if (inline is ImageInline image)
     {
         @if (image.Destination is null)

@@ -14,7 +14,8 @@ public static class PlanReport
         string markdown,
         string label = "Plan report",
         string untitled = "Plan",
-        string article = "Plan")
+        string article = "Plan",
+        IReadOnlyDictionary<string, string>? images = null)
     {
         string title = Title(summary, untitled);
         StringBuilder html = new();
@@ -56,7 +57,7 @@ public static class PlanReport
         bool diagrams = false;
         if (parsed is ParseOutcome.Ok ok)
         {
-            diagrams = PlanReportBlocks.Append(html, markdown, ok.Document.Blocks);
+            diagrams = PlanReportBlocks.Append(html, markdown, ok.Document.Blocks, images);
         }
 
         html.Append("</article></main>");

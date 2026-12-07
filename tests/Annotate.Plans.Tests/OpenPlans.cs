@@ -27,9 +27,18 @@ internal sealed class OpenPlans : IAsyncDisposable
 
     public ServiceProvider Plans(IReadOnlyList<string>? trustedStoryDomains = null)
     {
-        PlansSettings settings = new(ConnectionString, trustedStoryDomains ?? []);
+        PlansSettings settings = new(ConnectionString, trustedStoryDomains ?? [], ImageDirectory);
         return new ServiceCollection().AddPlans(settings).BuildServiceProvider();
     }
 
-    public ValueTask DisposeAsync() => _connection.DisposeAsync();
+    public string ImageDirectory { get; } = Path.Combine(Path.GetTempPath(), "annotate-images-" + Guid.NewGuid().ToString("N"));
+
+    public async ValueTask DisposeAsync()
+    {
+        await _connection.DisposeAsync();
+        if (Directory.Exists(ImageDirectory))
+        {
+            Directory.Delete(ImageDirectory, recursive: true);
+        }
+    }
 }

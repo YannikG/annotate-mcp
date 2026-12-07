@@ -6,9 +6,9 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Annotate.Plans.Infrastructure;
 
-internal sealed class DocumentSubmitter(IDbContextFactory<PlansDbContext> contexts) : IDocuments
+internal sealed class DocumentSubmitter(IDbContextFactory<PlansDbContext> contexts, ImageStore images) : IDocuments
 {
-    private readonly DocumentCatalog _catalog = new(contexts);
+    private readonly DocumentCatalog _catalog = new(contexts, images);
 
     public async Task<DocumentSubmitOutcome> SubmitAsync(SubmitDocument request, CancellationToken cancellationToken)
     {
@@ -86,6 +86,11 @@ internal sealed class DocumentSubmitter(IDbContextFactory<PlansDbContext> contex
             return refused;
         }
 
+        if (ImageReference.HasStored(markdown))
+        {
+            return new DocumentSubmitOutcome.Refused("Image was not found.");
+        }
+
         Document document = new(
             NewId(),
             project!.Id,
@@ -142,6 +147,12 @@ internal sealed class DocumentSubmitter(IDbContextFactory<PlansDbContext> contex
         if (refused is not null)
         {
             return refused;
+        }
+
+        string? missingImage = await ImageStore.RejectAsync(db, null, document.Id, markdown, cancellationToken);
+        if (missingImage is not null)
+        {
+            return new DocumentSubmitOutcome.Refused(missingImage);
         }
 
         List<StoredBlock> parentBlocks = await db.Blocks

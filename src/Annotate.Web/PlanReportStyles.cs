@@ -87,6 +87,8 @@ internal static class PlanReportStyles
         th { background: var(--surface-sunken); font-weight: 650; }
         tbody tr:nth-child(even) { background: var(--panel-inset); }
         img { max-width: 100%; height: auto; border-radius: var(--radius-sm); }
+        .image-block { display: block; margin: 1rem auto; text-align: center; }
+        .image-block img { display: block; max-width: 100%; height: auto; margin-inline: auto; }
         hr { margin-block: 2rem; border: 0; border-top: 1px solid var(--line); }
         details { padding: 0.8rem 1rem; border: 1px solid var(--line); border-radius: var(--radius-md); }
         summary { cursor: pointer; font-weight: 650; }

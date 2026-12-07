@@ -3,6 +3,7 @@
 @inject IPlans Plans
 @inject IReviews Reviews
 @inject IReportScript Report
+@inject IServiceProvider Services
 @inject NavigationManager Navigation
 
 <PageTitle>@(model?.Title ?? "Plan") · Annotate</PageTitle>
@@ -153,7 +154,12 @@ else if (model is not null)
         }
 
         ReportDownload download = await Report.DownloadAsync(
-            PlanReport.Html(selected.Summary, selected.StoryUrl, selected.AcceptanceCriteria, selected.Markdown),
+            PlanReport.Html(
+                selected.Summary,
+                selected.StoryUrl,
+                selected.AcceptanceCriteria,
+                selected.Markdown,
+                images: await ImageSources.ForAsync(Services, selected.Markdown, CancellationToken.None)),
             "plan.html");
         model = model with { ReportError = download.Saved ? null : download.Error };
     }

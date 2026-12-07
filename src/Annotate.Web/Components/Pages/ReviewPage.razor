@@ -336,7 +336,12 @@ else if (model is not null)
         }
 
         ReportDownload download = await Report.DownloadAsync(
-            PlanReport.Html(revision.Summary, revision.StoryUrl, revision.AcceptanceCriteria, revision.Markdown),
+            PlanReport.Html(
+                revision.Summary,
+                revision.StoryUrl,
+                revision.AcceptanceCriteria,
+                revision.Markdown,
+                images: await ImageSources.ForAsync(Services, revision.Markdown, CancellationToken.None)),
             "plan.html");
         if (!download.Saved)
         {

@@ -56,7 +56,7 @@ internal sealed class PlanTools
         CancellationToken cancellationToken = default) =>
         host.ArchiveAsync(planId, cancellationToken);
 
-    [McpServerTool(Name = "get_plan_markdown_guide"), Description("Returns the Markdown the page can render. Call before a plan that uses diagrams, tables, or decision fences.")]
+    [McpServerTool(Name = "get_plan_markdown_guide"), Description("Returns the Markdown the page can render. Call before a plan that uses diagrams, tables, decision fences, or stored images.")]
     public static string GetPlanMarkdownGuide(IPlanHost host) => host.Guide();
 
     [McpServerTool(Name = "list_revision_blocks"), Description("Lists the stored blocks of one revision. Each entry is the stable block key, the block kind, and the first line of that block.")]

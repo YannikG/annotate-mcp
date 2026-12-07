@@ -1,4 +1,5 @@
 using Annotate.Plans;
+using Annotate.Plans.Application;
 using Annotate.Reviews;
 using Annotate.Web;
 using Annotate.Web.Components;
@@ -10,7 +11,7 @@ var builder = WebApplication.CreateBuilder(args);
 builder.WebHost.ConfigureKestrel(options =>
 {
     options.AddServerHeader = false;
-    options.Limits.MaxRequestBodySize = 1024 * 1024;
+    options.Limits.MaxRequestBodySize = 16 * 1024 * 1024;
 });
 
 string databasePath = AnnotateDatabase.Path(builder.Configuration);
@@ -26,8 +27,9 @@ builder.Services.AddHealthChecks();
 builder.Services.AddMcpServer()
     .WithHttpTransport(options => options.SessionMode = HttpServerSessionMode.Stateless)
     .WithTools<PlanTools>()
-    .WithTools<DocumentTools>();
-builder.Services.AddPlans(new PlansSettings(connectionString, trustedStoryDomains));
+    .WithTools<DocumentTools>()
+    .WithTools<ImageTools>();
+builder.Services.AddPlans(new PlansSettings(connectionString, trustedStoryDomains, dataDirectory));
 builder.Services.AddReviews(new ReviewsSettings(connectionString));
 builder.Services.AddSingleton<IProjectPlanPages>(new SqliteProjectPlanPages(connectionString));
 builder.Services.AddSingleton<IProjectDocumentPages>(new SqliteProjectDocumentPages(connectionString));
@@ -37,6 +39,7 @@ builder.Services.AddSingleton<IReviewBrowser>(provider => new ReviewBrowser(
     provider.GetRequiredService<IBrowserProcess>()));
 builder.Services.AddSingleton<IPlanHost, PlanHost>();
 builder.Services.AddSingleton<IDocumentHost, DocumentHost>();
+builder.Services.AddSingleton<IImageHost, ImageHost>();
 builder.Services.AddScoped<ISelectionReader, JsSelectionReader>();
 builder.Services.AddScoped<IReportScript, JsReportScript>();
 builder.Services.AddScoped<IClipboard, JsClipboard>();
@@ -75,6 +78,15 @@ app.UseStatusCodePagesWithReExecute("/not-found", createScopeForStatusCodePages:
 app.UseAntiforgery();
 
 app.MapHealthChecks("/health");
+app.MapGet("/images/{imageId}/{version:int}", async (
+    string imageId,
+    int version,
+    IImages images,
+    CancellationToken cancellationToken) =>
+{
+    ImageFile? file = await images.ReadAsync(imageId, version, cancellationToken);
+    return file is null ? Results.NotFound() : Results.File(file.Bytes, file.MediaType);
+});
 app.MapMcp("/mcp");
 app.MapStaticAssets();
 app.MapRazorComponents<App>()
