@@ -6,9 +6,12 @@ using Microsoft.Data.Sqlite;
 
 namespace Annotate.Web;
 
+/// <summary>The project page's status filter over its documents. Active is every document that is not archived.</summary>
 public enum ProjectDocumentTab
 {
     Active,
+    ReviewOpen,
+    ReadOnly,
     Archived,
 }
 
@@ -24,7 +27,9 @@ public sealed record ProjectDocumentRow(
 public sealed record ProjectDocumentListing(
     int Active,
     int Archived,
-    IReadOnlyList<ProjectDocumentRow> Rows)
+    IReadOnlyList<ProjectDocumentRow> Rows,
+    int ReviewOpen = 0,
+    int ReadOnly = 0)
 {
     public static ProjectDocumentListing Empty { get; } = new(0, 0, []);
 }
@@ -60,6 +65,14 @@ public sealed class SqliteProjectDocumentPages(string connectionString) : IProje
 
     private const string TitleMatches = "($title IS NULL OR instr(lower(document.title), lower($title)) > 0)";
 
+    private const string ReviewOpen = """
+        EXISTS (
+            SELECT 1
+            FROM revisions AS revision
+            JOIN reviews AS review ON review.revision_id = revision.id
+            WHERE revision.document_id = document.id AND review.status = 'pending')
+        """;
+
     public async Task<ProjectDocumentListing> PageAsync(
         ProjectId project,
         ProjectDocumentTab tab,
@@ -72,20 +85,20 @@ public sealed class SqliteProjectDocumentPages(string connectionString) : IProje
         int offset = (requested - 1) * IProjectDocumentPages.PageSize;
         await using SqliteConnection connection = new(connectionString);
         await connection.OpenAsync(cancellationToken);
-        (int active, int archived) = await Counts(connection, project.Value, filter, cancellationToken);
+        (int active, int archived, int reviewOpen, int readOnly) = await Counts(connection, project.Value, filter, cancellationToken);
         List<ProjectDocumentRow> rows = await Rows(connection, project.Value, tab, offset, filter, cancellationToken);
-        return new ProjectDocumentListing(active, archived, rows);
+        return new ProjectDocumentListing(active, archived, rows, reviewOpen, readOnly);
     }
 
     public async Task<int> CountAsync(ProjectId project, CancellationToken cancellationToken)
     {
         await using SqliteConnection connection = new(connectionString);
         await connection.OpenAsync(cancellationToken);
-        (int active, _) = await Counts(connection, project.Value, DBNull.Value, cancellationToken);
+        (int active, _, _, _) = await Counts(connection, project.Value, DBNull.Value, cancellationToken);
         return active;
     }
 
-    private static async Task<(int Active, int Archived)> Counts(
+    private static async Task<(int Active, int Archived, int ReviewOpen, int ReadOnly)> Counts(
         SqliteConnection connection,
         string project,
         object title,
@@ -95,13 +108,15 @@ public sealed class SqliteProjectDocumentPages(string connectionString) : IProje
         command.CommandText = $"""
             SELECT
                 (SELECT COUNT(*) FROM documents AS document WHERE document.project_id = $project AND document.archived_at IS NULL AND {TitleMatches}),
-                (SELECT COUNT(*) FROM documents AS document WHERE document.project_id = $project AND document.archived_at IS NOT NULL AND {TitleMatches})
+                (SELECT COUNT(*) FROM documents AS document WHERE document.project_id = $project AND document.archived_at IS NOT NULL AND {TitleMatches}),
+                (SELECT COUNT(*) FROM documents AS document WHERE document.project_id = $project AND document.archived_at IS NULL AND {ReviewOpen} AND {TitleMatches}),
+                (SELECT COUNT(*) FROM documents AS document WHERE document.project_id = $project AND document.archived_at IS NULL AND document.read_only_at IS NOT NULL AND {TitleMatches})
             """;
         command.Parameters.AddWithValue("$project", project);
         command.Parameters.AddWithValue("$title", title);
         await using SqliteDataReader reader = await command.ExecuteReaderAsync(cancellationToken);
         await reader.ReadAsync(cancellationToken);
-        return ((int)reader.GetInt64(0), (int)reader.GetInt64(1));
+        return ((int)reader.GetInt64(0), (int)reader.GetInt64(1), (int)reader.GetInt64(2), (int)reader.GetInt64(3));
     }
 
     private static async Task<List<ProjectDocumentRow>> Rows(
@@ -115,25 +130,20 @@ public sealed class SqliteProjectDocumentPages(string connectionString) : IProje
         await using SqliteCommand command = connection.CreateCommand();
         command.CommandText = Newest + $"""
             SELECT document.id, document.title, document.updated_at, newest.number,
-                   EXISTS (
-                       SELECT 1
-                       FROM revisions AS revision
-                       JOIN reviews AS review ON review.revision_id = revision.id
-                       WHERE revision.document_id = document.id AND review.status = 'pending'),
+                   {ReviewOpen},
                    document.read_only_at IS NOT NULL,
                    document.archived_at IS NOT NULL
             FROM documents AS document
             JOIN newest ON newest.document_id = document.id
             WHERE document.project_id = $project
               AND {TitleMatches}
-              AND ((@archived = 0 AND document.archived_at IS NULL) OR (@archived = 1 AND document.archived_at IS NOT NULL))
+              AND {Status(tab)}
             ORDER BY document.updated_at DESC, document.id ASC
             LIMIT $limit OFFSET $offset
             """;
         command.Parameters.AddWithValue("$project", project);
         command.Parameters.AddWithValue("$limit", IProjectDocumentPages.PageSize);
         command.Parameters.AddWithValue("$offset", offset);
-        command.Parameters.AddWithValue("@archived", tab == ProjectDocumentTab.Archived ? 1 : 0);
         command.Parameters.AddWithValue("$title", title);
         List<ProjectDocumentRow> rows = [];
         await using SqliteDataReader reader = await command.ExecuteReaderAsync(cancellationToken);
@@ -151,6 +161,14 @@ public sealed class SqliteProjectDocumentPages(string connectionString) : IProje
 
         return rows;
     }
+
+    private static string Status(ProjectDocumentTab tab) => tab switch
+    {
+        ProjectDocumentTab.Archived => "document.archived_at IS NOT NULL",
+        ProjectDocumentTab.ReviewOpen => $"document.archived_at IS NULL AND {ReviewOpen}",
+        ProjectDocumentTab.ReadOnly => "document.archived_at IS NULL AND document.read_only_at IS NOT NULL",
+        _ => "document.archived_at IS NULL",
+    };
 
     private static DateTimeOffset ReadTime(SqliteDataReader reader, int ordinal)
     {

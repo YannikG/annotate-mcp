@@ -239,46 +239,58 @@
     color: var(--danger-ink);
 }
 
-/* Tabs */
+/* Filter chips — one status filter over a list; exactly one chip is pressed. */
 
-.review-tabs {
+.filter-chips {
     display: flex;
+    flex-wrap: wrap;
     gap: var(--space-2);
-    max-width: 100%;
-    overflow-x: auto;
-    border-bottom: 1px solid var(--line);
-    scrollbar-width: thin;
 }
 
-.tab {
+.filter-chip {
     display: inline-flex;
-    flex: none;
     align-items: center;
-    gap: 0.6rem;
-    min-height: 48px;
-    padding: 0.7rem 0.85rem;
-    border: 0;
-    border-bottom: 3px solid transparent;
-    border-radius: var(--radius-sm) var(--radius-sm) 0 0;
-    background: transparent;
+    gap: var(--space-2);
+    padding: var(--space-1) var(--space-3);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-pill);
+    background: var(--surface);
     color: var(--muted);
     font-size: var(--text-sm);
-    font-weight: var(--weight-medium);
+    line-height: 1.4;
     white-space: nowrap;
     cursor: pointer;
 }
 
-.tab:hover {
-    background: var(--surface-sunken);
+.filter-chip:hover {
+    border-color: var(--accent);
     color: var(--ink);
 }
 
-.tab[aria-selected="true"] {
-    border-bottom-color: var(--accent);
+.filter-chip[aria-pressed="true"] {
+    border-color: var(--accent);
+    background: var(--accent-soft);
     color: var(--accent-ink);
+    font-weight: var(--weight-medium);
 }
 
-.tab-count,
+/* The count shares the label's size and baseline, so it never reads as a superscript. */
+.filter-count {
+    color: var(--muted);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-medium);
+    font-variant-numeric: tabular-nums;
+}
+
+.filter-chip[aria-pressed="true"] .filter-count {
+    color: var(--accent-ink);
+    opacity: 0.75;
+}
+
+.filter-chip[data-empty] .filter-count {
+    opacity: 0.6;
+}
+
 .section-count {
     min-width: 1.5rem;
     padding: 0.1rem 0.4rem;
@@ -286,17 +298,9 @@
     background: var(--surface-sunken);
     color: var(--muted);
     font-size: var(--text-xs);
+    margin-left: 0.35rem;
     text-align: center;
     font-variant-numeric: tabular-nums;
-}
-
-.section-count {
-    margin-left: 0.35rem;
-}
-
-.tab[aria-selected="true"] .tab-count {
-    color: var(--accent-ink);
-    background: var(--accent-soft);
 }
 
 .pager {

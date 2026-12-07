@@ -11,8 +11,8 @@
 else if (project is not null && listing is not null)
 {
     <ProjectBrowse ProjectId="@Id" DisplayName="@project.DisplayName" FolderPath="@project.FolderPath"
-        Archived="@project.Archived" Current="documents" PlanCount="@project.PlanCount" Filter="@filter" FilterChanged="SelectFilter" Changed="Load">
-        <DocumentTabs Listing="listing" Tab="tab" Page="pageNumber" Filter="@filter" TabSelected="SelectTab" PageSelected="SelectPage" />
+        Archived="@project.Archived" Current="documents" PlanCount="@project.PlanCount" Changed="Load">
+        <DocumentList Listing="listing" Tab="tab" Page="pageNumber" Filter="@filter" FilterChanged="SelectFilter" TabSelected="SelectTab" PageSelected="SelectPage" />
     </ProjectBrowse>
 }
 

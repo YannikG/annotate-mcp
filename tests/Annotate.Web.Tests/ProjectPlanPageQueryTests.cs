@@ -69,6 +69,14 @@ public sealed class ProjectPlanPageQueryTests
         Assert.Empty(pending.Rows);
         Assert.DoesNotContain(archived.Rows, row => row.Title == "20");
 
+        ProjectPlanListing everything = await pages.PageAsync(project, ProjectPlanTab.All, 1, null, CancellationToken.None);
+        ProjectPlanListing rest = await pages.PageAsync(project, ProjectPlanTab.All, 2, null, CancellationToken.None);
+        ProjectPlanRow[] active = [.. everything.Rows, .. rest.Rows];
+        Assert.Equal((20, 23), (everything.Rows.Count, active.Length));
+        Assert.Null(Assert.Single(active, row => row.Title == "Bare").Status);
+        Assert.Single(active, row => row.Title == "Stale");
+        Assert.DoesNotContain(active, row => row.Title is "Shelved" or "Elsewhere");
+
         ProjectPlanListing filtered = await pages.PageAsync(project, ProjectPlanTab.Approved, 1, "1", CancellationToken.None);
         Assert.Equal(["19", "18", "17", "16", "15", "14", "13", "12", "11", "10", "01"], filtered.Rows.Select(row => row.Title));
         Assert.Equal((11, 0), (filtered.Approved, filtered.Archived));

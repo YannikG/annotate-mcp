@@ -2,7 +2,7 @@
 
 A project groups plans and documents by a normalised folder path (usually the working directory the agent used). You can rename the display name; the path stays fixed.
 
-While you are browsing a project, one row under the project header switches between Plans and Documents and shows how many of each are not archived. A filter at the end of that row narrows the list by title. Edit stays a button in the project header; archive and delete are in its More actions menu, on both pages. The row is not shown once you open a plan, a document, a revision, or a review. The top navigation stays.
+While you are browsing a project, one row under the project header switches between Plans and Documents and shows how many of each are not archived. Under it, status chips (such as Review open or Archived) filter the list, and a search field narrows it by title. Every card shows its own status. Edit stays a button in the project header; archive and delete are in its More actions menu, on both pages. The row is not shown once you open a plan, a document, a revision, or a review. The top navigation stays.
 
 A plan is a titled sequence of revisions. Each revision is an immutable Markdown snapshot. Archive a plan when the work is done so it leaves the active lists; restore it if you need it back. Delete removes the plan, its reviews, and its pictures. Archive keeps the pictures.
 

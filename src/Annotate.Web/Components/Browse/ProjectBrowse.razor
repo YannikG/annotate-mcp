@@ -17,14 +17,10 @@
             <OverflowMenu Items="Items" Selected="Choose" />
         </Actions>
     </PageHeader>
-    <div class="project-nav">
-        <nav class="project-tabs" data-project-tabs aria-label="Project">
-            <a class="project-tab" href="/projects/@ProjectId" aria-current="@(Current == "plans" ? "page" : null)">Plans <span class="section-count">@PlanCount</span></a>
-            <a class="project-tab" href="/projects/@ProjectId/documents" aria-current="@(Current == "documents" ? "page" : null)">Documents <span class="section-count">@documentCount</span></a>
-        </nav>
-        <input type="search" class="title-filter" data-title-filter placeholder="Filter by title" aria-label="Filter by title"
-               value="@Filter" @oninput="OnFilter" />
-    </div>
+    <nav class="project-tabs" data-project-tabs aria-label="Project">
+        <a class="project-tab" href="/projects/@ProjectId" aria-current="@(Current == "plans" ? "page" : null)">Plans <span class="section-count">@PlanCount</span></a>
+        <a class="project-tab" href="/projects/@ProjectId/documents" aria-current="@(Current == "documents" ? "page" : null)">Documents <span class="section-count">@documentCount</span></a>
+    </nav>
     <div class="browse-main">
         @ChildContent
         @if (error is not null && mode == Mode.None)
@@ -97,12 +93,6 @@
     public int PlanCount { get; set; }
 
     [Parameter]
-    public string Filter { get; set; } = "";
-
-    [Parameter]
-    public EventCallback<string> FilterChanged { get; set; }
-
-    [Parameter]
     public RenderFragment? ChildContent { get; set; }
 
     [Parameter]
@@ -162,8 +152,6 @@
             _ => Mode.None,
         };
     }
-
-    private Task OnFilter(ChangeEventArgs change) => FilterChanged.InvokeAsync(change.Value?.ToString() ?? "");
 
     private void OpenEdit()
     {

@@ -58,6 +58,12 @@ public sealed class ProjectDocumentPageQueryTests
         ProjectDocumentRow shelvedRow = Assert.Single(archived.Rows);
         Assert.Equal(("Shelved", true, true), (shelvedRow.Title, shelvedRow.ReviewOpen, shelvedRow.Archived));
 
+        Assert.Equal((1, 1), (first.ReviewOpen, first.ReadOnly));
+        ProjectDocumentListing reviewOpen = await pages.PageAsync(open.Project, ProjectDocumentTab.ReviewOpen, 1, null, CancellationToken.None);
+        Assert.Equal("Open", Assert.Single(reviewOpen.Rows).Title);
+        ProjectDocumentListing readOnly = await pages.PageAsync(open.Project, ProjectDocumentTab.ReadOnly, 1, null, CancellationToken.None);
+        Assert.Equal("Frozen", Assert.Single(readOnly.Rows).Title);
+
         ProjectDocumentListing filtered = await pages.PageAsync(open.Project, ProjectDocumentTab.Active, 1, "filler 1", CancellationToken.None);
         Assert.Equal(11, filtered.Active);
         Assert.Equal(0, filtered.Archived);

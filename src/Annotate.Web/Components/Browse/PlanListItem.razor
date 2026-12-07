@@ -3,9 +3,19 @@
 <li class="plan-card" data-plan-card>
     <div class="card-heading">
         <a class="card-title" href="/plans/@PlanId">@Title</a>
-        @if (ReviewOpen)
+        @if (Status is not null || Archived)
         {
-            <Badge Tone="@StatusTone.Pending" data-plan-state="review-open">Review open</Badge>
+            <span class="card-badges">
+                @if (Status is ReviewStatus status)
+                {
+                    @* A pending review is open work, so the card says so in the words the plan page uses. *@
+                    <Badge Tone="@StatusTone.Of(status)" data-plan-state="@StatusTone.Of(status)">@(status == ReviewStatus.Pending ? "Review open" : StatusTone.Label(status))</Badge>
+                }
+                @if (Archived)
+                {
+                    <Badge data-plan-state="archived">Archived</Badge>
+                }
+            </span>
         }
     </div>
     <div class="card-meta">
@@ -30,7 +40,10 @@
     [Parameter, EditorRequired] public string Title { get; set; } = "";
     [Parameter] public int RevisionNumber { get; set; }
     [Parameter] public DateTimeOffset? UpdatedAt { get; set; }
-    [Parameter] public bool ReviewOpen { get; set; }
+    /// <summary>The newest revision's review status; none when it has no review.</summary>
+    [Parameter] public ReviewStatus? Status { get; set; }
+
+    [Parameter] public bool Archived { get; set; }
     [Parameter] public string? ProjectId { get; set; }
     [Parameter] public string? ProjectName { get; set; }
 }

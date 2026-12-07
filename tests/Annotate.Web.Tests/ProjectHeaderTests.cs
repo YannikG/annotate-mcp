@@ -62,7 +62,7 @@ public sealed class ProjectHeaderTests
         await page.Find("[data-title-filter]").InputAsync(new Microsoft.AspNetCore.Components.ChangeEventArgs { Value = "stor" });
 
         page.WaitForAssertion(() => Assert.Equal("stor", plans.Titles[^1]));
-        Assert.Equal((ProjectPlanTab.Pending, 1), (plans.Calls[^1].Tab, plans.Calls[^1].Page));
+        Assert.Equal((ProjectPlanTab.All, 1), (plans.Calls[^1].Tab, plans.Calls[^1].Page));
         Assert.Equal("stor", page.Find("[data-title-filter]").GetAttribute("value"));
     }
 

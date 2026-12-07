@@ -73,7 +73,7 @@ public sealed class DocumentHostTests
 
         string documentsHtml = await client.GetStringAsync("/projects/" + detail.ProjectId.Value + "/documents");
         Assert.Contains("Audit", documentsHtml, StringComparison.Ordinal);
-        Assert.Contains("data-tab=\"archived\"", documentsHtml, StringComparison.Ordinal);
+        Assert.Contains("data-filter=\"archived\"", documentsHtml, StringComparison.Ordinal);
         Assert.Contains("href=\"/projects/" + detail.ProjectId.Value + "\"", documentsHtml, StringComparison.Ordinal);
         Assert.Contains("Documents", documentsHtml, StringComparison.Ordinal);
         Assert.Contains("data-edit", documentsHtml, StringComparison.Ordinal);

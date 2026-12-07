@@ -1,12 +1,6 @@
-<div class="review-tabs" role="tablist" aria-label="Documents">
-    <button type="button" class="tab" role="tab" data-tab="active" aria-selected="@(Tab == ProjectDocumentTab.Active ? "true" : "false")" @onclick="() => TabSelected.InvokeAsync(ProjectDocumentTab.Active)">
-        <span class="tab-label">Active</span>
-        <span class="tab-count">@Listing.Active</span>
-    </button>
-    <button type="button" class="tab" role="tab" data-tab="archived" aria-selected="@(Tab == ProjectDocumentTab.Archived ? "true" : "false")" @onclick="() => TabSelected.InvokeAsync(ProjectDocumentTab.Archived)">
-        <span class="tab-label">Archived</span>
-        <span class="tab-count">@Listing.Archived</span>
-    </button>
+<div class="list-controls" data-list-controls>
+    <FilterChips Items="Chips" Selected="@Key(Tab)" SelectedChanged="Choose" />
+    <TitleFilter Value="@Filter" ValueChanged="FilterChanged" />
 </div>
 @if (Listing.Rows.Count == 0)
 {
@@ -32,23 +26,44 @@ else
 }
 
 @code {
+    private static readonly (ProjectDocumentTab Tab, string Key, string Label, string Empty)[] Filters =
+    [
+        (ProjectDocumentTab.Active, "all", "All", "This project has no documents."),
+        (ProjectDocumentTab.ReviewOpen, "review-open", "Review open", "No reviews are open."),
+        (ProjectDocumentTab.ReadOnly, "read-only", "Read-only", "No read-only documents."),
+        (ProjectDocumentTab.Archived, "archived", "Archived", "No archived documents."),
+    ];
+
     [Parameter, EditorRequired] public ProjectDocumentListing Listing { get; set; } = ProjectDocumentListing.Empty;
     [Parameter] public ProjectDocumentTab Tab { get; set; }
     [Parameter] public int Page { get; set; } = 1;
     [Parameter] public string Filter { get; set; } = "";
     [Parameter] public EventCallback<ProjectDocumentTab> TabSelected { get; set; }
     [Parameter] public EventCallback<int> PageSelected { get; set; }
+    [Parameter] public EventCallback<string> FilterChanged { get; set; }
+
+    private FilterChip[] Chips => Filters.Select(filter => new FilterChip(filter.Key, filter.Label, Count(filter.Tab))).ToArray();
 
     private string EmptyTitle =>
-        Filter.Trim().Length > 0 ? "No documents match this filter."
-        : Tab == ProjectDocumentTab.Archived ? "No archived documents."
-        : "This project has no documents.";
+        Filter.Trim().Length > 0 ? "No documents match this filter." : Filters.First(filter => filter.Tab == Tab).Empty;
 
-    private int Total => Tab == ProjectDocumentTab.Archived ? Listing.Archived : Listing.Active;
+    private int Count(ProjectDocumentTab tab) => tab switch
+    {
+        ProjectDocumentTab.ReviewOpen => Listing.ReviewOpen,
+        ProjectDocumentTab.ReadOnly => Listing.ReadOnly,
+        ProjectDocumentTab.Archived => Listing.Archived,
+        _ => Listing.Active,
+    };
+
+    private int Total => Count(Tab);
 
     private bool ShowPager => Total > IProjectDocumentPages.PageSize;
 
     private int LastPage => Math.Max(1, (Total + IProjectDocumentPages.PageSize - 1) / IProjectDocumentPages.PageSize);
+
+    private static string Key(ProjectDocumentTab tab) => Filters.First(filter => filter.Tab == tab).Key;
+
+    private Task Choose(string key) => TabSelected.InvokeAsync(Filters.First(filter => filter.Key == key).Tab);
 
     private Task Previous() => PageSelected.InvokeAsync(Page - 1);
 

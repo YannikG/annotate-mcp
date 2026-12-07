@@ -1,0 +1,86 @@
+<div class="list-controls" data-list-controls>
+    <FilterChips Items="Chips" Selected="@Key(Tab)" SelectedChanged="Choose" />
+    <TitleFilter Value="@Filter" ValueChanged="FilterChanged" />
+</div>
+<section id="plan-list" aria-label="Plans">
+    @if (Listing.Rows.Count == 0)
+    {
+        if (Filter.Trim().Length > 0)
+        {
+            <EmptyState Title="No plans match this filter." />
+        }
+        else if (Listing.ActivePlans == 0 && Listing.Archived == 0)
+        {
+            <EmptyState Title="This project has no plans." />
+        }
+        else
+        {
+            <EmptyState Title="@Empty(Tab)" />
+        }
+    }
+    else
+    {
+        <ul class="stack plan-list" data-archived-plans="@(Tab == ProjectPlanTab.Archived ? "true" : null)">
+            @foreach (ProjectPlanRow row in Listing.Rows)
+            {
+                <PlanListItem @key="row.PlanId" PlanId="@row.PlanId" Title="@row.Title"
+                    RevisionNumber="@row.RevisionNumber" UpdatedAt="@row.UpdatedAt"
+                    Status="row.Status" Archived="@(Tab == ProjectPlanTab.Archived)" />
+            }
+        </ul>
+    }
+    @if (ShowPager)
+    {
+        <nav class="pager" aria-label="Pagination">
+            <Button data-page-prev Disabled="@(Page <= 1)" OnClick="Previous">Previous</Button>
+            <span class="pager-status" data-page-status>Page @Page of @LastPage</span>
+            <Button data-page-next Disabled="@(Page >= LastPage)" OnClick="Next">Next</Button>
+        </nav>
+    }
+</section>
+
+@code {
+    private static readonly (ProjectPlanTab Tab, string Key, string Label, string Empty)[] Filters =
+    [
+        (ProjectPlanTab.All, "all", "All", "No active plans."),
+        (ProjectPlanTab.Pending, "review-open", "Review open", "No reviews are open."),
+        (ProjectPlanTab.Changes, "changes", "Changes requested", "No changes requested."),
+        (ProjectPlanTab.Approved, "approved", "Approved", "No approved plans."),
+        (ProjectPlanTab.Archived, "archived", "Archived", "No archived plans."),
+    ];
+
+    [Parameter, EditorRequired] public ProjectPlanListing Listing { get; set; } = ProjectPlanListing.Empty;
+    [Parameter] public ProjectPlanTab Tab { get; set; }
+    [Parameter] public int Page { get; set; } = 1;
+    [Parameter] public string Filter { get; set; } = "";
+    [Parameter] public EventCallback<ProjectPlanTab> TabSelected { get; set; }
+    [Parameter] public EventCallback<int> PageSelected { get; set; }
+    [Parameter] public EventCallback<string> FilterChanged { get; set; }
+
+    private FilterChip[] Chips => Filters.Select(filter => new FilterChip(filter.Key, filter.Label, Count(filter.Tab))).ToArray();
+
+    private int Total => Count(Tab);
+
+    private bool ShowPager => Total > IProjectPlanPages.PageSize;
+
+    private int LastPage => Math.Max(1, (Total + IProjectPlanPages.PageSize - 1) / IProjectPlanPages.PageSize);
+
+    private int Count(ProjectPlanTab tab) => tab switch
+    {
+        ProjectPlanTab.All => Listing.ActivePlans,
+        ProjectPlanTab.Pending => Listing.Pending,
+        ProjectPlanTab.Changes => Listing.Changes,
+        ProjectPlanTab.Approved => Listing.Approved,
+        _ => Listing.Archived,
+    };
+
+    private static string Key(ProjectPlanTab tab) => Filters.First(filter => filter.Tab == tab).Key;
+
+    private static string Empty(ProjectPlanTab tab) => Filters.First(filter => filter.Tab == tab).Empty;
+
+    private Task Choose(string key) => TabSelected.InvokeAsync(Filters.First(filter => filter.Key == key).Tab);
+
+    private Task Previous() => PageSelected.InvokeAsync(Page - 1);
+
+    private Task Next() => PageSelected.InvokeAsync(Page + 1);
+}

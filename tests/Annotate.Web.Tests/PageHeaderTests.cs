@@ -143,15 +143,17 @@ public sealed class PageHeaderTests
     }
 
     [Theory]
-    [InlineData(true, new[] { "Review open" })]
-    [InlineData(false, new string[0])]
-    public void PlanCardOpensThePlanAndShowsABadgeOnlyWhileAReviewIsOpen(bool reviewOpen, string[] badges)
+    [InlineData(ReviewStatus.Pending, new[] { "Review open" })]
+    [InlineData(ReviewStatus.ChangesRequested, new[] { "Changes requested" })]
+    [InlineData(ReviewStatus.Approved, new[] { "Approved" })]
+    [InlineData(null, new string[0])]
+    public void PlanCardOpensThePlanAndShowsItsOwnStatus(ReviewStatus? status, string[] badges)
     {
         using BunitContext context = new();
         IRenderedComponent<PlanListItem> card = context.Render<PlanListItem>(parameters => parameters
             .Add(component => component.PlanId, "plan")
             .Add(component => component.Title, "Storage")
-            .Add(component => component.ReviewOpen, reviewOpen));
+            .Add(component => component.Status, status));
 
         Assert.Equal("/plans/plan", card.Find(".card-title").GetAttribute("href"));
         Assert.Equal(badges, card.FindAll(".badge").Select(badge => badge.TextContent.Trim()));

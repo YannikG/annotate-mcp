@@ -6,7 +6,7 @@ using Bunit;
 
 namespace Annotate.Web.Tests;
 
-public sealed class ProjectDocumentTabsTests
+public sealed class ProjectDocumentFilterTests
 {
     [Fact]
     public void CardsShowDocumentStatesAndNoRevisionStatus()
@@ -36,7 +36,34 @@ public sealed class ProjectDocumentTabsTests
     }
 
     [Fact]
-    public async Task NextPageAsksForThatPageAndATabStartsOnPageOne()
+    public async Task StatusChipsCountAndFilterDocuments()
+    {
+        FakeProjectDocumentPages pages = new()
+        {
+            Resolve = (tab, _) => new ProjectDocumentListing(3, 1,
+                tab == ProjectDocumentTab.ReadOnly ? [Row("doc-frozen", "Frozen", readOnly: true)] : [Row("doc-open", "Open", reviewOpen: true)],
+                ReviewOpen: 1, ReadOnly: 0),
+        };
+        using BunitContext context = BrowseHost.Open(Project(), new FakeReviews(), documentPages: pages);
+        IRenderedComponent<ProjectDocumentsPage> page = context.Render<ProjectDocumentsPage>(parameters =>
+            parameters.Add(component => component.Id, "project-1"));
+
+        page.WaitForAssertion(() => Assert.NotNull(page.Find("[data-status-filter]")));
+        Assert.Empty(page.FindAll("[role='tab'], [role='tablist']"));
+        Assert.Equal(["All", "Review open", "Read-only", "Archived"],
+            page.FindAll("[data-status-filter] .filter-label").Select(node => node.TextContent));
+        Assert.Equal(["3", "1", "0", "1"], page.FindAll("[data-status-filter] .filter-count").Select(node => node.TextContent));
+        Assert.Equal("true", page.Find("[data-filter='all']").GetAttribute("aria-pressed"));
+
+        await page.Find("[data-filter='read-only']").ClickAsync();
+
+        page.WaitForAssertion(() => Assert.Equal("Frozen", page.Find("[data-document-card] .card-title").TextContent));
+        Assert.Equal((ProjectDocumentTab.ReadOnly, 1), (pages.Calls[^1].Tab, pages.Calls[^1].Page));
+        Assert.Equal("true", page.Find("[data-filter='read-only']").GetAttribute("aria-pressed"));
+    }
+
+    [Fact]
+    public async Task NextPageAsksForThatPageAndAChipStartsOnPageOne()
     {
         FakeProjectDocumentPages pages = new()
         {
@@ -69,7 +96,7 @@ public sealed class ProjectDocumentTabsTests
         });
         Assert.Equal((ProjectDocumentTab.Active, 2), (pages.Calls[^1].Tab, pages.Calls[^1].Page));
 
-        await page.Find("[data-tab='archived']").ClickAsync();
+        await page.Find("[data-filter='archived']").ClickAsync();
         page.WaitForAssertion(() => Assert.Equal("Kept", page.Find("[data-document-card] .card-title").TextContent));
         Assert.Equal((ProjectDocumentTab.Archived, 1), (pages.Calls[^1].Tab, pages.Calls[^1].Page));
         Assert.Equal("Archived", page.Find("[data-document-card] [data-document-state='archived']").TextContent.Trim());

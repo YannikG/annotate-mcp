@@ -7,8 +7,10 @@ using Microsoft.Data.Sqlite;
 
 namespace Annotate.Web;
 
+/// <summary>The project page's status filter over its plans. All is every plan that is not archived.</summary>
 public enum ProjectPlanTab
 {
+    All,
     Pending,
     Changes,
     Approved,
@@ -122,12 +124,17 @@ public sealed class SqliteProjectPlanPages(string connectionString) : IProjectPl
         CancellationToken cancellationToken)
     {
         await using SqliteCommand command = connection.CreateCommand();
-        command.CommandText = tab == ProjectPlanTab.Archived ? ArchivedSql() : StatusSql();
+        command.CommandText = tab switch
+        {
+            ProjectPlanTab.All => ActiveSql(),
+            ProjectPlanTab.Archived => ArchivedSql(),
+            _ => StatusSql(),
+        };
         command.Parameters.AddWithValue("$project", project);
         command.Parameters.AddWithValue("$title", title);
         command.Parameters.AddWithValue("$limit", IProjectPlanPages.PageSize);
         command.Parameters.AddWithValue("$offset", offset);
-        if (tab != ProjectPlanTab.Archived)
+        if (tab is not ProjectPlanTab.All and not ProjectPlanTab.Archived)
         {
             command.Parameters.AddWithValue("$status", StatusText(tab));
             command.Parameters.AddWithValue("$by_created", tab == ProjectPlanTab.Pending ? 1 : 0);
@@ -160,6 +167,16 @@ public sealed class SqliteProjectPlanPages(string connectionString) : IProjectPl
           AND {TitleMatches}
         ORDER BY CASE WHEN $by_created = 1 THEN review.created_at ELSE COALESCE(review.decided_at, review.created_at) END DESC,
                  plan.id ASC
+        LIMIT $limit OFFSET $offset
+        """;
+
+    private static string ActiveSql() => Newest + $"""
+        SELECT plan.id, plan.title, plan.updated_at, newest.number, review.id, review.status
+        FROM plans AS plan
+        JOIN newest ON newest.plan_id = plan.id
+        LEFT JOIN reviews AS review ON review.revision_id = newest.revision_id
+        WHERE plan.project_id = $project AND plan.archived_at IS NULL AND {TitleMatches}
+        ORDER BY plan.updated_at DESC, plan.id ASC
         LIMIT $limit OFFSET $offset
         """;
 

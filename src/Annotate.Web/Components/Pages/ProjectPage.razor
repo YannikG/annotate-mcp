@@ -13,8 +13,8 @@
 else if (model is not null)
 {
     <ProjectBrowse ProjectId="@Id" DisplayName="@model.DisplayName" FolderPath="@model.FolderPath"
-        Archived="@model.Archived" Current="plans" PlanCount="@planCount" Filter="@filter" FilterChanged="SelectFilter" Changed="Load">
-        <ProjectView Model="model" Filter="@filter" TabSelected="SelectTab" PageSelected="SelectPage" />
+        Archived="@model.Archived" Current="plans" PlanCount="@planCount" Changed="Load">
+        <ProjectView Model="model" Filter="@filter" FilterChanged="SelectFilter" TabSelected="SelectTab" PageSelected="SelectPage" />
     </ProjectBrowse>
 }
 
@@ -28,7 +28,7 @@ else if (model is not null)
 
     private bool missing;
 
-    private ProjectPlanTab tab = ProjectPlanTab.Pending;
+    private ProjectPlanTab tab = ProjectPlanTab.All;
 
     private int pageNumber = 1;
 
@@ -47,7 +47,7 @@ else if (model is not null)
         }
 
         loadedId = Id;
-        tab = ProjectPlanTab.Pending;
+        tab = ProjectPlanTab.All;
         pageNumber = 1;
         filter = "";
         await Load();

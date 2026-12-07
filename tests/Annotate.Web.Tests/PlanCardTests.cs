@@ -1,3 +1,4 @@
+using Annotate.Reviews.Application;
 using Annotate.Web.Components.Browse;
 
 using Bunit;
@@ -15,7 +16,7 @@ public sealed class PlanCardTests
         var item = context.Render<PlanListItem>(p => p
             .Add(c => c.PlanId, "plan")
             .Add(c => c.Title, "Storage")
-            .Add(c => c.ReviewOpen, reviewOpen)
+            .Add(c => c.Status, reviewOpen ? ReviewStatus.Pending : null)
             .Add(c => c.ProjectId, "project")
             .Add(c => c.ProjectName, "Atlas"));
 
