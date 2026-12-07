@@ -277,7 +277,6 @@ public partial class ReviewPage
         }
 
         notePrompt = null;
-        countdown.Start();
         Publish();
     }
 

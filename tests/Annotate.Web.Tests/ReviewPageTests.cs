@@ -179,8 +179,7 @@ public sealed class ReviewPageTests
         AssertAnnotation(items[1], "Storage", "disk", "", 0, 2, 9);
         AssertAnnotation(items[2], "Storage", "line", "", 0, 2, 9);
         AssertAnnotation(items[3], "Storage", "", "why", 0, 2, 9);
-        Assert.Equal("5", page.Find("[data-countdown]").TextContent);
-        Assert.Equal("true", page.Find("[data-countdown]").GetAttribute("data-running"));
+        Assert.Empty(page.FindAll(".countdown, [data-countdown]"));
         Assert.Empty(reviews.Approved);
         Assert.Empty(reviews.Changes);
 
@@ -200,8 +199,6 @@ public sealed class ReviewPageTests
         Assert.Equal(3, page.FindAll("[data-annotations] li").Count);
         await page.Find("[data-review]").KeyDownAsync(Key.Escape);
         Assert.Equal(3, page.FindAll("[data-annotations] li").Count);
-        Assert.Equal("5", page.Find("[data-countdown]").TextContent);
-        Assert.Equal("false", page.Find("[data-countdown]").GetAttribute("data-running"));
         Assert.Empty(reviews.Changes);
     }
 
@@ -294,7 +291,6 @@ public sealed class ReviewPageTests
         Assert.Empty(reviews.Changes);
         Assert.Empty(page.FindAll("[data-annotations] li"));
         Assert.Equal("Approved", page.Find("[data-status]").TextContent);
-        Assert.Equal("false", page.Find("[data-countdown]").GetAttribute("data-running"));
         Assert.True(page.Find("[data-approve]").HasAttribute("disabled"));
         Assert.True(page.Find("[data-request-changes]").HasAttribute("disabled"));
 
@@ -344,7 +340,6 @@ public sealed class ReviewPageTests
         Assert.Empty(changes.Approved);
         Assert.Empty(changePage.FindAll("[data-annotations] li"));
         Assert.Equal("Changes requested", changePage.Find("[data-status]").TextContent);
-        Assert.Equal("false", changePage.Find("[data-countdown]").GetAttribute("data-running"));
     }
 
     [Fact]
@@ -370,7 +365,6 @@ public sealed class ReviewPageTests
         Assert.Equal("Pending", page.Find("[data-status]").TextContent);
         Assert.True(page.Find("[data-approve]").HasAttribute("disabled"));
         Assert.False(page.Find("[data-request-changes]").HasAttribute("disabled"));
-        Assert.Equal("false", page.Find("[data-countdown]").GetAttribute("data-running"));
         await page.Find("[data-review]").KeyDownAsync("d");
         Assert.Equal(2, page.FindAll("[data-annotations] li").Count);
 
