@@ -20,3 +20,4 @@ People changing Annotate start at the [development guide](../development/README.
 - [Dashboard](dashboard.md)
 - [Decision fences](decision-fences.md)
 - [MCP tools](mcp-tools.md)
+- [Agent skills](agent-skills.md)

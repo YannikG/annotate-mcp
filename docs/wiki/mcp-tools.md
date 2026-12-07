@@ -21,4 +21,6 @@ An agent can number its sources, figures, and tables IEEE style. It cites with `
 
 You can annotate citations, captions, and the entries in the References list like any other text. A citation without a definition, or a cross-reference without a caption, is refused before you see it. A definition nothing cites still shows, marked Not cited, and the agent gets a warning.
 
+The [agent skills](agent-skills.md) teach an agent how to use these tools well.
+
 Wire the agent from the [Agents](../installation/README.md#agents) table on the installation guide. Paste-in rules live on each agent page linked from there.

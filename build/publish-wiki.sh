@@ -23,6 +23,7 @@ pages = {
     "docs/wiki/dashboard.md": "Dashboard",
     "docs/wiki/decision-fences.md": "Decision-fences",
     "docs/wiki/mcp-tools.md": "MCP-tools",
+    "docs/wiki/agent-skills.md": "Agent-skills",
     "docs/installation/README.md": "Installation-guide",
     "docs/installation/claude-code/README.md": "Installation-guide-Claude-Code",
     "docs/installation/codex/README.md": "Installation-guide-Codex",
@@ -43,6 +44,7 @@ sidebar = """\
 * [Dashboard](Dashboard)
 * [Decision fences](Decision-fences)
 * [MCP tools](MCP-tools)
+* [Agent skills](Agent-skills)
 * [Installation guide](Installation-guide)
   * [Claude Code](Installation-guide-Claude-Code)
   * [Codex](Installation-guide-Codex)
