@@ -391,8 +391,19 @@ else if (model is not null)
             BlockNames.Of(revision),
             allowApprove,
             allowApprove ? null : lockedBlocks,
-            allowApprove ? "/plans/" + revision.PlanId.Value : documentId is null ? null : "/documents/" + documentId,
+            ExitHref(),
             revision.Number,
-            reviewCreatedAt);
+            reviewCreatedAt,
+            revision.Number > 1 && ExitHref() is { } owner ? $"{owner}/changes?to={revision.Number}" : null);
+    }
+
+    private string? ExitHref()
+    {
+        if (revision is null)
+        {
+            return null;
+        }
+
+        return allowApprove ? "/plans/" + revision.PlanId.Value : documentId is null ? null : "/documents/" + documentId;
     }
 }

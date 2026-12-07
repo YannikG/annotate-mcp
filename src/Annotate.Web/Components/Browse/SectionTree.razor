@@ -1,0 +1,75 @@
+@* Every section in order, as links that keep the selection in the address. Runs of unchanged sections fold into one group. *@
+<nav class="changes-tree" aria-label="Sections" data-section-tree>
+    <ul class="changes-files">
+        @foreach (Run run in Runs)
+        {
+            @if (run.Unchanged)
+            {
+                <li>
+                    <details class="changes-unchanged" data-unchanged-group open="@(run.Numbers.Contains(Model.Selected))">
+                        <summary>@run.Numbers.Count unchanged</summary>
+                        <ul class="changes-files">
+                            @foreach (int number in run.Numbers)
+                            {
+                                @File(number)
+                            }
+                        </ul>
+                    </details>
+                </li>
+            }
+            else
+            {
+                @File(run.Numbers[0])
+            }
+        }
+    </ul>
+</nav>
+
+@code {
+    [Parameter, EditorRequired] public ChangesViewModel Model { get; set; } = default!;
+
+    private sealed record Run(bool Unchanged, List<int> Numbers);
+
+    private IEnumerable<Run> Runs
+    {
+        get
+        {
+            List<Run> runs = [];
+            for (int number = 1; number <= Model.Sections.Count; number++)
+            {
+                bool unchanged = Model.Sections[number - 1].Change == SectionChange.Unchanged;
+                if (unchanged && runs.Count > 0 && runs[^1].Unchanged)
+                {
+                    runs[^1].Numbers.Add(number);
+                    continue;
+                }
+
+                runs.Add(new Run(unchanged, [number]));
+            }
+
+            return runs;
+        }
+    }
+
+    private RenderFragment File(int number) => __builder =>
+    {
+        ComparedSection section = Model.Sections[number - 1];
+        <li>
+            <a class="changes-file" href="@RevisionChanges.Href(Model.Subject.BasePath, Model.From, Model.To, number)"
+               data-section="@number" data-change="@SectionChanges.Key(section.Change)"
+               aria-current="@(number == Model.Selected ? "true" : null)">
+                <span class="changes-marker" aria-hidden="true">@SectionChanges.Letter(section.Change)</span>
+                <span class="changes-name">@section.Title</span>
+                <span class="visually-hidden">@SectionChanges.Label(section.Change)</span>
+                @if (section.Added > 0)
+                {
+                    <span class="changes-added" data-added>+@section.Added</span>
+                }
+                @if (section.Removed > 0)
+                {
+                    <span class="changes-removed" data-removed>−@section.Removed</span>
+                }
+            </a>
+        </li>
+    };
+}

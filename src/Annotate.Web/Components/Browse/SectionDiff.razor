@@ -1,0 +1,57 @@
+@* One section's Markdown source side by side: old on the left, new on the right, changed words marked inside changed lines. *@
+<section class="changes-diff" data-section-diff aria-labelledby="@titleId">
+    <header class="changes-diff-header">
+        <h2 class="changes-diff-title" id="@titleId">@Section.Title</h2>
+        <span class="changes-diff-state" data-diff-change="@SectionChanges.Key(Section.Change)">@SectionChanges.Label(Section.Change)</span>
+    </header>
+    <div class="changes-scroll">
+        <table class="sbs" data-side-by-side>
+            <colgroup>
+                <col class="sbs-number-column" />
+                <col />
+                <col class="sbs-number-column" />
+                <col />
+            </colgroup>
+            <thead>
+                <tr>
+                    <th class="sbs-head" scope="col" colspan="2">v@(From)</th>
+                    <th class="sbs-head" scope="col" colspan="2">v@(To)</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (SideBySideRow row in Section.Rows)
+                {
+                    <tr>
+                        <td class="sbs-number">@row.Old.Number</td>
+                        @Cell(row.Old, "old")
+                        <td class="sbs-number">@row.New.Number</td>
+                        @Cell(row.New, "new")
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>
+
+@code {
+    private readonly string titleId = "changes-" + Guid.NewGuid().ToString("N");
+
+    [Parameter, EditorRequired] public ComparedSection Section { get; set; } = default!;
+
+    [Parameter] public int From { get; set; }
+
+    [Parameter] public int To { get; set; }
+
+    private static string Marker(LineCell cell, string side) => cell.Change switch
+    {
+        LineChange.Removed => "-",
+        LineChange.Added => "+",
+        LineChange.Modified => side == "old" ? "-" : "+",
+        _ => "",
+    };
+
+    private RenderFragment Cell(LineCell cell, string side) => __builder =>
+    {
+        <td class="sbs-code" data-side="@side" data-line="@SectionChanges.Key(cell.Change)"><span class="sbs-marker" aria-hidden="true">@Marker(cell, side)</span>@foreach (LinePiece piece in cell.Pieces){@if (!piece.Changed){@piece.Text}else if (side == "old"){<del class="diff-word diff-word-del" data-word>@piece.Text</del>}else{<ins class="diff-word diff-word-add" data-word>@piece.Text</ins>}}</td>
+    };
+}

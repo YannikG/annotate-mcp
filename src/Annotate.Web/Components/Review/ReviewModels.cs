@@ -35,7 +35,8 @@ public sealed record ReviewViewModel(
     IReadOnlySet<string>? LockedKeys = null,
     string? ExitHref = null,
     int RevisionNumber = 0,
-    DateTimeOffset? CreatedAt = null)
+    DateTimeOffset? CreatedAt = null,
+    string? ChangesHref = null)
 {
     public IReadOnlyList<Annotation> Marks => ActiveNote is null ? Annotations : [.. Annotations, ActiveNote];
 }

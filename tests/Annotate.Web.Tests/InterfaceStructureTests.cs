@@ -43,7 +43,6 @@ public sealed class InterfaceStructureTests
 
         IRenderedComponent<RevisionView> revision = context.Render<RevisionView>(parameters =>
             parameters.Add(component => component.Model, new RevisionViewModel(1, [])));
-        Assert.Equal("This revision has no blocks.", revision.Find("[data-revision-changes] .empty-state h2").TextContent);
         Assert.Equal("No annotations yet.", revision.Find("[data-side-panel='annotations'] .empty-state h2").TextContent);
     }
 
@@ -129,7 +128,7 @@ public sealed class InterfaceStructureTests
         using BunitContext context = new();
         IRenderedComponent<RevisionView> revision = context.Render<RevisionView>(parameters =>
             parameters.Add(component => component.Model,
-                new RevisionViewModel(1, [new BlockRow("Keep this text", 0, 14, "New")], "# Storage\n")));
+                new RevisionViewModel(1, ["block"], "# Storage\n")));
 
         IElement contents = revision.Find("[data-side-panel='contents']");
         Assert.Equal("auto", contents.GetAttribute("popover"));
@@ -144,10 +143,7 @@ public sealed class InterfaceStructureTests
         Assert.Contains("side-panel-right", annotations.ClassName, StringComparison.Ordinal);
         Assert.Equal("Annotations", annotations.QuerySelector("h2")!.TextContent.Trim());
         Assert.Equal(annotations.Id, revision.Find("[data-panel-trigger='annotations']").GetAttribute("popovertarget"));
-        IElement changes = revision.Find("details[data-revision-changes]");
-        Assert.False(changes.HasAttribute("open"));
-        Assert.Equal("Keep this text", changes.QuerySelector("[data-changes] p")!.TextContent);
-        Assert.Empty(revision.FindAll("[data-side-panel='changes']"));
+        Assert.Empty(revision.FindAll("[data-revision-changes], [data-side-panel='changes']"));
     }
 
     [Fact]

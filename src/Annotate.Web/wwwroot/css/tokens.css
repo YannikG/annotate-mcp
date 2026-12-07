@@ -73,6 +73,8 @@
     --editor-del-mark: #cf222e;
     --editor-info-bg: #ddf4ff;
     --editor-info-text: #0969da;
+    --editor-add-word: #abf2bc;
+    --editor-del-word: #ffcecb;
 
     /* Overlays */
     --backdrop: color-mix(in srgb, #1f2328 55%, transparent);
@@ -182,6 +184,8 @@
     --editor-del-mark: #f85149;
     --editor-info-bg: #388bfd26;
     --editor-info-text: #79c0ff;
+    --editor-add-word: #2ea04366;
+    --editor-del-word: #f8514966;
 
     --shadow-sm: 0 2px 8px rgb(1 4 9 / 0.3);
     --shadow-md: 0 3px 10px rgb(1 4 9 / 0.35);

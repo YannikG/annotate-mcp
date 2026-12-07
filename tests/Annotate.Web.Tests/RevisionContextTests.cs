@@ -11,7 +11,7 @@ public sealed class RevisionContextTests
     [Theory]
     [InlineData("plan")]
     [InlineData("revision")]
-    public void RevisionShowsCriteriaAnnotationsAndCollapsedChanges(string surface)
+    public void RevisionShowsCriteriaAndAnnotationsWithoutAChangesPanel(string surface)
     {
         FakePlans plans = new();
         plans.Revisions["rev-1"] = new RevisionDetail(
@@ -43,12 +43,7 @@ public sealed class RevisionContextTests
             Assert.Equal("Retain", annotations.QuerySelector("[data-replacement]")!.TextContent);
             Assert.Equal("Clearer wording", annotations.QuerySelector("[data-comment]")!.TextContent);
             Assert.Equal("Keep", page.Find("[data-plan] del").TextContent);
-            var changes = page.Find("details[data-revision-changes]");
-            Assert.False(changes.HasAttribute("open"));
-            Assert.Equal("Changes", changes.QuerySelector("summary")!.TextContent);
-            Assert.Equal("Keep this text", changes.QuerySelector("[data-changes] p")!.TextContent);
-            Assert.NotNull(changes.PreviousElementSibling!.QuerySelector("[data-plan]") ??
-                (changes.PreviousElementSibling.HasAttribute("data-plan") ? changes.PreviousElementSibling : null));
+            Assert.Empty(page.FindAll("[data-revision-changes]"));
             Assert.Empty(page.FindAll("[data-side-panel='changes'], [data-panel-trigger='changes']"));
         });
     }

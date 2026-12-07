@@ -21,28 +21,7 @@
     <ChildContent>
         <div class="revision-document">
             <RevisionContext StoryUrl="@Model.StoryUrl" AcceptanceCriteria="@Model.AcceptanceCriteria" />
-            <PlanText Markdown="@Model.Markdown" ReviewId="@Model.ReviewId" BlockKeys="@BlockKeys" Annotations="Model.Annotations" />
-            <details class="revision-changes" data-revision-changes @key="Model">
-                <summary>Changes</summary>
-                <div class="revision-changes-body">
-                    @if (Model.Blocks.Count == 0)
-                    {
-                        <EmptyState Title="This revision has no blocks." />
-                    }
-                    else
-                    {
-                        <ol class="stack" data-changes>
-                            @foreach (BlockRow block in Model.Blocks)
-                            {
-                                <li class="context-block" data-change="@block.Change">
-                                    <span class="kind">@block.Change</span>
-                                    <p>@block.Text</p>
-                                </li>
-                            }
-                        </ol>
-                    }
-                </div>
-            </details>
+            <PlanText Markdown="@Model.Markdown" ReviewId="@Model.ReviewId" BlockKeys="@Model.BlockKeys" Annotations="Model.Annotations" />
         </div>
     </ChildContent>
 </DocumentBoard>
@@ -79,8 +58,6 @@
     private bool annotationsOpened;
 
     private bool PanelsCollapsed => !annotationsOpened && (Model.Annotations?.Count ?? 0) == 0;
-
-    private IReadOnlyList<string> BlockKeys => Model.Blocks.Select(block => block.Key).ToArray();
 
     private void OpenAnnotations() => annotationsOpened = true;
 }

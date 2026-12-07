@@ -1,0 +1,60 @@
+@page "/documents/{Id}/changes"
+@inject IDocuments Documents
+@inject IPlans Plans
+@inject IFolders Folders
+
+<PageTitle>@(model?.Subject.Title ?? "Changes") · Annotate</PageTitle>
+
+@if (missing)
+{
+    <div class="frame"><h1>Not found</h1></div>
+}
+else if (model is not null)
+{
+    <ChangesView Model="model" />
+}
+
+@code {
+    [Parameter] public string Id { get; set; } = "";
+
+    [SupplyParameterFromQuery(Name = "from")] public string? From { get; set; }
+
+    [SupplyParameterFromQuery(Name = "to")] public string? To { get; set; }
+
+    [SupplyParameterFromQuery(Name = "section")] public string? Section { get; set; }
+
+    private ChangesViewModel? model;
+
+    private bool missing;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        DocumentDetail? document = await Documents.DocumentAsync(new DocumentId(Id), CancellationToken.None);
+        ChangesViewModel? loaded = null;
+        if (document is not null)
+        {
+            ProjectSummary? project = await Plans.ProjectAsync(document.ProjectId, CancellationToken.None);
+            IReadOnlyList<FolderSummary> trail = FolderPaths.Trail(
+                await Folders.FoldersAsync(document.ProjectId, CancellationToken.None),
+                document.FolderId?.Value);
+            ChangesSubject subject = new(
+                document.Title,
+                "document",
+                "/documents/" + document.DocumentId.Value,
+                project?.ProjectId.Value,
+                project?.DisplayName,
+                trail,
+                document.Revisions.OrderBy(revision => revision.Number).ToArray());
+            loaded = await RevisionChanges.LoadAsync(subject, From, To, Section, Read);
+        }
+
+        model = loaded;
+        missing = loaded is null;
+    }
+
+    private async Task<(ComparedRevision Revision, string? ParentId)?> Read(Annotate.Plans.Application.RevisionId id)
+    {
+        DocumentRevisionDetail? revision = await Documents.RevisionAsync(id, CancellationToken.None);
+        return revision is null ? null : (new ComparedRevision(revision.Markdown, revision.Blocks), revision.ParentRevisionId);
+    }
+}
