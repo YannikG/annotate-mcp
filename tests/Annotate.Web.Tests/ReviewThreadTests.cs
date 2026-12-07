@@ -27,7 +27,7 @@ public sealed class ReviewThreadTests
             null,
             null,
             null,
-            [new RevisionBlock("block-1", BlockKind.Heading, "Storage", 0, 10, BlockChange.Unchanged, "hash")],
+            [new RevisionBlock("block-1", BlockKind.Heading, "Storage", 0, 10, "hash")],
             null);
         FakeReviews reviews = new()
         {
@@ -159,7 +159,7 @@ public sealed class ReviewThreadTests
             null,
             null,
             null,
-            [new RevisionBlock("block-1", BlockKind.Paragraph, "", 0, 5, BlockChange.Unchanged, "hash")],
+            [new RevisionBlock("block-1", BlockKind.Paragraph, "", 0, 5, "hash")],
             null);
         FakeReviews reviews = new()
         {
@@ -207,7 +207,7 @@ public sealed class ReviewThreadTests
             null,
             null,
             null,
-            [new RevisionBlock("block-1", BlockKind.Heading, "Storage", 0, 10, BlockChange.Unchanged, "hash")],
+            [new RevisionBlock("block-1", BlockKind.Heading, "Storage", 0, 10, "hash")],
             null);
         FakeReviews reviews = new()
         {

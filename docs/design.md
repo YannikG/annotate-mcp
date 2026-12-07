@@ -73,7 +73,7 @@ An archived plan leaves the active lists: pending, changes requested, recently a
 
 `preferences.json` in the same directory as `annotate.db`, storing `autoCloseOnSubmit`.
 
-A block key is reused when the content hash and section path are the same. Otherwise, the same section path and the same position within that section reuse the key and mark the block changed. Otherwise the block gets a new key. Revision 1 is all new keys.
+A block key is reused when the content hash and section path are the same. Otherwise, the same section path and the same position within that section reuse the key for the edited block. Otherwise the block gets a new key. Revision 1 is all new keys.
 
 ## Public surfaces
 

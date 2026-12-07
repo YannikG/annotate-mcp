@@ -288,7 +288,7 @@ public sealed class CopyTests
             null,
             null,
             null,
-            [new RevisionBlock(key, BlockKind.Heading, "", 0, markdown.Length, BlockChange.Added, key)],
+            [new RevisionBlock(key, BlockKind.Heading, "", 0, markdown.Length, key)],
             null);
 
     private static ReviewDetail PlanReview(string revisionId) =>

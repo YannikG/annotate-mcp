@@ -17,7 +17,7 @@ public sealed class RevisionContextTests
         plans.Revisions["rev-1"] = new RevisionDetail(
             new Annotate.Plans.Application.RevisionId("rev-1"), new PlanId("plan-1"), 1,
             "Keep this text\n", "Context summary", "https://example.com/story", "All criteria are visible.",
-            [new("block", Annotate.Markdown.BlockKind.Paragraph, "", 0, 14, BlockChange.Added, "hash")], null);
+            [new("block", Annotate.Markdown.BlockKind.Paragraph, "", 0, 14, "hash")], null);
         plans.PlansById["plan-1"] = new PlanDetail(new PlanId("plan-1"), new ProjectId("project-1"), "Storage", null,
             [new(new Annotate.Plans.Application.RevisionId("rev-1"), 1, DateTimeOffset.UnixEpoch)]);
         FakeReviews reviews = new();

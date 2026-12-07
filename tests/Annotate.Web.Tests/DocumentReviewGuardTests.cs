@@ -28,7 +28,7 @@ public sealed class DocumentReviewGuardTests
             1,
             "# Audit\n",
             null,
-            [new RevisionBlock("heading", BlockKind.Heading, "Audit", 0, 7, BlockChange.Unchanged, "h")],
+            [new RevisionBlock("heading", BlockKind.Heading, "Audit", 0, 7, "h")],
             null,
             null,
             false);

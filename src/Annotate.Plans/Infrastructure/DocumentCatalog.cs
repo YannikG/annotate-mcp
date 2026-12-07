@@ -217,10 +217,6 @@ internal sealed class DocumentCatalog(IDbContextFactory<PlansDbContext> contexts
                 .Where(item => item.DocumentId == document.Id)
                 .Select(item => item.BlockKey)
                 .ToListAsync(cancellationToken)).ToHashSet(StringComparer.Ordinal));
-        List<StoredBlock> parent = revision.ParentRevisionId is null
-            ? []
-            : await db.Blocks.Where(block => block.RevisionId == revision.ParentRevisionId).ToListAsync(cancellationToken);
-        Dictionary<string, StoredBlock> previous = parent.ToDictionary(block => block.BlockKey, StringComparer.Ordinal);
         return new DocumentRevisionDetail(
             new RevisionId(revision.Id),
             new DocumentId(document.Id),
@@ -233,27 +229,11 @@ internal sealed class DocumentCatalog(IDbContextFactory<PlansDbContext> contexts
                 block.SectionPath,
                 block.SourceStart,
                 block.SourceEnd,
-                Change(block, previous),
                 block.ContentHash,
                 locks.Contains(block.BlockKey))).ToArray(),
             revision.ParentRevisionId,
             new Attribution(revision.Agent, revision.Model, revision.ClientName, revision.ClientVersion),
             document.ReadOnlyAt is not null);
-    }
-
-    private static BlockChange Change(StoredBlock block, Dictionary<string, StoredBlock> parent)
-    {
-        if (!parent.TryGetValue(block.BlockKey, out StoredBlock? previous))
-        {
-            return BlockChange.Added;
-        }
-
-        if (previous.ContentHash == block.ContentHash && previous.SectionPath == block.SectionPath)
-        {
-            return BlockChange.Unchanged;
-        }
-
-        return BlockChange.Changed;
     }
 
     private static async Task<Dictionary<string, int>> Counts(
