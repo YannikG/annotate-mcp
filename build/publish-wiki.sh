@@ -30,7 +30,6 @@ pages = {
     "docs/installation/cursor/README.md": "Installation-guide-Cursor",
     "docs/installation/opencode/README.md": "Installation-guide-OpenCode",
     "docs/development/README.md": "Development-guide",
-    "docs/deployment/README.md": "Manual-deployment",
     "docs/contributing/README.md": "Contribution-guide",
     "docs/design.md": "Design",
 }
@@ -50,7 +49,6 @@ sidebar = """\
   * [Codex](Installation-guide-Codex)
   * [Cursor](Installation-guide-Cursor)
   * [OpenCode](Installation-guide-OpenCode)
-* [Manual deployment](Manual-deployment)
 
 **Work on it**
 

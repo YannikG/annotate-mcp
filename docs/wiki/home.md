@@ -8,7 +8,7 @@ Use as much of it as you want. Open it when you want a better place to read a pl
 
 ## Start
 
-[Install the server](../installation/README.md), then pick your agent from the [Agents](../installation/README.md#agents) table on that page. The published image does not exist until the first `v*` tag; until then [manual deployment](../deployment/README.md) runs this checkout.
+[Install the server](../installation/README.md) from the published Docker image, then pick your agent from the [Agents](../installation/README.md#agents) table on that page. If `docker pull` fails with `denied` or `not found`, no release has been tagged yet, and the [development guide](../development/README.md#build-from-source) builds it from a clone.
 
 People changing Annotate start at the [development guide](../development/README.md). Issues and pull requests are in the [contribution guide](../contributing/README.md).
 

@@ -4,7 +4,7 @@ The server is already listening. [Installation](../README.md) covers `docker run
 
 ## Connect
 
-`~/.cursor/mcp.json`:
+`~/.cursor/mcp.json` applies to every project. `.cursor/mcp.json` in a repository applies to that project only. Both take the same entry:
 
 ```json
 {

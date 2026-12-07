@@ -10,6 +10,7 @@ mkdir -p "$render"
 printf 'stale\n' > "$render/UI.md"
 printf 'stale\n' > "$render/Vocabulary.md"
 printf 'stale\n' > "$render/Claude-Code.md"
+printf 'stale\n' > "$render/Manual-deployment.md"
 "$root/build/publish-wiki.sh" --render "$render"
 
 sidebar="$render/_Sidebar.md"
@@ -63,7 +64,7 @@ if ! grep -q '^\* \[Design\](Design)$' "$sidebar"; then
   echo "expected Design on the sidebar" >&2
   exit 1
 fi
-for gone in UI.md Vocabulary.md Claude-Code.md Codex.md Cursor.md OpenCode.md; do
+for gone in UI.md Vocabulary.md Claude-Code.md Codex.md Cursor.md OpenCode.md Manual-deployment.md; do
   if [[ -f "$render/$gone" ]]; then
     echo "wiki must not publish ${gone}" >&2
     exit 1
@@ -95,6 +96,25 @@ if ! grep -q 'https://github.com/YannikG/annotate-mcp/blob/main/docs/vocabulary.
 fi
 if ! grep -q 'https://github.com/YannikG/annotate-mcp/blob/main/docs/ui.md' "$render/Development-guide.md"; then
   echo "expected UI to stay a repo file link" >&2
+  exit 1
+fi
+if grep -q 'Manual-deployment' "$sidebar"; then
+  echo "building from source belongs to the development guide, not a deployment page" >&2
+  exit 1
+fi
+pull='docker pull ghcr.io/yannikg/annotate-mcp:latest'
+for page in "$root/README.md" "$render/Installation-guide.md"; do
+  if ! grep -qF "$pull" "$page"; then
+    echo "expected ${page##*/} to start from the published image" >&2
+    exit 1
+  fi
+  if ! grep -qF 'image: ghcr.io/yannikg/annotate-mcp:latest' "$page"; then
+    echo "expected ${page##*/} to show a Compose file with the published image" >&2
+    exit 1
+  fi
+done
+if ! grep -q '^## Build from source$' "$render/Development-guide.md"; then
+  echo "expected the development guide to cover building from source" >&2
   exit 1
 fi
 if ! grep -q '](Installation-guide-Codex)' "$render/Installation-guide.md"; then
