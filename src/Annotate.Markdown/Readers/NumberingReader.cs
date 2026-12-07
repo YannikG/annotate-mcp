@@ -124,10 +124,16 @@ internal static class NumberingReader
             }
 
             Dictionary<string, int> numbers = new(StringComparer.Ordinal);
+            // The syntax is opt-in: text like [^a-z] in a revision without any definition stays plain text.
             foreach (CitationInline citation in Citations)
             {
                 if (!defined.ContainsKey(citation.Key))
                 {
+                    if (defined.Count == 0)
+                    {
+                        continue;
+                    }
+
                     string missing = $"Reference [^{citation.Key}] has no definition. Add a paragraph line \"[^{citation.Key}]: <entry>\".";
                     if (!problems.Contains(missing))
                     {
@@ -147,7 +153,7 @@ internal static class NumberingReader
                 string missing = cross.Kind == CaptionKind.Figure
                     ? $"Cross-reference [@{key}] has no figure. Put \"Figure: <caption> {{#{key}}}\" right after the image or the Mermaid fence."
                     : $"Cross-reference [@{key}] has no table. Put \"Table: <title> {{#{key}}}\" right before the table.";
-                if (!keys.Contains(key) && !problems.Contains(missing))
+                if (Captions.Count > 0 && !keys.Contains(key) && !problems.Contains(missing))
                 {
                     problems.Add(missing);
                 }
