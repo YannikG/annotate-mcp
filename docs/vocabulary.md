@@ -42,6 +42,16 @@
 
 **Image version.** One byte sequence of an image, numbered from 1. The same bytes are not stored again. A different picture is appended only when the agent says it is a new version.
 
+**Reference.** An IEEE-style source entry defined by a `[^key]: entry` line. It is numbered by its first citation and listed under References at the end. A definition that nothing cites is listed as Not cited.
+
+**Citation.** A `[^key]` in text, shown as the reference's number, `[1]`.
+
+**Figure caption.** A `Figure: <caption>` paragraph right after an image paragraph or a mermaid fence, shown below it as `Fig. 1.` and the caption.
+
+**Table caption.** A `Table: <title>` paragraph right before a table, shown above it as `TABLE I` and the title.
+
+**Cross-reference.** A `[@fig:key]` or `[@tab:key]` in text, shown as `Fig. 1` or `Table I` and linking to that figure or table.
+
 **Review.** A decision record for exactly one revision.
 
 **Accept.** The decision that closes a document review without feedback. It is stored as the approved review status and shown as Accepted on a document. The document stays editable, unlike Read-only. A plan is approved, never accepted.
