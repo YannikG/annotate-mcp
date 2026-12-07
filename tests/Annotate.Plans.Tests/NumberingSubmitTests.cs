@@ -7,9 +7,9 @@ namespace Annotate.Plans.Tests;
 public sealed class NumberingSubmitTests
 {
     [Theory]
-    [InlineData("# Plan\n\nCited [^cache].\n", "Reference [^cache] has no definition.")]
-    [InlineData("# Plan\n\nSee [@fig:flow].\n", "Cross-reference [@fig:flow] has no figure.")]
-    [InlineData("# Plan\n\nSee [@tab:cost].\n", "Cross-reference [@tab:cost] has no table.")]
+    [InlineData("# Plan\n\nCited [^cache] and [^a].\n\n[^a]: One.\n", "Reference [^cache] has no definition.")]
+    [InlineData("# Plan\n\nSee [@fig:flow].\n\nTable: Cost {#tab:cost}\n| A |\n| --- |\n| 1 |\n", "Cross-reference [@fig:flow] has no figure.")]
+    [InlineData("# Plan\n\nSee [@tab:cost].\n\n![a](https://example.com/a.png)\n\nFigure: Flow {#fig:flow}\n", "Cross-reference [@tab:cost] has no table.")]
     public async Task AMissingTargetRefusesThePlanAndInsertsNothing(string markdown, string error)
     {
         await using OpenPlans open = await OpenPlans.Open();
@@ -34,7 +34,7 @@ public sealed class NumberingSubmitTests
             await plans.SubmitAsync(PlanRequest("# Plan\n", folder), CancellationToken.None));
 
         SubmitOutcome next = await plans.SubmitAsync(
-            PlanRequest("# Plan\n\nCited [^gone].\n", folder, first.Revision.Value),
+            PlanRequest("# Plan\n\nCited [^gone] and [^a].\n\n[^a]: One.\n", folder, first.Revision.Value),
             CancellationToken.None);
 
         Assert.StartsWith("Reference [^gone] has no definition.", Assert.IsType<SubmitOutcome.Refused>(next).Error);
@@ -51,7 +51,7 @@ public sealed class NumberingSubmitTests
         IDocuments documents = host.GetRequiredService<IDocuments>();
 
         DocumentSubmitOutcome outcome = await documents.SubmitAsync(
-            new SubmitDocument("# Audit\n\nSee [@tab:none].\n", null, Folder(), null, null, "Cursor", "claude-opus-4"),
+            new SubmitDocument("# Audit\n\nSee [@tab:none].\n\n![a](https://example.com/a.png)\n\nFigure: Flow {#fig:flow}\n", null, Folder(), null, null, "Cursor", "claude-opus-4"),
             CancellationToken.None);
 
         Assert.StartsWith(

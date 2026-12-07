@@ -48,7 +48,7 @@ public static class PlanMarkdown
 
         Figure: Request flow {#fig:flow}
 
-        A [^key] without a definition, or a [@fig:key] or [@tab:key] without a caption, refuses the submit. A definition that nothing cites is a warning.
+        Once a revision has a definition, a [^key] without one refuses the submit; once it has a caption, a [@fig:key] or [@tab:key] without one does too. Without any definition or caption the brackets stay plain text. A definition that nothing cites is a warning.
         """;
 
     public static ParseOutcome Parse(string source)
