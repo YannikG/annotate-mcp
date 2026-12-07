@@ -201,6 +201,24 @@ test("a selection of only the citation number selects the whole marker", () => {
     { block: 0, start: 5, end: 13, text: "[^cache]" });
 });
 
+// A References entry as ReferenceList renders it: the visible number sits beside the entry's holders, not inside one.
+const referenceMarkup = `
+  <div data-plan>
+    <ol><li data-reference="a"><span data-reference-label data-annotation-extra>[1]</span><span class="reference-text"><span data-block-index="3" data-seg-start="20" data-seg-end="26"><span class="visually-hidden" aria-hidden="true" data-hidden-source>[^a]: </span></span><span data-block-index="3" data-seg-start="26" data-seg-end="32">Entry.</span></span></li></ol>
+  </div>`;
+
+test("a drag from a reference number into its entry quotes the entry from its marker", () => {
+  const window = page(referenceMarkup);
+  const number = window.document.querySelector("[data-reference-label]").firstChild;
+  const entry = window.document.querySelector("[data-seg-start='26']").firstChild;
+
+  const read = select(window, number, 0, entry, 5);
+
+  assert.deepEqual(
+    { block: read.blockOrdinal, start: read.start, end: read.end, text: read.text },
+    { block: 3, start: 20, end: 31, text: "[^a]: Entry" });
+});
+
 test("a desktop Annotations toggle is expanded exactly while its column shows", async () => {
   const dom = new JSDOM(`
     <button data-panel-trigger="annotations" data-desktop-toggle="true"></button>

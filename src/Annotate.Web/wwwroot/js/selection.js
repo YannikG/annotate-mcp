@@ -37,10 +37,17 @@
     return node.nodeType === Node.ELEMENT_NODE ? node : node.parentElement;
   }
 
+  function blockIndexes(element) {
+    return new Set([...(element?.querySelectorAll("[data-block-index]") ?? [])]
+      .filter((holder) => !holder.closest("[data-annotation-extra]"))
+      .map((holder) => holder.getAttribute("data-block-index")));
+  }
+
   // The block a range starts in, and how to move a start that is not on source text.
-  // A start on an extra that stands in for hidden source (a citation number, a caption label) starts at its holder,
-  // so the marker is quoted. A start on any other extra (suggested text) starts right after it.
-  // A start on the block element itself counts only when every holder in it shares one block.
+  // A start on an extra inside a holder: when the holder hides source (a citation number, a caption label) the
+  // range starts at the holder, so the marker is quoted; otherwise (suggested text) it starts right after the extra.
+  // A start on the block element itself, or on a label beside a block's holders (a reference number), starts at the
+  // first holder, and counts only when every holder there shares one block.
   function startOf(range) {
     const start = segment(range.startContainer);
     if (start) {
@@ -49,9 +56,9 @@
 
     const element = elementOf(range.startContainer);
     const extra = element?.closest("[data-annotation-extra]");
-    if (extra) {
-      const holder = extra.parentElement?.closest("[data-block-index]");
-      const owner = holder ? segment(holder) : null;
+    const holder = extra?.parentElement?.closest("[data-block-index]");
+    if (holder) {
+      const owner = segment(holder);
       if (!owner) {
         return null;
       }
@@ -64,9 +71,12 @@
       return { block: owner.block, move: (result) => standsIn ? result.setStart(holder, 0) : result.setStartAfter(extra) };
     }
 
-    const indexes = new Set([...(element?.querySelectorAll("[data-block-index]") ?? [])]
-      .filter((holder) => !holder.closest("[data-annotation-extra]"))
-      .map((holder) => holder.getAttribute("data-block-index")));
+    let scope = extra ? extra.parentElement : element;
+    while (extra && scope && blockIndexes(scope).size === 0) {
+      scope = scope.parentElement;
+    }
+
+    const indexes = blockIndexes(scope);
     if (indexes.size !== 1) {
       return null;
     }
