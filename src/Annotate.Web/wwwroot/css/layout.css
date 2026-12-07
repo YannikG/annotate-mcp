@@ -260,6 +260,15 @@
     color: var(--line);
 }
 
+.meta-link {
+    color: var(--accent-ink);
+    text-decoration: none;
+}
+
+.meta-link:hover {
+    text-decoration: underline;
+}
+
 /* Document board — document column plus side panels. */
 
 .review-board {

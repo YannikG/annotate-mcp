@@ -1,14 +1,17 @@
 <PageHeader Title="@(Title ?? $"Revision {Model.Number}")" ProjectId="@ProjectId" ProjectName="@ProjectName" Folders="Folders">
     <Badges>@Badges</Badges>
-    <Meta><RevisionMeta Number="Model.Number" Attribution="Model.Attribution" CreatedAt="Model.CreatedAt" /></Meta>
+    <Meta><RevisionMeta Attribution="Model.Attribution" CreatedAt="Model.CreatedAt" ChangesHref="@ChangesHref" ParentNumber="Model.ParentNumber" /></Meta>
     <Actions>
         @if (ParsedPlans.HasContents(Model.Markdown))
         {
             <PanelToggle PanelKey="contents" Title="Contents" Side="left" />
         }
-        <PanelToggle PanelKey="annotations" Title="Annotations" DesktopToggle="PanelsCollapsed" OnClick="OpenAnnotations" />
-        <CopyIds PlanId="@Model.PlanId" ReviewId="@Model.ReviewId" />
         @Controls
+        <PanelToggle PanelKey="annotations" Title="Annotations" IconOnly="true" Count="AnnotationCount" DesktopToggle="true" OnClick="ToggleAnnotations" />
+        @if (ShowCopyIds)
+        {
+            <CopyIds PlanId="@Model.PlanId" ReviewId="@Model.ReviewId" />
+        }
         @Actions
     </Actions>
 </PageHeader>
@@ -47,17 +50,28 @@
     [Parameter]
     public RenderFragment? Badges { get; set; }
 
-    /// <summary>The revision picker and actions on the selected revision.</summary>
+    /// <summary>The revision picker.</summary>
     [Parameter]
     public RenderFragment? Controls { get; set; }
+
+    /// <summary>The changes page for this revision, linked from the meta line when the revision has a parent.</summary>
+    [Parameter]
+    public string? ChangesHref { get; set; }
+
+    /// <summary>False where the overflow menu holds Copy plan ID and Copy review ID instead of the copy icon.</summary>
+    [Parameter]
+    public bool ShowCopyIds { get; set; } = true;
 
     /// <summary>The primary action and the overflow menu, last in the row.</summary>
     [Parameter]
     public RenderFragment? Actions { get; set; }
 
-    private bool annotationsOpened;
+    // Null until the Annotations toggle is used: the column then shows only with an annotation in it.
+    private bool? annotationsShown;
 
-    private bool PanelsCollapsed => !annotationsOpened && (Model.Annotations?.Count ?? 0) == 0;
+    private int AnnotationCount => Model.Annotations?.Count ?? 0;
 
-    private void OpenAnnotations() => annotationsOpened = true;
+    private bool PanelsCollapsed => !(annotationsShown ?? AnnotationCount > 0);
+
+    private void ToggleAnnotations() => annotationsShown = PanelsCollapsed;
 }

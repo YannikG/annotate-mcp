@@ -48,7 +48,7 @@ public sealed class DocumentPageTests
         page.WaitForAssertion(() =>
         {
             IElement picker = page.Find("[data-page-actions] [data-revision]");
-            Assert.Equal("v2 · Pending · Cursor · grok-4.7", picker.QuerySelector("[data-select-trigger]")!.TextContent.Trim());
+            Assert.Equal("v2", picker.QuerySelector("[data-select-trigger]")!.TextContent.Trim());
             Assert.Equal(["Review open"], page.FindAll(".page-header-title .badge").Select(badge => badge.TextContent.Trim()));
             Assert.Equal("pending", page.Find("[data-page-header] [data-document-state='review-open']").GetAttribute("data-state"));
             Assert.Empty(page.FindAll(".page-header-title [data-status]"));

@@ -34,6 +34,8 @@ else if (model is not null)
 
     private readonly Dictionary<string, DateTimeOffset> created = [];
 
+    private readonly Dictionary<string, int> numbers = [];
+
     private IReadOnlyList<SelectOption>? moveOptions;
     private string moveFrom = FolderPaths.Top;
     private string? moveError;
@@ -64,6 +66,7 @@ else if (model is not null)
             }
 
             created[revision.RevisionId.Value] = revision.CreatedAt;
+            numbers[revision.RevisionId.Value] = revision.Number;
             revisions.Add(new RevisionRow(
                 revision.RevisionId.Value,
                 revision.Number,
@@ -132,7 +135,11 @@ else if (model is not null)
             new Annotate.Reviews.Application.RevisionId(revisionId),
             CancellationToken.None);
         return RevisionBody.FromDocument(revision, review?.Annotations, review?.Id.Value)
-            with { CreatedAt = created.TryGetValue(revisionId, out DateTimeOffset at) ? at : null };
+            with
+            {
+                CreatedAt = created.TryGetValue(revisionId, out DateTimeOffset at) ? at : null,
+                ParentNumber = revision.ParentRevisionId is { } parent && numbers.TryGetValue(parent, out int number) ? number : null,
+            };
     }
 
     private async Task DownloadReport()

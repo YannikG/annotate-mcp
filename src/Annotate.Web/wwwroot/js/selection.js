@@ -118,9 +118,17 @@
         panel.setAttribute("role", "dialog");
       }
       document.querySelectorAll(`[data-panel-trigger="${panel.dataset.sidePanel}"]`).forEach((button) => {
-        button.setAttribute("aria-expanded", String(panel.matches(":popover-open")));
+        button.setAttribute("aria-expanded", String(expanded(panel, button)));
       });
     });
+  }
+
+  // At 1100px and up a desktop toggle shows or collapses the panel column; below it every trigger opens a flyout.
+  function expanded(panel, button) {
+    if (desktopPanels.matches && button.hasAttribute("data-desktop-toggle")) {
+      return !panel.closest('[data-panels="collapsed"]');
+    }
+    return panel.matches(":popover-open");
   }
   document.addEventListener("toggle", (event) => {
     const panel = event.target;
@@ -183,7 +191,7 @@
     subtree: true,
     childList: true,
     attributes: true,
-    attributeFilter: ["data-top", "data-left", "class"]
+    attributeFilter: ["data-top", "data-left", "class", "data-panels"]
   });
 
   initializePanels();

@@ -1,4 +1,3 @@
-@using Microsoft.Extensions.DependencyInjection
 @inject IServiceProvider Services
 
 @if (Visible)
@@ -26,8 +25,7 @@
 
     private bool dismissed;
 
-    private bool Visible =>
-        !string.IsNullOrEmpty(PlanId) && Services.GetService<IClipboard>() is not null;
+    private bool Visible => !string.IsNullOrEmpty(PlanId) && IdCopy.Available(Services);
 
     private void OpenAgain() => dismissed = false;
 
@@ -35,17 +33,9 @@
 
     private Task CopyReview() => Copy(IdCopy.Review(ReviewId!), IdCopy.ReviewCopied);
 
-    private async Task Copy(string text, string success)
+    private Task Copy(string text, string success)
     {
         dismissed = true;
-        IClipboard? clipboard = Services.GetService<IClipboard>();
-        IToast? toast = Services.GetService<IToast>();
-        if (clipboard is null || toast is null)
-        {
-            return;
-        }
-
-        bool copied = await clipboard.CopyAsync(text);
-        toast.Show(copied ? success : IdCopy.Failed);
+        return IdCopy.CopyAsync(Services, text, success);
     }
 }

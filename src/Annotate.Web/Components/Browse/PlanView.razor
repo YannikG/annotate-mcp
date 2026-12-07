@@ -1,20 +1,11 @@
 <div class="frame">
     @if (Model.Selected is not null)
     {
-        <RevisionView Model="Model.Selected" Title="@Model.Title" ProjectId="@Model.Project?.ProjectId" ProjectName="@Model.Project?.DisplayName">
+        <RevisionView Model="Model.Selected" Title="@Model.Title" ProjectId="@Model.Project?.ProjectId" ProjectName="@Model.Project?.DisplayName"
+            ChangesHref="@ChangesHref" ShowCopyIds="false">
             <Badges><PlanBadges Model="Model" /></Badges>
-            <Controls>
-                <RevisionPicker Revisions="Model.Revisions" SelectedId="@Model.SelectedId" RevisionChanged="RevisionChanged" />
-                @if (Model.Selected.Number > 1 && Model.Selected.PlanId is not null)
-                {
-                    <Button Href="@($"/plans/{Model.Selected.PlanId}/changes?to={Model.Selected.Number}")" data-view-changes>View changes</Button>
-                }
-                @if (Model.Selected.Approved)
-                {
-                    <Button data-download-report OnClick="DownloadReport">Download report</Button>
-                }
-            </Controls>
-            <Actions><PlanActions Model="Model" DownloadMarkdown="DownloadMarkdown" Archive="Archive" Restore="Restore" Delete="Delete" /></Actions>
+            <Controls><RevisionPicker Revisions="Model.Revisions" SelectedId="@Model.SelectedId" RevisionChanged="RevisionChanged" /></Controls>
+            <Actions><PlanActions Model="Model" DownloadReport="DownloadReport" DownloadMarkdown="DownloadMarkdown" Archive="Archive" Restore="Restore" Delete="Delete" /></Actions>
         </RevisionView>
     }
     else
@@ -52,4 +43,6 @@
 
     [Parameter]
     public EventCallback Delete { get; set; }
+
+    private string? ChangesHref => Model.Selected?.PlanId is { } planId ? $"/plans/{planId}/changes?to={Model.Selected.Number}" : null;
 }

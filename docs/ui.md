@@ -85,7 +85,7 @@ All live in `src/Annotate.Web/Components/Ui/` and are in scope via `_Imports.raz
 
 **`<Badge>`** — a status pill. `Tone` becomes `data-state`: `pending`, `approved`, `changes`, or `neutral`. Styling keys off `data-state`, so the badge never carries a per-view class.
 
-**`<Select>`** — the only dropdown. A labelled trigger button shows the current value and a chevron; the custom listbox (`role="listbox"`, options as `role="option"`) drops below it, so the open state follows the design system too. Arrows move the selection while open, Enter/Space toggles, Escape or the backdrop closes. While the list is open its key events stop at the trigger, so Escape inside a `<Dialog>` closes only the list; a second Escape closes the dialog. Never use a native `<select>` — its option popup cannot be styled. Extra attributes (including `data-*`) splat onto the wrapper.
+**`<Select>`** — the only dropdown. A labelled trigger button shows the current value and a chevron; `ValueText` replaces that value with shorter text (the full label stays in the trigger's `title` and in the options), and `LabelHidden` keeps the label only for screen readers, so the trigger and list stay named by it; the custom listbox (`role="listbox"`, options as `role="option"`) drops below it, so the open state follows the design system too. Arrows move the selection while open, Enter/Space toggles, Escape or the backdrop closes. While the list is open its key events stop at the trigger, so Escape inside a `<Dialog>` closes only the list; a second Escape closes the dialog. Never use a native `<select>` — its option popup cannot be styled. Extra attributes (including `data-*`) splat onto the wrapper.
 
 **`<Dialog>`** — the only modal shell for Blazor views. Renders the overlay, backdrop button, and `role="dialog"` panel with `aria-modal` and `aria-labelledby`. Escape and backdrop click raise `Close`. `LabelledBy` must point at the id of the dialog's heading. Form dialogs stay `min(32rem, …)` wide. The Mermaid viewer is built in `diagram-viewer.js` from these same classes, because the rendered SVG is inserted by script and a Blazor re-render would drop it. That panel is nearly the viewport. Zoom in, Zoom out, and Recenter live only there, and dragging the diagram pans it.
 
@@ -99,7 +99,7 @@ All live in `src/Annotate.Web/Components/Ui/` and are in scope via `_Imports.raz
 
 **`<RevisionContext>`** (`Components/Browse/`) — the Story and acceptance criteria section. Plan, review, and revision pages all use it; nobody re-implements it.
 
-**`<PageHeader>`** (`Components/Browse/`) — the one page header; see Page header below. `<RevisionMeta>` fills its meta line for a revision: `v3 · agent · model · date`, with the attribution in `data-written-by`.
+**`<PageHeader>`** (`Components/Browse/`) — the one page header; see Page header below. `<RevisionMeta>` fills its meta line for a revision: `agent · model · date`, with the attribution in `data-written-by`, then `Changes since v2` (`data-view-changes`) when the revision has a parent. The version shows in the revision dropdown, not here.
 
 **`<ChangesView>`** (`Components/Browse/`) — the changes page: the page header with From and To, `<SectionTree>` on the left, and `<SectionDiff>` on the right. `SectionChanges` is the one mapping from a section or line change to its `data-change` / `data-line` value, its letter, and its label. Tree entries are links with `aria-current`, so the list needs no script and the address keeps the selection.
 
@@ -119,16 +119,16 @@ Every plan, document, revision, review, and project page opens with `<PageHeader
 
 1. **Breadcrumb.** Projects, then the project. On the project page the project name is the current page, not a link. On a document page it continues with Documents and the document's folders, top first, each linking to that folder; the title is the `h1`.
 2. **Title and state badges.** The `h1`, with the states that hold now inline after its text, wrapping with it: Review open, Read-only, Archived. A revision's review status is not a page state; it shows only in the revision dropdown. The review page shows its review status here.
-3. **Meta line.** One muted line under the title: `v3 · agent · model · date` for a revision, the folder path for a project. There is no separate Written by block.
-4. **Actions on the right.** Panel toggles (below 1100px), the copy menu, the revision dropdown, actions on the selected revision (View changes, Download report), the one primary action (Continue review, Exit review mode, Edit), and last the `<OverflowMenu>`. Download Markdown also acts on the selected revision, but it is a secondary action, so it is the first item of the overflow menu rather than a button beside Download report.
+3. **Meta line.** One muted line under the title: `agent · model · date` for a revision, then the link `Changes since v{parent}` to the changes page when the revision has a parent; the folder path for a project. It carries no version number. There is no separate Written by block.
+4. **Actions on the right.** On a plan or document page at most four controls at 1100px and up: the revision dropdown, compact as `v3` with its name kept for screen readers; the Annotations toggle, an icon with the annotation count; the one primary action (Continue review); and last the `<OverflowMenu>`. Below 1100px the Contents toggle joins them, first in the row.
 
-Secondary and destructive actions (Download Markdown, Make read-only, Move, Archive, Restore, Delete) live only in the overflow menu, destructive last. Below 700px the actions wrap under the title. On the review page View changes sits before Exit review mode, and the action row also holds the review actions after Exit review mode: Auto-close, Request changes, and Approve with Approve and Download report on a plan; Request changes and Accept on a document; below 1100px they collapse into one Actions flyout in that row. No page has a separate toolbar.
+Downloads and secondary and destructive actions live only in the overflow menu, in this order: Download report (a plan only when the selected revision is approved), Download Markdown, Copy plan ID and Copy review ID (a plan, where copying works), Make read-only or Make editable and Move (a document), Archive or Restore, and Delete last under a divider. Below 700px the actions wrap under the title. The review page has no revision dropdown, because its revision is fixed, and no overflow menu: its row holds the panel toggles (Decisions as well when the review has questions), the copy icon, Exit review mode, and the review actions after it: Auto-close, Request changes, and Approve with Approve and Download report on a plan; Request changes and Accept on a document; below 1100px they collapse into one Actions flyout in that row. No page has a separate toolbar.
 
 **Status badges.** A badge says something that is true now. Every list card shows its own status, because a filter does not imply it: Review open, Changes requested, or Approved on a plan (plus Archived); Review open, Read-only, or Archived on a document.
 
 **One navigation level per view.** A view has at most one row of tabs. Status is a filter, shown as `<FilterChips>`, never a second tab row. On the project page Plans and Documents are the tabs; the status chips and the title filter share one line under them. A folder trail inside the Documents list (`Documents / Audits / 2026`) is location, not navigation: it sits above that line only while a folder is open, and folder cards sit at the top of the list itself.
 
-**Empty panels collapse.** The right panel column takes space only when it has something in it. With no annotations (and no decisions on a review), the column collapses at 1100px and up and the Annotations toggle stays visible to open it. The first annotation opens it.
+**Empty panels collapse.** The right panel column takes space only when it has something in it. With no annotations (and no decisions on a review), the column collapses at 1100px and up. The Annotations toggle stays visible at every width: at 1100px and up it shows or collapses the column, below it opens the flyout. A new annotation opens the column again.
 
 **Locked sections are tinted.** In a document review, a locked heading and every block under it up to the next heading sit in one `--lock-soft` tinted section (`data-locked-section`), and the heading carries a Locked chip (lock icon and text) beside the lock control. The text keeps full ink contrast; locking says the agent may not change it, not that it is unimportant. The chip is `data-annotation-extra`, so it never counts as source text.
 
@@ -148,9 +148,9 @@ Reports are standalone HTML and cannot link `tokens.css`, so `PlanReportStyles` 
 | Archive, restore, or delete a plan or document | That page header's overflow menu, after confirmation |
 | Lock or unlock a heading and the text under it | The end of that heading in the document review. Hover or keyboard focus reveals it on a fine pointer; it stays visible on touch. A locked heading keeps an orange lock and a Locked chip visible. The text stays locked until the next heading |
 | Exit review mode | The right of the review page header, in the same place as Continue review on the document page. It opens the plan or the document |
-| Compare two revisions | View changes, a secondary button after the revision dropdown in the plan and document page headers and before Exit review mode in the review page header, from revision 2 on. From and To in the changes page header choose another pair; Back to plan or Back to document returns |
-| Download a plan report | The plan page header, beside the revision dropdown, when the selected revision is approved (the review page's Approve and Download is part of submitting a review) |
-| Download a document report | The document page header, beside the revision dropdown. It saves the selected revision as standalone HTML |
+| Compare two revisions | Changes since v{parent}, a link at the end of the meta line in the plan, document, and review page headers when the revision has a parent. From and To in the changes page header choose another pair; Back to plan or Back to document returns |
+| Download a plan report | The plan page header's overflow menu (Download report), first, when the selected revision is approved (the review page's Approve and Download is part of submitting a review) |
+| Download a document report | The document page header's overflow menu (Download report), first. It saves the selected revision as standalone HTML |
 | Download a revision as Markdown | The plan or document page header's overflow menu (Download Markdown), for the selected revision whatever its review status. It saves `.md`, or `.zip` with an `images/` folder when the revision shows stored images |
 | Annotate (delete, replace, insert, comment) | The selection popup beside the quote. A locked block shows a toast instead of the popup |
 | Submit review (approve or accept, request changes) | Review actions at the end of the review page header's action row; below 1100px, the Actions flyout in that row |
@@ -164,8 +164,8 @@ Reports are standalone HTML and cannot link `tokens.css`, so `PlanReportStyles` 
 | Move a document to a folder or the top | The document page header's overflow menu (Move) |
 | Filter a project list by status or title | The status chips and the search field on the line under the project's Plans and Documents row |
 | Theme switch | The shared navigation |
-| Copy a plan or review id | The copy menu in the page header |
-| Open the collapsed Annotations column | The Annotations toggle in the page header |
+| Copy a plan or review id | The plan page header's overflow menu (Copy plan ID, Copy review ID); the copy icon in the review and revision page headers, which have no overflow menu |
+| Show or collapse the Annotations column | The Annotations toggle in the page header |
 | Copy a heading's review id and block key | The copy icon at the start of that heading |
 | Reply to an annotation | The reply field on that annotation card |
 | Delete an annotation or a reply | Delete on that card, after the confirm dialog |

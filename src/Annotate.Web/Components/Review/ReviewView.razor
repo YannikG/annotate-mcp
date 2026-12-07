@@ -1,7 +1,7 @@
 <div tabindex="0" class="review-page" data-review @onkeydown="OnKey">
     <PageHeader Title="@Model.Title" ProjectId="@Model.ProjectId" ProjectName="@Model.ProjectName">
         <Badges><Badge Tone="@StatusTone.OfLabel(Model.Status)" data-status>@Model.Status</Badge></Badges>
-        <Meta><RevisionMeta Number="Model.RevisionNumber" Attribution="Model.Attribution" CreatedAt="Model.CreatedAt" /></Meta>
+        <Meta><RevisionMeta Attribution="Model.Attribution" CreatedAt="Model.CreatedAt" ChangesHref="@Model.ChangesHref" ParentNumber="Model.ParentNumber" /></Meta>
         <Actions>
             @if (ParsedPlans.HasContents(Model.Markdown))
             {
@@ -11,12 +11,8 @@
             {
                 <PanelToggle PanelKey="decisions" Title="Decisions" />
             }
-            <PanelToggle PanelKey="annotations" Title="Annotations" DesktopToggle="PanelsCollapsed" OnClick="OpenAnnotations" />
+            <PanelToggle PanelKey="annotations" Title="Annotations" IconOnly="true" Count="Model.Annotations.Count" DesktopToggle="true" OnClick="ToggleAnnotations" />
             <CopyIds PlanId="@Model.PlanId" ReviewId="@Model.ReviewId" />
-            @if (Model.ChangesHref is not null)
-            {
-                <Button Href="@Model.ChangesHref" data-view-changes>View changes</Button>
-            }
             @if (Model.ExitHref is not null)
             {
                 <Button Href="@Model.ExitHref" data-exit-review>Exit review mode</Button>
@@ -228,11 +224,14 @@
 
     private int dropCount;
 
-    private bool annotationsOpened;
+    // Null until the Annotations toggle is used, and again after a new annotation: the column then shows only with content.
+    private bool? annotationsShown;
 
-    private bool PanelsCollapsed => !annotationsOpened && Model.Annotations.Count == 0 && Model.Prompts.Count == 0;
+    private int annotationCount;
 
-    private void OpenAnnotations() => annotationsOpened = true;
+    private bool PanelsCollapsed => !(annotationsShown ?? (Model.Annotations.Count > 0 || Model.Prompts.Count > 0));
+
+    private void ToggleAnnotations() => annotationsShown = PanelsCollapsed;
 
     private string DropBody =>
         dropCount == 1
@@ -296,6 +295,8 @@
     protected override void OnParametersSet()
     {
         if (!Model.Pending) CloseActions();
+        if (Model.Annotations.Count > annotationCount) annotationsShown = null;
+        annotationCount = Model.Annotations.Count;
         bool open = Model.NotePrompt is not null;
         if (Model.NotePrompt?.Quote != noteQuote)
         {

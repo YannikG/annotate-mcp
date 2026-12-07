@@ -12,7 +12,8 @@ internal sealed record DocumentReviewLoad(
     string Title,
     string? ProjectId,
     string? ProjectName,
-    IReadOnlyList<string> LockedKeys)
+    IReadOnlyList<string> LockedKeys,
+    int? ParentNumber = null)
 {
     public static async Task<DocumentReviewLoad> Load(
         IServiceProvider services,
@@ -66,7 +67,8 @@ internal sealed record DocumentReviewLoad(
             document?.Title ?? "",
             projectId,
             projectName,
-            revision.Blocks.Where(block => block.Locked).Select(block => block.Key).ToArray());
+            revision.Blocks.Where(block => block.Locked).Select(block => block.Key).ToArray(),
+            ParentNumbers.Of(document?.Revisions, revision.ParentRevisionId));
     }
 
     private static DocumentReviewLoad MissingLoad() => new(true, false, null, "", null, null, []);

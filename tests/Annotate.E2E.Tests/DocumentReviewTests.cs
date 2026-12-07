@@ -58,6 +58,8 @@ public sealed class DocumentReviewTests(AnnotateSite site)
         await Expect(trigger).ToBeFocusedAsync();
 
         await page.Keyboard.PressAsync("ArrowDown");
+        await Expect(page.Locator("[data-download-report]")).ToHaveAttributeAsync("data-active", "true");
+        await page.Keyboard.PressAsync("ArrowDown");
         await Expect(page.Locator("[data-download-markdown]")).ToHaveAttributeAsync("data-active", "true");
         await page.Keyboard.PressAsync("ArrowDown");
         await Expect(page.Locator("[data-read-only-document]")).ToHaveAttributeAsync("data-active", "true");
@@ -79,8 +81,9 @@ public sealed class DocumentReviewTests(AnnotateSite site)
         await page.Locator("[data-accept]").ClickAsync();
 
         await Expect(page).ToHaveURLAsync(new Regex("/documents/" + Regex.Escape(document.OwnerId) + "$"));
-        await Expect(page.Locator("[data-download-report]")).ToBeVisibleAsync();
         await Expect(page.Locator("[data-document-state='review-open']")).ToHaveCountAsync(0);
+        await page.Locator("[data-page-actions] [data-overflow-trigger]").ClickAsync();
+        await Expect(page.Locator("[data-download-report]")).ToBeVisibleAsync();
 
         string result = await site.Mcp.AwaitDocumentReviewAsync(document.ReviewId);
         Assert.Contains("Document review status: accepted.", result, StringComparison.Ordinal);

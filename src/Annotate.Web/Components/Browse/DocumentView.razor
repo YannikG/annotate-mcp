@@ -1,16 +1,10 @@
 <div class="frame">
     @if (Model.Selected is not null)
     {
-        <RevisionView Model="Model.Selected" Title="@Model.Title" ProjectId="@Model.ProjectId" ProjectName="@Model.ProjectName" Folders="Model.Folders">
+        <RevisionView Model="Model.Selected" Title="@Model.Title" ProjectId="@Model.ProjectId" ProjectName="@Model.ProjectName" Folders="Model.Folders"
+            ChangesHref="@ChangesHref">
             <Badges><DocumentStateBadges ReviewOpen="@(Model.PendingReviewId is not null)" ReadOnly="@Model.ReadOnly" Archived="@Model.Archived" /></Badges>
-            <Controls>
-                <RevisionPicker Revisions="Model.Revisions" SelectedId="@Model.SelectedId" RevisionChanged="RevisionChanged" />
-                @if (Model.Selected.Number > 1 && Model.DocumentId is not null)
-                {
-                    <Button Href="@($"/documents/{Model.DocumentId}/changes?to={Model.Selected.Number}")" data-view-changes>View changes</Button>
-                }
-                <Button data-download-report OnClick="DownloadReport">Download report</Button>
-            </Controls>
+            <Controls><RevisionPicker Revisions="Model.Revisions" SelectedId="@Model.SelectedId" RevisionChanged="RevisionChanged" /></Controls>
             <Actions>
                 @if (Model.PendingReviewId is not null && !Model.ReadOnly)
                 {
@@ -74,8 +68,11 @@ else if (mode == Mode.Delete)
         wasArchived = Model.Archived;
     }
 
+    private string? ChangesHref => Model.DocumentId is { } id && Model.Selected is { } selected ? $"/documents/{id}/changes?to={selected.Number}" : null;
+
     private MenuItem[] Items =>
     [
+        new("download-report", "Download report"),
         new("download-markdown", "Download Markdown"),
         Model.ReadOnly ? new("edit-document", "Make editable") : new("read-only-document", "Make read-only"),
         new("move-document", "Move"),
@@ -97,6 +94,7 @@ else if (mode == Mode.Delete)
             "read-only-document" => MarkReadOnly.InvokeAsync(),
             "edit-document" => ClearReadOnly.InvokeAsync(),
             "move-document" => Move.InvokeAsync(),
+            "download-report" => DownloadReport.InvokeAsync(),
             "download-markdown" => DownloadMarkdown.InvokeAsync(),
             _ => Task.CompletedTask,
         };
