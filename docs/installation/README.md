@@ -1,47 +1,112 @@
 # Installation guide
 
-Someone who only wants to use the MCP server needs Docker and the published image. The .NET SDK, a clone, and Compose are not required.
+Annotate runs from the published Docker image `ghcr.io/yannikg/annotate-mcp`. You need Docker. The .NET SDK and a clone are not required.
 
-The published image does not exist until the first `v*` tag. Until then, use [manual deployment](../deployment/README.md). The agent pages still apply once something is listening on `127.0.0.1:24173`.
+The release workflow publishes the image for linux/amd64 and linux/arm64 on every `v*` tag, as `vX.Y.Z` and `latest`. The image exists from the first release on. If `docker pull` fails with `denied` or `not found`, no release has been tagged yet; [build from source](../development/README.md#build-from-source) instead. The agent pages apply either way once something is listening on `127.0.0.1:24173`.
 
 ## Run
 
 ```bash
-docker volume create annotate-data
-docker run --rm --read-only \
-  --name annotate \
-  -p 127.0.0.1:24173:24173 \
-  -v annotate-data:/data \
-  --tmpfs /tmp \
-  -e ASPNETCORE_URLS=http://0.0.0.0:24173 \
-  -e Annotate__DataDir=/data \
-  -e Annotate__OpenBrowser=false \
-  -e HOME=/tmp \
+docker pull ghcr.io/yannikg/annotate-mcp:latest
+docker run -d --name annotate --restart unless-stopped --read-only --tmpfs /tmp \
+  -p 127.0.0.1:24173:24173 -v annotate-data:/data \
   ghcr.io/yannikg/annotate-mcp:latest
 ```
 
-The site is at http://127.0.0.1:24173. MCP is at http://127.0.0.1:24173/mcp.
+The site is at http://127.0.0.1:24173. MCP is at http://127.0.0.1:24173/mcp. The port is bound to `127.0.0.1`, so only this machine reaches it.
 
-Use a `v*` tag instead of `latest` when you want a fixed release.
+`docker logs annotate` shows the output. `docker stop annotate` stops it, and `docker start annotate` starts it again.
+
+## Compose
+
+The same setup as a `compose.yaml`:
+
+```yaml
+services:
+  annotate:
+    image: ghcr.io/yannikg/annotate-mcp:latest
+    restart: unless-stopped
+    read_only: true
+    ports:
+      - "127.0.0.1:24173:24173"
+    volumes:
+      - annotate-data:/data
+    tmpfs:
+      - /tmp
+
+volumes:
+  annotate-data:
+```
+
+```bash
+docker compose up -d
+```
+
+The `compose.yaml` in this repository builds the checkout instead. That one is for [building from source](../development/README.md#build-from-source).
+
+## Versions
+
+`latest` moves to each new release. For a setup that only changes when you change it, use a release tag such as `ghcr.io/yannikg/annotate-mcp:vX.Y.Z` in `docker run` or in `image:`. Each image tag matches a [Git tag](https://github.com/YannikG/annotate-mcp/tags).
+
+To update with `docker run`, pull the new tag, remove the container, and run the command above again. The data stays on the volume.
+
+```bash
+docker pull ghcr.io/yannikg/annotate-mcp:latest
+docker rm -f annotate
+```
+
+With Compose, run `docker compose pull` and then `docker compose up -d`.
 
 ## Data
 
-`annotate.db` lives on the `/data` volume, named `annotate-data` in the command above.
+`annotate.db` lives in `/data` inside the container, on the `annotate-data` volume. Removing the container keeps the volume. `docker volume rm annotate-data` deletes the data.
+
+The image sets `Annotate__DataDir=/data`, `Annotate__OpenBrowser=false`, and `ASPNETCORE_URLS=http://0.0.0.0:24173`. You do not need to pass them.
 
 ## Story hosts
 
 With no story-host setting, every story URL is refused. A host matches that hostname only, so `docs.example.com` and `example.com` are separate entries. `*` matches no host.
 
-Add one `-e` per host:
+With `docker run`, add one `-e` per host before the image name:
 
 ```bash
   -e Annotate__TrustedStoryDomains__0=jira.example.net \
   -e Annotate__TrustedStoryDomains__1=github.com \
 ```
 
+With Compose, add them under the service:
+
+```yaml
+    environment:
+      Annotate__TrustedStoryDomains__0: jira.example.net
+      Annotate__TrustedStoryDomains__1: github.com
+```
+
+## Connect an agent
+
+Claude Code, for every project of this user:
+
+```bash
+claude mcp add --scope user --transport http annotate http://127.0.0.1:24173/mcp
+```
+
+Without `--scope user` the server is added for the current project only.
+
+Cursor reads `~/.cursor/mcp.json` for every project and `.cursor/mcp.json` for one project:
+
+```json
+{
+  "mcpServers": {
+    "annotate": {
+      "url": "http://127.0.0.1:24173/mcp"
+    }
+  }
+}
+```
+
 ## Agents
 
-Connect the server, then paste the rule that makes that agent call `annotate_plan`.
+Each page connects the server and gives the rule that makes that agent call `annotate_plan`.
 
 | Agent | Page |
 | --- | --- |

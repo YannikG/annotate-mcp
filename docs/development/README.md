@@ -1,5 +1,9 @@
 # Development guide
 
+People who only use Annotate run the published image from the [installation guide](../installation/README.md). This page builds it from a clone.
+
+## Build from source
+
 You need the .NET 10 SDK, Node.js, and the dev dependencies from `npm ci` (ast-grep 0.45.3 and jsdom for the JavaScript tests).
 
 ```bash
@@ -12,9 +16,29 @@ dotnet run --project src/Annotate.Web
 
 The site listens on http://127.0.0.1:24173. MCP is at http://127.0.0.1:24173/mcp.
 
-The database file is `annotate.db`. Annotate uses `Annotate:DataDir` when that setting is set, otherwise `$XDG_CONFIG_HOME/annotate`, otherwise `~/.config/annotate`.
+### Docker
 
-Settings:
+`compose.yaml` builds the image from the Dockerfile in this checkout and publishes the site on http://127.0.0.1:24173. Only Docker is needed for this; the .NET SDK runs inside the build. The process inside the container listens on `0.0.0.0:24173`. SQLite lives on the `annotate-data` volume, mounted at `/data`.
+
+```bash
+docker compose up --build
+docker compose down
+```
+
+The container ships with no trusted story hosts. Add them in a gitignored `compose.override.yaml` beside `compose.yaml`. `docker compose up` merges it:
+
+```yaml
+services:
+  annotate:
+    environment:
+      Annotate__TrustedStoryDomains__0: jira.example.net
+```
+
+`Annotate__TrustedStoryDomains__1` is the next host.
+
+## Settings
+
+The database file is `annotate.db`. Annotate uses `Annotate:DataDir` when that setting is set, otherwise `$XDG_CONFIG_HOME/annotate`, otherwise `~/.config/annotate`.
 
 - `Annotate:DataDir`
 - `Annotate:TrustedStoryDomains`
@@ -23,6 +47,8 @@ Settings:
 `Annotate:TrustedStoryDomains` is a list of exact story-link hosts. With no entries, every story URL is refused. A host matches that hostname only, so `docs.example.com` and `example.com` are separate entries. `*` matches no host.
 
 Set `Annotate__TrustedStoryDomains__0` to the host. The next host is `Annotate__TrustedStoryDomains__1`.
+
+## Checks
 
 Read [docs/design.md](../design.md) and [docs/vocabulary.md](../vocabulary.md) before changing the code. Read [docs/ui.md](../ui.md) before changing `Components/` or `wwwroot/css/`.
 

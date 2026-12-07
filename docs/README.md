@@ -7,8 +7,7 @@ The vocabulary page is the words. The design page is the system shape. Agent ins
 | Use the MCP server | [Installation guide](installation/README.md) |
 | Connect an agent | [Agents](installation/README.md#agents) |
 | Teach an agent to write plans and documents | [Agent skills](wiki/agent-skills.md) |
-| Run this checkout with Compose | [Manual deployment](deployment/README.md) |
-| Run from source or change the code | [Development guide](development/README.md) |
+| Build from source or change the code | [Development guide](development/README.md) |
 | Open an issue or a pull request | [Contribution guide](contributing/README.md) |
 | Public behaviour (journeys / specs) | [journeys/](journeys/) and [specs/](specs/) |
 | Module map | [Design](design.md) |

@@ -1,3 +1,4 @@
+# Builds this checkout. To run the published image, see docs/installation/README.md.
 services:
   annotate:
     build: .
