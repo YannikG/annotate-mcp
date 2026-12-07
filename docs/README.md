@@ -4,6 +4,7 @@ The vocabulary page is the words. The design page is the system shape. Agent ins
 
 | If you need… | Start here |
 | --- | --- |
+| Learn how a review works | [Wiki home](wiki/home.md) |
 | Use the MCP server | [Installation guide](installation/README.md) |
 | Connect an agent | [Agents](installation/README.md#agents) |
 | Teach an agent to write plans and documents | [Agent skills](wiki/agent-skills.md) |
@@ -13,3 +14,4 @@ The vocabulary page is the words. The design page is the system shape. Agent ins
 | Module map | [Design](design.md) |
 | Words | [Vocabulary](vocabulary.md) |
 | UI rules | [UI](ui.md) |
+| Why it is built this way | [Decision records](adr/) |

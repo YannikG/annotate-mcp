@@ -53,7 +53,7 @@ Scoped `.razor.css` files remain for Blazor infrastructure only (`MainLayout`, `
 
 **Accent and status.** `--accent`, `--accent-ink`, `--accent-soft`, `--on-accent`. Status triples follow the same shape: `--danger*`, `--success*`. Approval is its own pair: `--approve`, `--on-approve`. Focus rings use `--focus`.
 
-**Navigation band.** The top navigation is always accent-coloured, in both themes, and uses its own `--nav-*` token set so contrast never depends on the page theme.
+**Navigation band.** The top navigation is dark neutral in both themes and uses its own `--nav-*` token set so contrast never depends on the page theme.
 
 **Annotation marks.** `--mark-*` for comment highlights, deletions, and insertions in the plan text.
 
