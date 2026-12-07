@@ -2,7 +2,7 @@
 
 Annotate runs from the published Docker image `ghcr.io/yannikg/annotate-mcp`. You need Docker. The .NET SDK and a clone are not required.
 
-The release workflow publishes the image for linux/amd64 and linux/arm64 on every `v*` tag, as `vX.Y.Z` and `latest`. The image exists from the first release on. If `docker pull` fails with `denied` or `not found`, no release has been tagged yet; [build from source](../development/README.md#build-from-source) instead. The agent pages apply either way once something is listening on `127.0.0.1:24173`.
+The release workflow publishes the image for linux/amd64 and linux/arm64 on every `v*` tag, as `vX.Y.Z` and `latest`. If `docker pull` fails with `not found`, check that the tag exists on the [releases page](https://github.com/YannikG/annotate-mcp/releases), or [build from source](../development/README.md#build-from-source). The agent pages apply either way once something is listening on `127.0.0.1:24173`.
 
 ## Run
 
