@@ -18,6 +18,7 @@ public partial class ReviewPage
     public async ValueTask DisposeAsync()
     {
         disposing = true;
+        persisting.Dispose();
         noteEdit++;
         if (noteDirty)
         {

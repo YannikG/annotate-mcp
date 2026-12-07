@@ -29,8 +29,11 @@ internal sealed class FakeReviews : IReviews
     public Task<OpenOutcome> OpenAsync(RevisionId revision, string markdown, CancellationToken cancellationToken) =>
         throw new NotImplementedException();
 
+    public int Finds { get; private set; }
+
     public Task<ReviewDetail?> FindAsync(ReviewId id, CancellationToken cancellationToken)
     {
+        Finds++;
         if (LoadError is not null)
         {
             return Task.FromException<ReviewDetail?>(LoadError);

@@ -3,6 +3,7 @@ using Annotate.Reviews.Application;
 using Annotate.Web;
 
 using Bunit;
+using Bunit.TestDoubles;
 
 using Microsoft.Extensions.DependencyInjection;
 
@@ -13,6 +14,7 @@ internal static class BrowseHost
     public static BunitContext Open(IPlans plans, IReviews reviews, IProjectPlanPages? pages = null)
     {
         BunitContext context = new();
+        context.Services.AddSingleton(context.AddBunitPersistentComponentState());
         context.Services.AddSingleton(plans);
         context.Services.AddSingleton(reviews);
         context.Services.AddSingleton(pages ?? new FakeProjectPlanPages());

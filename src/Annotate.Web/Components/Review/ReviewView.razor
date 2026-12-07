@@ -92,17 +92,7 @@
     <div class="document" @onmouseup="Select">
             @if (Model.Diff is null)
             {
-                <CascadingValue Value="DecisionContext">
-                    <CascadingValue Name="Annotations" Value="Model.Marks">
-                        <CascadingValue Name="AnnotationsChanged" Value="AnnotationRefresh">
-                            <CascadingValue Name="LockedKeys" Value="Model.LockedKeys">
-                                <CascadingValue Name="ToggleLock" Value="LockToggle">
-                                    <PlanText Markdown="@Model.Markdown" ReviewId="@Model.ReviewId" BlockKeys="@Model.BlockKeys" />
-                                </CascadingValue>
-                            </CascadingValue>
-                        </CascadingValue>
-                    </CascadingValue>
-                </CascadingValue>
+                <PlanText Markdown="@Model.Markdown" ReviewId="@Model.ReviewId" BlockKeys="@Model.BlockKeys" Annotations="Model.Marks" Review="DecisionContext" LockedKeys="Model.LockedKeys" ToggleLock="LockToggle" />
             }
             else
             {
@@ -230,8 +220,6 @@
     private EventCallback<string> LockToggle => Model.AllowApprove ? default : ToggleLock;
 
     private int dropCount;
-
-    private EventCallback AnnotationRefresh => Model.Pending ? Changed : default;
 
     private string DropBody =>
         dropCount == 1
