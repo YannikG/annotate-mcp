@@ -37,7 +37,7 @@ internal sealed class DocumentSubmitter(IDbContextFactory<PlansDbContext> contex
 
         if (string.IsNullOrWhiteSpace(request.ParentRevisionId))
         {
-            return await Create(db, request, title, markdown, now, cancellationToken);
+            return await Create(db, request, title, markdown, now, firstTry: true, cancellationToken);
         }
 
         return await Continue(db, request, title, markdown, now, cancellationToken);
@@ -80,6 +80,7 @@ internal sealed class DocumentSubmitter(IDbContextFactory<PlansDbContext> contex
         string? title,
         PlanDocument markdown,
         DateTimeOffset now,
+        bool firstTry,
         CancellationToken cancellationToken)
     {
         (Project? project, string? archivedName) = await FindOrAddProject(db, request.FolderPath, now, cancellationToken);
@@ -120,7 +121,17 @@ internal sealed class DocumentSubmitter(IDbContextFactory<PlansDbContext> contex
         db.Add(document);
         db.Add(revision);
         AddBlocks(db, revision.Id, request.Markdown, markdown, []);
-        await db.SaveChangesAsync(cancellationToken);
+        try
+        {
+            await db.SaveChangesAsync(cancellationToken);
+        }
+        catch (DbUpdateException exception) when (firstTry && PlansDatabase.IsUniqueViolation(exception))
+        {
+            // Another submit added the same project or folder since this one looked; file under theirs.
+            db.ChangeTracker.Clear();
+            return await Create(db, request, title, markdown, now, firstTry: false, cancellationToken);
+        }
+
         return Created(project.Id, document.Id, revision);
     }
 

@@ -2,6 +2,7 @@ using Annotate.Plans.Application;
 using Annotate.Plans.Domain;
 
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage;
 
 namespace Annotate.Plans.Infrastructure;
 
@@ -52,7 +53,19 @@ internal sealed class FolderCatalog(IDbContextFactory<PlansDbContext> contexts, 
 
         Folder created = new(Guid.NewGuid().ToString(), project.Value, parent?.Value, clean);
         db.Add(created);
-        await db.SaveChangesAsync(cancellationToken);
+        try
+        {
+            await db.SaveChangesAsync(cancellationToken);
+        }
+        catch (DbUpdateException exception) when (PlansDatabase.IsUniqueViolation(exception))
+        {
+            // Another writer added the same name since the check above: that folder is the one asked for.
+            db.ChangeTracker.Clear();
+            Folder raced = (await Load(db, project.Value, cancellationToken)).Single(folder =>
+                folder.ParentId == parent?.Value && FolderName.Same(folder.Name, clean));
+            return new FolderChange.Created(new FolderId(raced.Id));
+        }
+
         return new FolderChange.Created(new FolderId(created.Id));
     }
 
@@ -78,8 +91,7 @@ internal sealed class FolderCatalog(IDbContextFactory<PlansDbContext> contexts, 
         }
 
         folder.Rename(clean);
-        await db.SaveChangesAsync(cancellationToken);
-        return new FolderChange.Done([]);
+        return await SaveOrTaken(db, cancellationToken);
     }
 
     public async Task<FolderChange> MoveAsync(FolderId id, FolderId? parent, CancellationToken cancellationToken)
@@ -108,8 +120,7 @@ internal sealed class FolderCatalog(IDbContextFactory<PlansDbContext> contexts, 
         }
 
         folder.MoveTo(parent?.Value);
-        await db.SaveChangesAsync(cancellationToken);
-        return new FolderChange.Done([]);
+        return await SaveOrTaken(db, cancellationToken);
     }
 
     public async Task<FolderChange> MoveDocumentAsync(
@@ -238,6 +249,11 @@ internal sealed class FolderCatalog(IDbContextFactory<PlansDbContext> contexts, 
             return new FolderChange.Refused(Taken);
         }
 
+        // A child may share the folder's name and move up beside it before the folder row goes. The folder gives up
+        // its name first, in the same transaction, so the unique sibling index never sees both.
+        await using IDbContextTransaction transaction = await db.Database.BeginTransactionAsync(cancellationToken);
+        folder.Rename(folder.Id);
+        await db.SaveChangesAsync(cancellationToken);
         foreach (Folder child in children)
         {
             child.MoveTo(target);
@@ -250,6 +266,7 @@ internal sealed class FolderCatalog(IDbContextFactory<PlansDbContext> contexts, 
 
         db.Folders.Remove(folder);
         await db.SaveChangesAsync(cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
         return new FolderChange.Done([]);
     }
 
@@ -266,14 +283,30 @@ internal sealed class FolderCatalog(IDbContextFactory<PlansDbContext> contexts, 
             archived.File(null);
         }
 
+        await using IDbContextTransaction transaction = await db.Database.BeginTransactionAsync(cancellationToken);
         DocumentRemoval.Staged staged = await DocumentRemoval.StageAsync(
             db,
             documents.Where(document => document.ArchivedAt is null).Select(document => document.Id).ToArray(),
             cancellationToken);
         db.Folders.RemoveRange(folders.Where(item => subtree.Contains(item.Id)));
         await db.SaveChangesAsync(cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
         await images.ReleaseAsync(staged.Hashes.ToArray(), cancellationToken);
         return new FolderChange.Done(staged.RevisionIds);
+    }
+
+    // A concurrent writer can take the name after the check; the unique index then refuses the save.
+    private static async Task<FolderChange> SaveOrTaken(PlansDbContext db, CancellationToken cancellationToken)
+    {
+        try
+        {
+            await db.SaveChangesAsync(cancellationToken);
+            return new FolderChange.Done([]);
+        }
+        catch (DbUpdateException exception) when (PlansDatabase.IsUniqueViolation(exception))
+        {
+            return new FolderChange.Refused(Taken);
+        }
     }
 
     private static bool Clashes(List<Folder> folders, string? parent, string name, IReadOnlyCollection<string> except) =>

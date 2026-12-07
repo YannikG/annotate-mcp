@@ -19,6 +19,8 @@ sources:
 - Keep the count beside the Documents tab for the whole project.
 - Create a folder in the folder on screen with New folder, a secondary button in the controls line. Rename, move, and delete a folder from the More actions menu on its card. Move a document from the More actions menu in the document page header.
 - Refuse an empty folder name, a name longer than 100 characters, a name with `/`, and a name already used by a sibling folder, ignoring case.
+- Keep one folder when two requests add the same sibling name at once; the later one files into the folder the first added.
+- Delete a folder with its contents, or a document, completely or not at all.
 - Refuse to move a folder under itself or under a folder inside it, in the catalog, not only in the picker.
 - Refuse a target folder from another project, for folders and documents alike.
 - Delete an empty folder without asking. A folder whose only documents are archived counts as empty; those documents go to the top of the library.
