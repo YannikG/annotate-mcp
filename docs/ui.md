@@ -114,9 +114,9 @@ Every plan, document, revision, review, and project page opens with `<PageHeader
 1. **Breadcrumb.** Projects, then the project. On the project page the project name is the current page, not a link. On a document page it continues with Documents and the document's folders, top first, each linking to that folder; the title is the `h1`.
 2. **Title and state badges.** The `h1`, with the states that hold now inline after its text, wrapping with it: Review open, Read-only, Archived. A revision's review status is not a page state; it shows only in the revision dropdown. The review page shows its review status here.
 3. **Meta line.** One muted line under the title: `v3 · agent · model · date` for a revision, the folder path for a project. There is no separate Written by block.
-4. **Actions on the right.** Panel toggles (below 1100px), the copy menu, the revision dropdown, actions on the selected revision (Download report), the one primary action (Continue review, Exit review mode, Edit), and last the `<OverflowMenu>`.
+4. **Actions on the right.** Panel toggles (below 1100px), the copy menu, the revision dropdown, actions on the selected revision (Download report), the one primary action (Continue review, Exit review mode, Edit), and last the `<OverflowMenu>`. Download Markdown also acts on the selected revision, but it is a secondary action, so it is the first item of the overflow menu rather than a button beside Download report.
 
-Secondary and destructive actions (Make read-only, Archive, Restore, Delete) live only in the overflow menu, destructive last. Below 700px the actions wrap under the title. On the review page the action row also holds the review actions after Exit review mode: Auto-close, Request changes, and Approve with Approve and Download report on a plan; Request changes and Accept on a document; below 1100px they collapse into one Actions flyout in that row. No page has a separate toolbar.
+Secondary and destructive actions (Download Markdown, Make read-only, Move, Archive, Restore, Delete) live only in the overflow menu, destructive last. Below 700px the actions wrap under the title. On the review page the action row also holds the review actions after Exit review mode: Auto-close, Request changes, and Approve with Approve and Download report on a plan; Request changes and Accept on a document; below 1100px they collapse into one Actions flyout in that row. No page has a separate toolbar.
 
 **Status badges.** A badge says something that is true now. Every list card shows its own status, because a filter does not imply it: Review open, Changes requested, or Approved on a plan (plus Archived); Review open, Read-only, or Archived on a document.
 
@@ -144,6 +144,7 @@ Reports are standalone HTML and cannot link `tokens.css`, so `PlanReportStyles` 
 | Exit review mode | The right of the review page header, in the same place as Continue review on the document page. It opens the plan or the document |
 | Download a plan report | The plan page header, beside the revision dropdown, when the selected revision is approved (the review page's Approve and Download is part of submitting a review) |
 | Download a document report | The document page header, beside the revision dropdown. It saves the selected revision as standalone HTML |
+| Download a revision as Markdown | The plan or document page header's overflow menu (Download Markdown), for the selected revision whatever its review status. It saves `.md`, or `.zip` with an `images/` folder when the revision shows stored images |
 | Annotate (delete, replace, insert, comment) | The selection popup beside the quote. A locked block shows a toast instead of the popup |
 | Submit review (approve or accept, request changes) | Review actions at the end of the review page header's action row; below 1100px, the Actions flyout in that row |
 | Answer a decision | The decision dialog, opened from the card's Answer button |
