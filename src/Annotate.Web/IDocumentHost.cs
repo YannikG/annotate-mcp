@@ -19,4 +19,5 @@ public sealed record DocumentSubmission(
     string? Model,
     string? ClientName,
     string? ClientVersion,
-    string? Title = null);
+    string? Title = null,
+    string? Folder = null);

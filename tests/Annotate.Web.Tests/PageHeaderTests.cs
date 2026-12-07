@@ -61,7 +61,7 @@ public sealed class PageHeaderTests
     }
 
     [Fact]
-    public void DocumentOverflowHoldsMakeReadOnlyArchiveAndDelete()
+    public void DocumentOverflowHoldsMakeReadOnlyMoveArchiveAndDelete()
     {
         FakePlans plans = new();
         FakeDocuments documents = new();
@@ -79,7 +79,7 @@ public sealed class PageHeaderTests
         {
             IElement actions = page.Find("[data-page-header] [data-page-actions]");
             Assert.Equal(
-                ["Make read-only", "Archive", "Delete"],
+                ["Make read-only", "Move", "Archive", "Delete"],
                 actions.QuerySelectorAll("[role='menuitem']").Select(item => item.TextContent.Trim()));
             Assert.NotNull(actions.QuerySelector("[data-download-report]"));
             Assert.Equal("v1 · 01 Oct 2026", MetaLine(page.Find("[data-meta]")));

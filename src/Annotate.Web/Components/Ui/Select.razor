@@ -1,3 +1,4 @@
+@* While the list is open its keys stay here, so Escape inside a dialog closes only the list. *@
 <span class="select" @attributes="AdditionalAttributes">
     <span class="select-label" id="@labelId">@Label</span>
     <span class="select-control">
@@ -5,7 +6,7 @@
                 aria-haspopup="listbox" aria-expanded="@(open ? "true" : "false")" aria-controls="@listId"
                 aria-labelledby="@labelId @triggerId"
                 aria-activedescendant="@(open ? OptionId(active) : null)"
-                @onclick="Toggle" @onkeydown="OnKey">
+                @onclick="Toggle" @onkeydown="OnKey" @onkeydown:stopPropagation="open">
             <span class="select-value">@CurrentLabel</span>
         </button>
         @if (open)

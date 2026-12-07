@@ -4,6 +4,7 @@ sources:
   - https://github.com/YannikG/annotate-mcp/issues/14
   - https://github.com/YannikG/annotate-mcp/issues/35
   - https://github.com/YannikG/annotate-mcp/issues/52
+  - https://github.com/YannikG/annotate-mcp/issues/37
 ---
 
 # Spec: Submit a document via MCP
@@ -14,6 +15,7 @@ sources:
 - Require `agent` and `model` on every submit. Refuse and insert nothing when either is missing.
 - Accept `previousReviewId` to attach the next revision after changes were requested.
 - Accept an optional `title` that sets or changes the document title. Without it, a revised document keeps its title, and a new document takes the summary or its first heading.
+- Accept an optional `folder` path, such as `Audits/2026`, on the first revision of a document. Names match existing folders ignoring case, missing folders are created, and the document is filed in the last one. A bad name is refused and inserts nothing. A later revision ignores `folder`.
 - Refuse a `title` that names a revision, such as `Rev. 3: …`, `Revision 2`, `v3`, or `Version 2`, and insert nothing.
 - Show only document states beside the document title and on the document list: Review open, Read-only, and Archived.
 - Page the document list 20 documents at a time, like the plan list.

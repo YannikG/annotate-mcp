@@ -32,7 +32,7 @@ Stylesheets load in this order from `App.razor`. Each has one job.
 | `tokens.css` | Every design decision: colours (light + dark), shadows, z-index, type, space, radius |
 | `base.css` | Reset and the only bare-element styles; `.visually-hidden`, `.mono`, the Blazor error boundary |
 | `ui.css` | The component library: buttons, badges, filter chips, stacks, empty states, notices, alerts, context blocks, breadcrumbs, the select dropdown |
-| `cards.css` | Plan and project cards |
+| `cards.css` | Plan, project, and folder cards, and the tools beside the title filter |
 | `dashboard.css` | Dashboard metrics, the weekly chart, and the summary tables |
 | `dialogs.css` | Dialog shell, backdrops, choices, split buttons, the overflow menu |
 | `layout.css` | Shell, navigation, footer, page frames, the page header, the project tab row, grids, responsive breakpoints |
@@ -81,7 +81,7 @@ All live in `src/Annotate.Web/Components/Ui/` and are in scope via `_Imports.raz
 
 **`<Badge>`** — a status pill. `Tone` becomes `data-state`: `pending`, `approved`, `changes`, or `neutral`. Styling keys off `data-state`, so the badge never carries a per-view class.
 
-**`<Select>`** — the only dropdown. A labelled trigger button shows the current value and a chevron; the custom listbox (`role="listbox"`, options as `role="option"`) drops below it, so the open state follows the design system too. Arrows move the selection while open, Enter/Space toggles, Escape or the backdrop closes. Never use a native `<select>` — its option popup cannot be styled. Extra attributes (including `data-*`) splat onto the wrapper.
+**`<Select>`** — the only dropdown. A labelled trigger button shows the current value and a chevron; the custom listbox (`role="listbox"`, options as `role="option"`) drops below it, so the open state follows the design system too. Arrows move the selection while open, Enter/Space toggles, Escape or the backdrop closes. While the list is open its key events stop at the trigger, so Escape inside a `<Dialog>` closes only the list; a second Escape closes the dialog. Never use a native `<select>` — its option popup cannot be styled. Extra attributes (including `data-*`) splat onto the wrapper.
 
 **`<Dialog>`** — the only modal shell for Blazor views. Renders the overlay, backdrop button, and `role="dialog"` panel with `aria-modal` and `aria-labelledby`. Escape and backdrop click raise `Close`. `LabelledBy` must point at the id of the dialog's heading. Form dialogs stay `min(32rem, …)` wide. The Mermaid viewer is built in `diagram-viewer.js` from these same classes, because the rendered SVG is inserted by script and a Blazor re-render would drop it. That panel is nearly the viewport. Zoom in, Zoom out, and Recenter live only there, and dragging the diagram pans it.
 
@@ -101,6 +101,8 @@ All live in `src/Annotate.Web/Components/Ui/` and are in scope via `_Imports.raz
 
 **`<AnnotateToolbar>`** (`Components/Review/`) — the selection popup, the only place annotation commands exist. Its four commands are one data table; the keyboard shortcuts in the footer mirror it.
 
+**`<FolderCard>`**, **`<FolderTrail>`** (`Components/Folders/`) — a folder in the document list, and where the list is. The card opens the folder and carries its More actions menu (Rename, Move, Delete, hooks `data-rename-folder`, `data-move-folder`, `data-delete-folder`). The trail is a breadcrumb inside the list area, not in the page header; the document page header's breadcrumb carries the same folder path. `FolderNameDialog`, `FolderPickerDialog`, and `FolderDeleteDialog` are the folder dialogs; the picker is a `<Select>` of folder paths from `FolderPaths`, which leaves out a folder and everything inside it when that folder is the one moving or being deleted.
+
 **`<DocumentStateBadges>`** (`Components/Browse/`) — the document states: Review open, Read-only, and Archived. The document title and the document list card both use it. Plans use `<PlanBadges>` in their title (Review open, Archived, and the agent/model count) and only Review open on their card. A document has no approval, so a revision's review status shows only in the revision dropdown. Accepting the newest revision closes its review, so Review open goes away.
 
 **`StatusTone`** (`Components/Ui/`) — the one mapping between a review status, its display label, and its badge tone. Pages call `StatusTone.Label` / `StatusTone.Of`; views never switch on `ReviewStatus` themselves.
@@ -109,7 +111,7 @@ All live in `src/Annotate.Web/Components/Ui/` and are in scope via `_Imports.raz
 
 Every plan, document, revision, review, and project page opens with `<PageHeader>`, in this order:
 
-1. **Breadcrumb.** Projects, then the project. On the project page the project name is the current page, not a link.
+1. **Breadcrumb.** Projects, then the project. On the project page the project name is the current page, not a link. On a document page it continues with Documents and the document's folders, top first, each linking to that folder; the title is the `h1`.
 2. **Title and state badges.** The `h1`, with the states that hold now inline after its text, wrapping with it: Review open, Read-only, Archived. A revision's review status is not a page state; it shows only in the revision dropdown. The review page shows its review status here.
 3. **Meta line.** One muted line under the title: `v3 · agent · model · date` for a revision, the folder path for a project. There is no separate Written by block.
 4. **Actions on the right.** Panel toggles (below 1100px), the copy menu, the revision dropdown, actions on the selected revision (Download report), the one primary action (Continue review, Exit review mode, Edit), and last the `<OverflowMenu>`.
@@ -118,7 +120,7 @@ Secondary and destructive actions (Make read-only, Archive, Restore, Delete) liv
 
 **Status badges.** A badge says something that is true now. Every list card shows its own status, because a filter does not imply it: Review open, Changes requested, or Approved on a plan (plus Archived); Review open, Read-only, or Archived on a document.
 
-**One navigation level per view.** A view has at most one row of tabs. Status is a filter, shown as `<FilterChips>`, never a second tab row. On the project page Plans and Documents are the tabs; the status chips and the title filter share one line under them.
+**One navigation level per view.** A view has at most one row of tabs. Status is a filter, shown as `<FilterChips>`, never a second tab row. On the project page Plans and Documents are the tabs; the status chips and the title filter share one line under them. A folder trail inside the Documents list (`Documents / Audits / 2026`) is location, not navigation: it sits above that line only while a folder is open, and folder cards sit at the top of the list itself.
 
 **Empty panels collapse.** The right panel column takes space only when it has something in it. With no annotations (and no decisions on a review), the column collapses at 1100px and up and the Annotations toggle stays visible to open it. The first annotation opens it.
 
@@ -148,6 +150,10 @@ Reports are standalone HTML and cannot link `tokens.css`, so `PlanReportStyles` 
 | Enlarge a Mermaid diagram | Enlarge on that diagram. Zoom in, Zoom out, and Recenter are in the viewer; dragging pans |
 | Enlarge an image | Enlarge on that image. The viewer is separate from the diagram viewer. A downloaded report shows the picture and has no Enlarge |
 | Project edit, archive, delete | The project header, on both Plans and Documents: Edit is a button, Archive or Restore and Delete are in its overflow menu. Archive, restore, and delete ask for confirmation |
+| Create a folder | New folder, a secondary button after the title filter in the Documents controls line. It adds to the folder on screen, then shows All on the first page with the title filter cleared so the new folder is in view. It is absent under Archived |
+| Open a folder | Its card in the Documents list, a step of the folder trail, or a folder step in a document page's breadcrumb |
+| Rename, move, or delete a folder | The More actions menu on that folder's card. An empty folder is deleted at once; a folder with contents asks whether to move or delete them |
+| Move a document to a folder or the top | The document page header's overflow menu (Move) |
 | Filter a project list by status or title | The status chips and the search field on the line under the project's Plans and Documents row |
 | Theme switch | The shared navigation |
 | Copy a plan or review id | The copy menu in the page header |

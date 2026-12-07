@@ -1,0 +1,34 @@
+<Dialog LabelledBy="@titleId" Close="Cancel">
+    <form data-folder-picker @onsubmit="Submit" @onsubmit:preventDefault="true">
+        <h2 id="@titleId">@Title</h2>
+        <Select Label="Move to" Value="@choice" Options="Options" ValueChanged="Choose" data-folder-target />
+        @if (Error is not null)
+        {
+            <p class="alert" role="alert">@Error</p>
+        }
+        <div class="dialog-actions">
+            <Button data-cancel OnClick="Cancel">Cancel</Button>
+            <Button Variant="ButtonVariant.Primary" Type="submit" data-confirm>Move</Button>
+        </div>
+    </form>
+</Dialog>
+
+@code {
+    private readonly string titleId = "folder-picker-title-" + Guid.NewGuid().ToString("N");
+    private string choice = FolderPaths.Top;
+
+    [Parameter, EditorRequired] public string Title { get; set; } = "";
+    [Parameter, EditorRequired] public IReadOnlyList<SelectOption> Options { get; set; } = [];
+
+    /// <summary>The folder chosen when the dialog opens; empty is the top.</summary>
+    [Parameter] public string Value { get; set; } = FolderPaths.Top;
+    [Parameter] public string? Error { get; set; }
+    [Parameter] public EventCallback<string> Confirm { get; set; }
+    [Parameter] public EventCallback Cancel { get; set; }
+
+    protected override void OnInitialized() => choice = Value;
+
+    private void Choose(string value) => choice = value;
+
+    private Task Submit() => Confirm.InvokeAsync(choice);
+}

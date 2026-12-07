@@ -11,6 +11,16 @@
         {
             <a href="/projects/@ProjectId">@ProjectName</a>
         }
+        @if (Folders is not null)
+        {
+            <span aria-hidden="true">/</span>
+            <a href="@FolderPaths.Href(ProjectId, null)">@FolderPaths.TopLabel</a>
+            @foreach (FolderSummary folder in Folders)
+            {
+                <span aria-hidden="true">/</span>
+                <a href="@FolderPaths.Href(ProjectId, folder.FolderId.Value)" data-breadcrumb-folder>@folder.Name</a>
+            }
+        }
     }
 </nav>
 
@@ -24,4 +34,8 @@
     /// <summary>The project is the page itself, so its name is not a link.</summary>
     [Parameter]
     public bool Current { get; set; }
+
+    /// <summary>A document's place in the library, top folder first; null on pages that are not a document.</summary>
+    [Parameter]
+    public IReadOnlyList<FolderSummary>? Folders { get; set; }
 }

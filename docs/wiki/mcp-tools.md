@@ -5,7 +5,7 @@ You mostly see the results: a new revision, a review URL in chat, or feedback af
 | Tool | What you notice |
 | --- | --- |
 | `annotate_plan` | A new plan or revision shows up, and the agent should paste you a review link. |
-| `annotate_document` | A new document or revision shows up, and the agent should paste you a review link. There is no approval; you accept a revision instead, and the document stays editable. The title stays the same across revisions unless the agent sends a new `title`, and a title with a revision number in it is refused. |
+| `annotate_document` | A new document or revision shows up, and the agent should paste you a review link. There is no approval; you accept a revision instead, and the document stays editable. The title stays the same across revisions unless the agent sends a new `title`, and a title with a revision number in it is refused. A `folder` path such as `Audits/2026` files a new document in that folder, creating it if needed; later revisions leave the document where you put it. |
 | `await_document_review` | The agent is blocked until you accept, request changes, or set the document read-only. It gets `accepted`, `changes_requested`, or `read_only`. |
 | `archive_document` | A document leaves the active list, same idea as archive in the UI. |
 | `await_plan_review` | The agent is blocked on your decision for that review. |

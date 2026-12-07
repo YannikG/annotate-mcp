@@ -94,12 +94,23 @@ internal sealed class DocumentSubmitter(IDbContextFactory<PlansDbContext> contex
             return new DocumentSubmitOutcome.Refused("Image was not found.");
         }
 
+        string? folderId = null;
+        if (FolderName.Path(request.Folder) is IReadOnlyList<string> names)
+        {
+            (folderId, string? folderError) = await FolderCatalog.FileAsync(db, project!.Id, names, cancellationToken);
+            if (folderError is not null)
+            {
+                return new DocumentSubmitOutcome.Refused(folderError);
+            }
+        }
+
         Document document = new(
             NewId(),
             project!.Id,
             title ?? PlanTitle.Choose(request.Summary, markdown),
             EmptyToNull(request.SessionId),
             now);
+        document.File(folderId);
         Revision revision = NewRevision(request, document.Id, 1, null, now);
         db.Add(document);
         db.Add(revision);

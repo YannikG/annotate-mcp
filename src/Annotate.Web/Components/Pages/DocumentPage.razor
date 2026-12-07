@@ -5,6 +5,8 @@
 @inject IReviews Reviews
 @inject IReportScript Report
 @inject IServiceProvider Services
+@inject IFolders Folders
+@inject IToast Toast
 @inject NavigationManager Navigation
 
 <PageTitle>@(model?.Title ?? "Document") · Annotate</PageTitle>
@@ -15,7 +17,11 @@
 }
 else if (model is not null)
 {
-    <DocumentView Model="model" Archive="Archive" Restore="Restore" Delete="Delete" MarkReadOnly="MarkReadOnly" ClearReadOnly="ClearReadOnly" DownloadReport="DownloadReport" RevisionChanged="Choose" />
+    <DocumentView Model="model" Archive="Archive" Restore="Restore" Delete="Delete" MarkReadOnly="MarkReadOnly" ClearReadOnly="ClearReadOnly" DownloadReport="DownloadReport" RevisionChanged="Choose" Move="OpenMove" />
+    @if (moveOptions is not null)
+    {
+        <FolderPickerDialog Title="Move this document" Options="moveOptions" Value="@moveFrom" Error="@moveError" Confirm="Move" Cancel="CloseMove" />
+    }
 }
 
 @code {
@@ -27,6 +33,10 @@ else if (model is not null)
     private bool missing;
 
     private readonly Dictionary<string, DateTimeOffset> created = [];
+
+    private IReadOnlyList<SelectOption>? moveOptions;
+    private string moveFrom = FolderPaths.Top;
+    private string? moveError;
 
     protected override async Task OnParametersSetAsync() => await Load();
 
@@ -73,6 +83,9 @@ else if (model is not null)
 
         string? selectedId = string.IsNullOrEmpty(RevisionId) ? newestId : RevisionId;
         ProjectSummary? project = await Plans.ProjectAsync(document.ProjectId, CancellationToken.None);
+        IReadOnlyList<FolderSummary> trail = FolderPaths.Trail(
+            await Folders.FoldersAsync(document.ProjectId, CancellationToken.None),
+            document.FolderId?.Value);
         model = new DocumentViewModel(
             document.Title,
             project?.ProjectId.Value,
@@ -82,7 +95,8 @@ else if (model is not null)
             document.Archived,
             revisions,
             selectedId,
-            await Body(selectedId));
+            await Body(selectedId),
+            Folders: trail);
     }
 
     private async Task Choose(string revisionId)
@@ -139,6 +153,39 @@ else if (model is not null)
                 await ImageSources.ForAsync(Services, selected.Markdown, CancellationToken.None)),
             "document.html");
         model = model with { ReportError = download.Saved ? null : download.Error };
+    }
+
+    private async Task OpenMove()
+    {
+        DocumentDetail? document = await Documents.DocumentAsync(new DocumentId(Id), CancellationToken.None);
+        if (document is null)
+        {
+            return;
+        }
+
+        moveOptions = FolderPaths.Options(await Folders.FoldersAsync(document.ProjectId, CancellationToken.None));
+        moveFrom = document.FolderId?.Value ?? FolderPaths.Top;
+        moveError = null;
+    }
+
+    private async Task Move(string target)
+    {
+        FolderChange outcome = await Folders.MoveDocumentAsync(new DocumentId(Id), FolderPaths.Id(target), CancellationToken.None);
+        if (outcome is FolderChange.Refused refused)
+        {
+            moveError = refused.Error;
+            return;
+        }
+
+        Toast.Show("Moved to " + (moveOptions?.FirstOrDefault(option => option.Value == target)?.Label ?? FolderPaths.TopLabel) + ".");
+        CloseMove();
+        await Load();
+    }
+
+    private void CloseMove()
+    {
+        moveOptions = null;
+        moveError = null;
     }
 
     private async Task Archive() => await Change(await Documents.ArchiveAsync(new DocumentId(Id), CancellationToken.None));

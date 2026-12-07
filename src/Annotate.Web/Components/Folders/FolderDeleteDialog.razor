@@ -1,0 +1,54 @@
+<Dialog LabelledBy="@titleId" Close="Cancel">
+    <form data-folder-delete-dialog @onsubmit="Submit" @onsubmit:preventDefault="true">
+        <h2 id="@titleId">Delete “@Name”?</h2>
+        <p>This folder is not empty. The folder goes either way; choose what happens to what is in it.</p>
+        <div class="choices" role="radiogroup" aria-label="Contents">
+            <label class="choice">
+                <input type="radio" name="@groupName" data-move-contents checked="@(!deleteContents)" @onclick="() => deleteContents = false" />
+                Move its documents and folders
+            </label>
+            <label class="choice">
+                <input type="radio" name="@groupName" data-delete-contents checked="@deleteContents" @onclick="() => deleteContents = true" />
+                Delete its documents and folders, with everything inside them
+            </label>
+        </div>
+        @if (!deleteContents)
+        {
+            <Select Label="Move to" Value="@target" Options="Options" ValueChanged="Choose" data-folder-target />
+        }
+        @if (Error is not null)
+        {
+            <p class="alert" role="alert">@Error</p>
+        }
+        <div class="dialog-actions">
+            <Button data-cancel OnClick="Cancel">Cancel</Button>
+            <Button Variant="ButtonVariant.Destructive" Type="submit" data-confirm>Delete folder</Button>
+        </div>
+    </form>
+</Dialog>
+
+@code {
+    private readonly string titleId = "folder-delete-title-" + Guid.NewGuid().ToString("N");
+    private readonly string groupName = "folder-contents-" + Guid.NewGuid().ToString("N");
+    private bool deleteContents;
+    private string target = FolderPaths.Top;
+
+    [Parameter, EditorRequired] public string Name { get; set; } = "";
+
+    /// <summary>Where the contents may go: never the folder itself or a folder inside it.</summary>
+    [Parameter, EditorRequired] public IReadOnlyList<SelectOption> Options { get; set; } = [];
+
+    /// <summary>The place chosen when the dialog opens, normally the folder's parent.</summary>
+    [Parameter] public string Value { get; set; } = FolderPaths.Top;
+    [Parameter] public string? Error { get; set; }
+    [Parameter] public EventCallback<FolderDeletion> Confirm { get; set; }
+    [Parameter] public EventCallback Cancel { get; set; }
+
+    protected override void OnInitialized() => target = Value;
+
+    private void Choose(string value) => target = value;
+
+    private Task Submit() => Confirm.InvokeAsync(deleteContents
+        ? new FolderDeletion.DeleteContents()
+        : new FolderDeletion.MoveContents(FolderPaths.Id(target)));
+}

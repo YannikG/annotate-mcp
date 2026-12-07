@@ -1,6 +1,8 @@
 @page "/projects/{Id}/documents"
 @inject IPlans Plans
 @inject IProjectDocumentPages Pages
+@inject IFolders FolderCatalog
+@inject IReviews Reviews
 
 <PageTitle>@(project?.DisplayName ?? "Documents") · Annotate</PageTitle>
 
@@ -12,35 +14,67 @@ else if (project is not null && listing is not null)
 {
     <ProjectBrowse ProjectId="@Id" DisplayName="@project.DisplayName" FolderPath="@project.FolderPath"
         Archived="@project.Archived" Current="documents" PlanCount="@project.PlanCount" Changed="Load">
-        <DocumentList Listing="listing" Tab="tab" Page="pageNumber" Filter="@filter" FilterChanged="SelectFilter" TabSelected="SelectTab" PageSelected="SelectPage" />
+        <DocumentList Listing="listing" Tab="tab" Page="pageNumber" Filter="@filter" FilterChanged="SelectFilter" TabSelected="SelectTab" PageSelected="SelectPage"
+            ProjectId="@Id" Folders="FolderPaths.Children(folders, Folder)" Trail="FolderPaths.Trail(folders, Folder)" FolderRequested="Open" />
+        @if (error is not null && request is null)
+        {
+            <p class="alert" role="alert" data-folder-error>@error</p>
+        }
+        @switch (request)
+        {
+            case { Action: FolderAction.Create }:
+                <FolderNameDialog Title="New folder" ConfirmLabel="Create" Error="@error" Save="Create" Cancel="Close" />
+                break;
+            case { Action: FolderAction.Rename, Folder: FolderSummary renamed }:
+                <FolderNameDialog Title="Rename folder" ConfirmLabel="Save" Value="@renamed.Name" Error="@error" Save="Rename" Cancel="Close" />
+                break;
+            case { Action: FolderAction.Move, Folder: FolderSummary moved }:
+                <FolderPickerDialog Title="@($"Move “{moved.Name}”")" Options="FolderPaths.Options(folders, moved.FolderId.Value)"
+                    Value="@(moved.ParentId?.Value ?? FolderPaths.Top)" Error="@error" Confirm="Move" Cancel="Close" />
+                break;
+            case { Action: FolderAction.Delete, Folder: FolderSummary deleted }:
+                <FolderDeleteDialog Name="@deleted.Name" Options="FolderPaths.Options(folders, deleted.FolderId.Value)"
+                    Value="@(deleted.ParentId?.Value ?? FolderPaths.Top)" Error="@error" Confirm="Delete" Cancel="Close" />
+                break;
+        }
     </ProjectBrowse>
 }
 
 @code {
     [Parameter] public string Id { get; set; } = "";
 
+    /// <summary>The folder on screen; absent at the top of the document library.</summary>
+    [SupplyParameterFromQuery(Name = "folder")] public string? FolderQuery { get; set; }
+
+    private string? Folder => string.IsNullOrEmpty(FolderQuery) ? null : FolderQuery;
+
     private ProjectDocumentListing? listing;
     private ProjectSummary? project;
+    private IReadOnlyList<FolderSummary> folders = [];
     private bool missing;
-    private string? loadedId;
+    private (string Id, string? Folder)? loadedPlace;
     private ProjectDocumentTab tab = ProjectDocumentTab.Active;
     private int pageNumber = 1;
     private string filter = "";
+    private FolderRequest? request;
+    private string? error;
 
     // Typing fires a load per key; only the newest load may replace the list.
     private int loads;
 
     protected override async Task OnParametersSetAsync()
     {
-        if (loadedId == Id)
+        if (loadedPlace == (Id, Folder))
         {
             return;
         }
 
-        loadedId = Id;
+        loadedPlace = (Id, Folder);
         tab = ProjectDocumentTab.Active;
         pageNumber = 1;
         filter = "";
+        request = null;
+        error = null;
         await Load();
     }
 
@@ -64,11 +98,81 @@ else if (project is not null && listing is not null)
         await Load();
     }
 
+    private async Task Open(FolderRequest next)
+    {
+        error = null;
+        if (next is not { Action: FolderAction.Delete, Folder: FolderSummary folder })
+        {
+            request = next;
+            return;
+        }
+
+        // An empty folder goes without asking; one with contents asks what happens to them.
+        FolderChange outcome = await FolderCatalog.DeleteAsync(folder.FolderId, new FolderDeletion.OnlyIfEmpty(), CancellationToken.None);
+        if (outcome is FolderChange.NotEmpty)
+        {
+            request = next;
+            return;
+        }
+
+        await Finish(outcome);
+    }
+
+    private async Task Create(string name)
+    {
+        FolderChange outcome = await FolderCatalog.CreateAsync(new ProjectId(Id), FolderPaths.Id(Folder), name, CancellationToken.None);
+        if (outcome is FolderChange.Created)
+        {
+            // Folder cards show under All on the first page, unfiltered, so the new folder is in view.
+            tab = ProjectDocumentTab.Active;
+            pageNumber = 1;
+            filter = "";
+        }
+
+        await Finish(outcome);
+    }
+
+    private async Task Rename(string name) =>
+        await Finish(await FolderCatalog.RenameAsync(request!.Folder!.FolderId, name, CancellationToken.None));
+
+    private async Task Move(string target) =>
+        await Finish(await FolderCatalog.MoveAsync(request!.Folder!.FolderId, FolderPaths.Id(target), CancellationToken.None));
+
+    private async Task Delete(FolderDeletion deletion) =>
+        await Finish(await FolderCatalog.DeleteAsync(request!.Folder!.FolderId, deletion, CancellationToken.None));
+
+    private async Task Finish(FolderChange outcome)
+    {
+        if (outcome is FolderChange.Refused refused)
+        {
+            error = refused.Error;
+            return;
+        }
+
+        if (outcome is FolderChange.Done { RevisionIds.Count: > 0 } done)
+        {
+            await Reviews.RemoveRevisionsAsync(done.RevisionIds, CancellationToken.None);
+        }
+
+        request = null;
+        error = null;
+        await Load();
+    }
+
+    private void Close()
+    {
+        request = null;
+        error = null;
+    }
+
     private async Task Load()
     {
         int load = ++loads;
         ProjectSummary? found = await Plans.ProjectAsync(new ProjectId(Id), CancellationToken.None);
-        if (found is null)
+        IReadOnlyList<FolderSummary> nextFolders = found is null
+            ? []
+            : await FolderCatalog.FoldersAsync(found.ProjectId, CancellationToken.None);
+        if (found is null || (Folder is not null && nextFolders.All(folder => folder.FolderId.Value != Folder)))
         {
             missing = true;
             listing = null;
@@ -76,7 +180,7 @@ else if (project is not null && listing is not null)
             return;
         }
 
-        ProjectDocumentListing next = await Pages.PageAsync(found.ProjectId, tab, pageNumber, filter, CancellationToken.None);
+        ProjectDocumentListing next = await Pages.PageAsync(found.ProjectId, tab, pageNumber, filter, Folder, CancellationToken.None);
         if (load != loads)
         {
             return;
@@ -84,6 +188,7 @@ else if (project is not null && listing is not null)
 
         missing = false;
         project = found;
+        folders = nextFolders;
         listing = next;
     }
 }

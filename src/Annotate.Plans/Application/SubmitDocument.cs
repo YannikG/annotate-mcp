@@ -10,4 +10,5 @@ public sealed record SubmitDocument(
     string? Model = null,
     string? ClientName = null,
     string? ClientVersion = null,
-    string? Title = null);
+    string? Title = null,
+    string? Folder = null);

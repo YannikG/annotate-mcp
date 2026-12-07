@@ -140,9 +140,34 @@ internal static class PlansModel
             entity.Property(document => document.UpdatedAt).HasColumnName("updated_at");
             entity.Property(document => document.ArchivedAt).HasColumnName("archived_at");
             entity.Property(document => document.ReadOnlyAt).HasColumnName("read_only_at");
+            entity.Property(document => document.FolderId).HasColumnName("folder_id").HasMaxLength(IdLength);
             entity.HasOne<Project>()
                 .WithMany()
                 .HasForeignKey(document => document.ProjectId)
+                .OnDelete(DeleteBehavior.Cascade);
+            entity.HasOne<Folder>()
+                .WithMany()
+                .HasForeignKey(document => document.FolderId)
+                .IsRequired(false)
+                .OnDelete(DeleteBehavior.SetNull);
+        });
+
+        modelBuilder.Entity<Folder>(entity =>
+        {
+            entity.ToTable("folders");
+            entity.HasKey(folder => folder.Id);
+            entity.Property(folder => folder.Id).HasColumnName("id").HasMaxLength(IdLength);
+            entity.Property(folder => folder.ProjectId).HasColumnName("project_id").HasMaxLength(IdLength);
+            entity.Property(folder => folder.ParentId).HasColumnName("parent_id").HasMaxLength(IdLength);
+            entity.Property(folder => folder.Name).HasColumnName("name").HasMaxLength(FolderName.MaxLength).IsRequired();
+            entity.HasOne<Project>()
+                .WithMany()
+                .HasForeignKey(folder => folder.ProjectId)
+                .OnDelete(DeleteBehavior.Cascade);
+            entity.HasOne<Folder>()
+                .WithMany()
+                .HasForeignKey(folder => folder.ParentId)
+                .IsRequired(false)
                 .OnDelete(DeleteBehavior.Cascade);
         });
 

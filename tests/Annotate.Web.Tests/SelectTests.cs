@@ -29,6 +29,30 @@ public sealed class SelectTests
     }
 
     [Fact]
+    public async Task EscapeInAnOpenSelectClosesOnlyTheListInsideADialog()
+    {
+        using BunitContext context = new();
+        int closes = 0;
+        IRenderedComponent<Dialog> dialog = context.Render<Dialog>(parameters => parameters
+            .Add(component => component.LabelledBy, "title")
+            .Add(component => component.Close, () => closes++)
+            .AddChildContent<Select>(select => select
+                .Add(component => component.Label, "Move to")
+                .Add(component => component.Value, "v1")
+                .Add(component => component.Options, Options)));
+
+        await dialog.Find("[data-select-trigger]").ClickAsync();
+        Assert.NotNull(dialog.Find("[role='listbox']"));
+        await dialog.Find("[data-select-trigger]").KeyDownAsync("Escape");
+
+        Assert.Empty(dialog.FindAll("[role='listbox']"));
+        Assert.Equal(0, closes);
+
+        await dialog.Find("[data-select-trigger]").KeyDownAsync("Escape");
+        Assert.Equal(1, closes);
+    }
+
+    [Fact]
     public async Task OpeningListsAllOptions()
     {
         using BunitContext context = new();

@@ -7,3 +7,4 @@ public readonly record struct PlanId(string Value);
 public readonly record struct DocumentId(string Value);
 
 public readonly record struct RevisionId(string Value);
+public readonly record struct FolderId(string Value);

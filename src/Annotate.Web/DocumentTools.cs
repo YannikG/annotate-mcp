@@ -20,6 +20,7 @@ internal sealed class DocumentTools
         [Description("Required. Agent product making this call, for example Cursor, Claude Code, or Codex CLI.")] string? agent = null,
         [Description("Required. Exact model id currently generating this document. Send it on every call.")] string? model = null,
         [Description("Optional. The document title. It names the topic and stays stable across revisions; never put a revision number in it. Send it to set or change the title. Without it, a revised document keeps its title, and a new one is named from summary or its first heading.")] string? title = null,
+        [Description("Optional. A folder path in the project's document library, such as Audits/2026. Names are separated by /, match existing folders ignoring case, and missing folders are created. It files the document on its first revision only; a later revision ignores it, and a person moves the document from then on.")] string? folder = null,
         CancellationToken cancellationToken = default)
     {
         string requestHost = http.HttpContext?.Request.Host.Value ?? "";
@@ -34,7 +35,8 @@ internal sealed class DocumentTools
                 model,
                 server.ClientInfo?.Name,
                 server.ClientInfo?.Version,
-                title),
+                title,
+                folder),
             requestHost,
             cancellationToken);
     }

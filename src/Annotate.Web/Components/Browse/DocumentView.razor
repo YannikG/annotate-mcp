@@ -1,7 +1,7 @@
 <div class="frame">
     @if (Model.Selected is not null)
     {
-        <RevisionView Model="Model.Selected" Title="@Model.Title" ProjectId="@Model.ProjectId" ProjectName="@Model.ProjectName">
+        <RevisionView Model="Model.Selected" Title="@Model.Title" ProjectId="@Model.ProjectId" ProjectName="@Model.ProjectName" Folders="Model.Folders">
             <Badges><DocumentStateBadges ReviewOpen="@(Model.PendingReviewId is not null)" ReadOnly="@Model.ReadOnly" Archived="@Model.Archived" /></Badges>
             <Controls>
                 <RevisionPicker Revisions="Model.Revisions" SelectedId="@Model.SelectedId" RevisionChanged="RevisionChanged" />
@@ -50,6 +50,7 @@ else if (mode == Mode.Delete)
     [Parameter] public EventCallback Delete { get; set; }
     [Parameter] public EventCallback MarkReadOnly { get; set; }
     [Parameter] public EventCallback ClearReadOnly { get; set; }
+    [Parameter] public EventCallback Move { get; set; }
     [Parameter] public EventCallback DownloadReport { get; set; }
     [Parameter] public EventCallback<string> RevisionChanged { get; set; }
 
@@ -71,6 +72,7 @@ else if (mode == Mode.Delete)
     private MenuItem[] Items =>
     [
         Model.ReadOnly ? new("edit-document", "Make editable") : new("read-only-document", "Make read-only"),
+        new("move-document", "Move"),
         Model.Archived ? new("restore", "Restore") : new("archive", "Archive"),
         new("delete", "Delete", Destructive: true),
     ];
@@ -88,6 +90,7 @@ else if (mode == Mode.Delete)
         {
             "read-only-document" => MarkReadOnly.InvokeAsync(),
             "edit-document" => ClearReadOnly.InvokeAsync(),
+            "move-document" => Move.InvokeAsync(),
             _ => Task.CompletedTask,
         };
     }
