@@ -52,7 +52,7 @@ An archived plan leaves the active lists: pending, changes requested, recently a
 
 `images(id, plan_id nullable, document_id nullable, created_at)` — exactly one of `plan_id` and `document_id` is set. An image belongs to that plan or document.
 
-`image_versions(image_id, number, content_hash, media_type, byte_length, created_at)` — immutable. `number` starts at 1. The bytes are a file `{DataDir}/images/{content_hash}`, one file per hash. The same bytes are not stored again. A later version is appended only when `add_image` is called with that image id and `newVersion` true.
+`image_versions(image_id, number, content_hash, media_type, byte_length, created_at)` — immutable. `number` starts at 1. The bytes are a file `{DataDir}/images/{content_hash}`, one file per hash. The same bytes are not stored again. A later version is appended only when `add_image` is called with that image id and `newVersion` true. The page loads a version from `/images/{image_id}/{number}`, which returns its media type and `Cache-Control: public, max-age=31536000, immutable`, because a version never changes.
 
 `revisions(id, plan_id nullable, document_id nullable, number, parent_revision_id, markdown, summary, story_url, acceptance_criteria, agent nullable, model nullable, client_name nullable, client_version nullable, created_at)` — immutable. Exactly one of `plan_id` and `document_id` is set. `agent` and `model` are required on `annotate_plan` and `annotate_document`. A submit that omits either is refused and inserts nothing. A later revision does not inherit them from its parent. `client_name` and `client_version` come from the MCP client and may be null. Each value is at most 100 characters.
 

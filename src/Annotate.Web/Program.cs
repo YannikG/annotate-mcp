@@ -82,10 +82,18 @@ app.MapGet("/images/{imageId}/{version:int}", async (
     string imageId,
     int version,
     IImages images,
+    HttpResponse response,
     CancellationToken cancellationToken) =>
 {
     ImageFile? file = await images.ReadAsync(imageId, version, cancellationToken);
-    return file is null ? Results.NotFound() : Results.File(file.Bytes, file.MediaType);
+    if (file is null)
+    {
+        return Results.NotFound();
+    }
+
+    // A version's bytes never change, so the browser may keep them forever.
+    response.Headers.CacheControl = "public, max-age=31536000, immutable";
+    return Results.File(file.Bytes, file.MediaType);
 });
 app.MapMcp("/mcp");
 app.MapStaticAssets();

@@ -157,6 +157,65 @@ public sealed class ImageStoreTests
         Assert.Equal(0, Files(open));
     }
 
+    [Fact]
+    public async Task DocumentSubmitNamingAMissingVersionInsertsNothing()
+    {
+        await using OpenPlans open = await OpenPlans.Open();
+        await using ServiceProvider host = open.Plans();
+        IDocuments documents = host.GetRequiredService<IDocuments>();
+        IImages images = host.GetRequiredService<IImages>();
+        string folder = Path.Combine(Path.GetTempPath(), "annotate-" + Guid.NewGuid().ToString("N"));
+        DocumentSubmitOutcome.Created document = Assert.IsType<DocumentSubmitOutcome.Created>(
+            await documents.SubmitAsync(new SubmitDocument("# Audit\n", null, folder, null, null, "Cursor", "claude-opus-4"), CancellationToken.None));
+        ImageOutcome.Stored stored = Assert.IsType<ImageOutcome.Stored>(await Add(images, Png, null, document.Document.Value));
+
+        DocumentSubmitOutcome missing = await documents.SubmitAsync(
+            new SubmitDocument($"# Audit\n\n![Floor]({ImageReference.Reference(stored.ImageId, 2)})\n", null, folder, null, document.Revision.Value, "Cursor", "claude-opus-4"),
+            CancellationToken.None);
+
+        Assert.Equal("Image was not found.", Assert.IsType<DocumentSubmitOutcome.Refused>(missing).Error);
+        Assert.Single((await documents.DocumentAsync(document.Document, CancellationToken.None))!.Revisions);
+    }
+
+    [Fact]
+    public async Task SvgIsRefusedAndWritesNothing()
+    {
+        await using OpenPlans open = await OpenPlans.Open();
+        await using ServiceProvider host = open.Plans();
+        IImages images = host.GetRequiredService<IImages>();
+        SubmitOutcome.Created created = await Submit(host.GetRequiredService<IPlans>(), "# Plan\n");
+        byte[] svg = "<svg xmlns=\"http://www.w3.org/2000/svg\"></svg>"u8.ToArray();
+
+        Assert.IsType<ImageOutcome.Refused>(await images.AddAsync(
+            new AddImage(Convert.ToBase64String(svg), "image/svg+xml", created.Plan.Value, null, null, false),
+            CancellationToken.None));
+        Assert.IsType<ImageOutcome.Refused>(await images.AddAsync(
+            new AddImage(Convert.ToBase64String(svg), null, created.Plan.Value, null, null, false),
+            CancellationToken.None));
+        Assert.Equal(0, Files(open));
+    }
+
+    [Fact]
+    public async Task DeleteProjectRemovesItsFiles()
+    {
+        await using OpenPlans open = await OpenPlans.Open();
+        await using ServiceProvider host = open.Plans();
+        IPlans plans = host.GetRequiredService<IPlans>();
+        IDocuments documents = host.GetRequiredService<IDocuments>();
+        IImages images = host.GetRequiredService<IImages>();
+        string folder = Path.Combine(Path.GetTempPath(), "annotate-" + Guid.NewGuid().ToString("N"));
+        SubmitOutcome.Created plan = await Submit(plans, "# Plan\n", folder: folder);
+        DocumentSubmitOutcome.Created document = Assert.IsType<DocumentSubmitOutcome.Created>(
+            await documents.SubmitAsync(new SubmitDocument("# Audit\n", null, folder, null, null, "Cursor", "claude-opus-4"), CancellationToken.None));
+        await Add(images, Png, plan.Plan.Value, null);
+        await Add(images, OtherPng, null, document.Document.Value);
+        Assert.Equal(2, Files(open));
+
+        Assert.IsType<ProjectChange.Done>(await plans.DeleteProjectAsync(plan.Project, CancellationToken.None));
+
+        Assert.Equal(0, Files(open));
+    }
+
     private static int Files(OpenPlans open)
     {
         string folder = Path.Combine(open.ImageDirectory, "images");
