@@ -17,13 +17,16 @@ root = pathlib.Path(sys.argv[1])
 render_only = sys.argv[2]
 pages = {
     "docs/wiki/home.md": "Home",
-    "docs/wiki/how-a-review-works.md": "How-a-review-works",
-    "docs/wiki/annotating-a-plan.md": "Annotating-a-plan",
-    "docs/wiki/projects-and-plans.md": "Projects-and-plans",
+    "docs/wiki/review-a-plan.md": "Review-a-plan",
+    "docs/wiki/review-a-document.md": "Review-a-document",
+    "docs/wiki/images-and-diagrams.md": "Images-and-diagrams",
+    "docs/wiki/references-figures-and-tables.md": "References-figures-and-tables",
+    "docs/wiki/compare-revisions.md": "Compare-revisions",
+    "docs/wiki/export.md": "Export",
     "docs/wiki/dashboard.md": "Dashboard",
-    "docs/wiki/decision-fences.md": "Decision-fences",
-    "docs/wiki/mcp-tools.md": "MCP-tools",
     "docs/wiki/agent-skills.md": "Agent-skills",
+    "docs/wiki/mcp-tools.md": "MCP-tools",
+    "docs/wiki/troubleshooting.md": "Troubleshooting",
     "docs/installation/README.md": "Installation-guide",
     "docs/installation/claude-code/README.md": "Installation-guide-Claude-Code",
     "docs/installation/codex/README.md": "Installation-guide-Codex",
@@ -37,18 +40,21 @@ sidebar = """\
 **Use it**
 
 * [Home](Home)
-* [How a review works](How-a-review-works)
-* [Annotating a plan](Annotating-a-plan)
-* [Projects and plans](Projects-and-plans)
-* [Dashboard](Dashboard)
-* [Decision fences](Decision-fences)
-* [MCP tools](MCP-tools)
-* [Agent skills](Agent-skills)
 * [Installation guide](Installation-guide)
   * [Claude Code](Installation-guide-Claude-Code)
   * [Codex](Installation-guide-Codex)
   * [Cursor](Installation-guide-Cursor)
   * [OpenCode](Installation-guide-OpenCode)
+* [Review a plan](Review-a-plan)
+* [Review a document](Review-a-document)
+* [Images and diagrams](Images-and-diagrams)
+* [References, figures, and tables](References-figures-and-tables)
+* [Compare revisions](Compare-revisions)
+* [Export](Export)
+* [Dashboard and projects](Dashboard)
+* [Agent skills](Agent-skills)
+* [MCP tools](MCP-tools)
+* [Troubleshooting](Troubleshooting)
 
 **Work on it**
 
@@ -56,12 +62,15 @@ sidebar = """\
 * [Contribution guide](Contribution-guide)
 * [Design](Design)
 """
-link = re.compile(r"\[([^\]]+)\]\(([^)\s]+)\)")
+link = re.compile(r"(!?)\[([^\]]+)\]\(([^)\s]+)\)")
 blob = "https://github.com/YannikG/annotate-mcp/blob/main/"
+# A wiki page shows a repository image from its raw URL; a blob URL is an HTML page, not a picture.
+raw = "https://github.com/YannikG/annotate-mcp/raw/main/"
 
 def resolve(source, url):
     path, _, anchor = url.partition("#")
-    if path.startswith(("http://", "https://", "mailto:")) or path == "":
+    # Any scheme (https:, mailto:, annotate-image:) is not a repository path.
+    if re.match(r"^[a-z][a-z0-9+.-]*:", path) or path == "":
         return None
     parent = posixpath.dirname(source)
     resolved = posixpath.normpath(posixpath.join(parent, path))
@@ -70,11 +79,13 @@ def resolve(source, url):
 
 def replace(source, line):
     def one(match):
-        text, url = match.group(1), match.group(2)
+        bang, text, url = match.group(1), match.group(2), match.group(3)
         resolved = resolve(source, url)
         if resolved is None:
             return match.group(0)
         path, suffix = resolved
+        if bang:
+            return f"![{text}]({raw}{path}{suffix})"
         if path in pages:
             return f"[{text}]({pages[path]}{suffix})"
         return f"[{text}]({blob}{path}{suffix})"

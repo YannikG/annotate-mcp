@@ -1,26 +1,39 @@
 # MCP tools
 
-You mostly see the results: a new revision, a review URL in chat, or feedback after you request changes.
+These are the tools the agent calls. You mostly see their results: a new revision, a review link in the chat, or the agent going back to work after your review. The [agent skills](agent-skills.md) teach an agent to use them well.
+
+## Plans
 
 | Tool | What you notice |
 | --- | --- |
-| `annotate_plan` | A new plan or revision shows up, and the agent should paste you a review link. |
-| `annotate_document` | A new document or revision shows up, and the agent should paste you a review link. There is no approval; you accept a revision instead, and the document stays editable. The title stays the same across revisions unless the agent sends a new `title`, and a title with a revision number in it is refused. A `folder` path such as `Audits/2026` files a new document in that folder, creating it if needed; later revisions leave the document where you put it. |
-| `await_document_review` | The agent is blocked until you accept, request changes, or set the document read-only. It gets `accepted`, `changes_requested`, or `read_only`. |
-| `archive_document` | A document leaves the active list, same idea as archive in the UI. |
-| `await_plan_review` | The agent is blocked on your decision for that review. |
-| `archive_plan` | A finished plan leaves the active lists, same idea as archive in the UI. |
-| `get_plan_markdown_guide` | The agent calls it before a plan with diagrams, tables, decision fences, stored images, or numbered references. |
-| `add_image` | Stores a picture on a plan or a document. The same bytes come back as the existing image. A new version has to be asked for. |
-| `list_revision_blocks` / `read_revision_block` | Lets the agent inspect stored blocks on a revision by block key. |
-| `annotate_block` | A reviewing agent comments on one whole block of a pending review. The note starts not accepted. |
+| `annotate_plan` | A new plan, or a new revision when the agent sends `previousReviewId`. The agent should paste you the review link. |
+| `await_plan_review` | The agent waits for your decision. It gets `plan_status=approved`, or `plan_status=rejected` with your feedback. |
+| `archive_plan` | A finished plan leaves the active lists, as Archive does in the page. |
 
-## References, figures, and tables
+## Documents
 
-An agent can number its sources, figures, and tables IEEE style. It cites with `[^key]` and defines each source once on a `[^key]: entry` line, usually at the end. You see `[1]`, `[2]` in the text, numbered by first citation, and a References list at the end of the plan or document; a click on a number scrolls there. A `Figure:` line after a picture or a diagram reads `Fig. 1.` below it, a `Table:` line before a table reads `TABLE I` above it, and `[@fig:key]` or `[@tab:key]` in the text reads `Fig. 1` or `Table I`. The HTML report and the Markdown download show the same numbers.
+| Tool | What you notice |
+| --- | --- |
+| `annotate_document` | A new document, or a new revision. There is no approval; you accept a revision instead. |
+| `await_document_review` | The agent waits until you accept, request changes, or make the document read-only. It gets `accepted`, `changes_requested`, or `read_only`. |
+| `archive_document` | A document leaves the active list, as Archive does in the page. |
 
-You can annotate citations, captions, and the entries in the References list like any other text. A citation without a definition, or a cross-reference without a caption, is refused before you see it. A definition nothing cites still shows, marked Not cited, and the agent gets a warning.
+## Shared
 
-The [agent skills](agent-skills.md) teach an agent how to use these tools well.
+| Tool | What you notice |
+| --- | --- |
+| `get_plan_markdown_guide` | Nothing. The agent reads which Markdown the page can show: diagrams, tables, decision blocks, stored images, numbered references. |
+| `add_image` | A picture the agent can show in its next revision. See [images and diagrams](images-and-diagrams.md). |
+| `list_revision_blocks` / `read_revision_block` | Nothing. The agent reads the stored blocks of a revision by block key. For a document, each block says whether it is locked. |
+| `annotate_block` | A reviewing agent comments on one whole block of a pending review. The note shows a bot icon and starts not accepted. |
 
-Wire the agent from the [Agents](../installation/README.md#agents) table on the installation guide. Paste-in rules live on each agent page linked from there.
+## What the agent sends
+
+- `agent` and `model` are required on every submit. They show in the line under the title and on the dashboard.
+- `cwd`, the agent's working directory, picks the project. A later revision must come from the same folder.
+- `summary` sets a plan's title. Without it, the first heading is the title.
+- `title` sets a document's title. It must name the topic, not a revision: "Rev. 3" or "v2" in it is refused.
+- `folder`, such as `Audits/2026`, files a new document in that folder.
+- `storyUrl` and `acceptanceCriteria` show above a plan. A story link must be on a [trusted host](../installation/README.md#story-hosts).
+
+Wire the agent from the [Agents](../installation/README.md#agents) table on the installation guide. Each agent page has the rule that makes it call `annotate_plan`.

@@ -11,6 +11,7 @@ printf 'stale\n' > "$render/UI.md"
 printf 'stale\n' > "$render/Vocabulary.md"
 printf 'stale\n' > "$render/Claude-Code.md"
 printf 'stale\n' > "$render/Manual-deployment.md"
+printf 'stale\n' > "$render/How-a-review-works.md"
 "$root/build/publish-wiki.sh" --render "$render"
 
 sidebar="$render/_Sidebar.md"
@@ -19,13 +20,16 @@ if [[ ! -f "$sidebar" ]]; then
   exit 1
 fi
 for use_it in \
-  "How a review works:How-a-review-works" \
-  "Annotating a plan:Annotating-a-plan" \
-  "Projects and plans:Projects-and-plans" \
-  "Dashboard:Dashboard" \
-  "Decision fences:Decision-fences" \
+  "Review a plan:Review-a-plan" \
+  "Review a document:Review-a-document" \
+  "Images and diagrams:Images-and-diagrams" \
+  "References, figures, and tables:References-figures-and-tables" \
+  "Compare revisions:Compare-revisions" \
+  "Export:Export" \
+  "Dashboard and projects:Dashboard" \
+  "Agent skills:Agent-skills" \
   "MCP tools:MCP-tools" \
-  "Agent skills:Agent-skills"
+  "Troubleshooting:Troubleshooting"
 do
   label="${use_it%%:*}"
   slug="${use_it##*:}"
@@ -64,7 +68,8 @@ if ! grep -q '^\* \[Design\](Design)$' "$sidebar"; then
   echo "expected Design on the sidebar" >&2
   exit 1
 fi
-for gone in UI.md Vocabulary.md Claude-Code.md Codex.md Cursor.md OpenCode.md Manual-deployment.md; do
+for gone in UI.md Vocabulary.md Claude-Code.md Codex.md Cursor.md OpenCode.md Manual-deployment.md \
+  How-a-review-works.md Annotating-a-plan.md Projects-and-plans.md Decision-fences.md; do
   if [[ -f "$render/$gone" ]]; then
     echo "wiki must not publish ${gone}" >&2
     exit 1
@@ -84,6 +89,20 @@ if ! grep -q 'https://github.com/frontendxlab/opencode-annotate' "$render/Home.m
 fi
 if ! grep -q '](Installation-guide)' "$render/Home.md"; then
   echo "wiki home should link the installation guide" >&2
+  exit 1
+fi
+# Images load from the repository, so a wiki page shows the picture and not a link to it.
+raw='https://github.com/YannikG/annotate-mcp/raw/main/docs/images/'
+if ! grep -qF "](${raw}" "$render/Home.md"; then
+  echo "expected Home to show a screenshot from ${raw}" >&2
+  exit 1
+fi
+if ! grep -qF '`![Product card](annotate-image:{id}/1)`' "$render/Images-and-diagrams.md"; then
+  echo "a link with its own scheme must stay as written" >&2
+  exit 1
+fi
+if grep -l 'blob/main/docs/images' "$render"/*.md; then
+  echo "an image must not point at a blob page" >&2
   exit 1
 fi
 if ! grep -q 'https://github.com/YannikG/annotate-mcp/wiki' "$root/README.md"; then
@@ -108,11 +127,12 @@ for page in "$root/README.md" "$render/Installation-guide.md"; do
     echo "expected ${page##*/} to start from the published image" >&2
     exit 1
   fi
-  if ! grep -qF 'image: ghcr.io/yannikg/annotate-mcp:latest' "$page"; then
-    echo "expected ${page##*/} to show a Compose file with the published image" >&2
-    exit 1
-  fi
 done
+# The README stays short; Compose lives on the installation guide only.
+if ! grep -qF 'image: ghcr.io/yannikg/annotate-mcp:latest' "$render/Installation-guide.md"; then
+  echo "expected the installation guide to show a Compose file with the published image" >&2
+  exit 1
+fi
 if ! grep -q '^## Build from source$' "$render/Development-guide.md"; then
   echo "expected the development guide to cover building from source" >&2
   exit 1

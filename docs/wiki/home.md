@@ -1,23 +1,44 @@
 # Annotate
 
-A short plan is enough when the change is small. A bigger feature is a different job. The agent writes a plan, you send it back, it revises, you switch to another task, and the only record is the chat. Annotate is an MCP server and a GUI for that loop. The agent submits the plan as Markdown. You read one revision, compare it with the one before, mark what you want different, and the review goes back to the agent. Older revisions stay.
+Annotate is an MCP server with a web page for reviewing what a coding agent writes. The agent sends a plan or a document as Markdown. You read it, mark what should change, and send the review back. The agent revises, and every earlier revision stays where it was.
 
-The idea is close to [opencode-annotate](https://github.com/frontendxlab/opencode-annotate): a proper place to look at what an agent produced and send feedback. Annotate speaks MCP, so the client can be Claude Code, Codex, Cursor, OpenCode, or another agent that can call an MCP server. The model provider does not matter.
+![A plan review with the annotation popup open and a saved comment in the Annotations panel](../images/review.webp)
 
-Use as much of it as you want. Open it when you want a better place to read a plan than the transcript. Stay with it when a feature needs many rounds and you want the revisions and the feedback in one project.
+A plan is something you approve before the agent builds it. A document, such as an audit or a report, stays open across many rounds, and you accept a revision instead of approving it. Both live in a project, one per working directory.
 
-## Start
+Annotate speaks MCP, so the agent can be Claude Code, Codex, Cursor, OpenCode, or any other client that can call an MCP server. The idea is close to [opencode-annotate](https://github.com/frontendxlab/opencode-annotate).
 
-[Install the server](../installation/README.md) from the published Docker image, then pick your agent from the [Agents](../installation/README.md#agents) table on that page. If `docker pull` fails with `denied` or `not found`, no release has been tagged yet, and the [development guide](../development/README.md#build-from-source) builds it from a clone.
+## Quick start
+
+1. Run the server from the Docker image:
+
+   ```bash
+   docker run -d --name annotate --restart unless-stopped --read-only --tmpfs /tmp \
+     -p 127.0.0.1:24173:24173 -v annotate-data:/data \
+     ghcr.io/yannikg/annotate-mcp:latest
+   ```
+
+2. Connect your agent. For Claude Code:
+
+   ```bash
+   claude mcp add --scope user --transport http annotate http://127.0.0.1:24173/mcp
+   ```
+
+3. Ask the agent for a plan. It calls `annotate_plan` and gives you a review link. Everything it sent is also at http://127.0.0.1:24173.
+
+The [installation guide](../installation/README.md) covers Compose, updates, story hosts, and the setup for each agent, including the rule that makes the agent use Annotate. Then add the [agent skills](agent-skills.md).
+
+## Guides
+
+- [Review a plan](review-a-plan.md): annotate, answer decisions, request changes or approve.
+- [Review a document](review-a-document.md): accept, lock sections, make it read-only, use folders.
+- [Images and diagrams](images-and-diagrams.md): stored pictures and Mermaid diagrams.
+- [References, figures, and tables](references-figures-and-tables.md): numbered sources and captions.
+- [Compare revisions](compare-revisions.md): what changed since the last round.
+- [Export](export.md): the HTML report and the Markdown download.
+- [Dashboard and projects](dashboard.md): the start page and the project pages.
+- [Agent skills](agent-skills.md): teach the agent to write for Annotate.
+- [MCP tools](mcp-tools.md): what each tool does.
+- [Troubleshooting](troubleshooting.md): common errors and what to do.
 
 People changing Annotate start at the [development guide](../development/README.md). Issues and pull requests are in the [contribution guide](../contributing/README.md).
-
-## Use the product
-
-- [How a review works](how-a-review-works.md)
-- [Annotating a plan](annotating-a-plan.md)
-- [Projects and plans](projects-and-plans.md)
-- [Dashboard](dashboard.md)
-- [Decision fences](decision-fences.md)
-- [MCP tools](mcp-tools.md)
-- [Agent skills](agent-skills.md)
