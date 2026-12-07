@@ -163,3 +163,32 @@ test("a selection of only the citation number selects the whole marker", () => {
     { block: read.blockOrdinal, start: read.start, end: read.end, text: read.text },
     { block: 0, start: 5, end: 13, text: "[^cache]" });
 });
+
+test("a desktop Annotations toggle is expanded exactly while its column shows", async () => {
+  const dom = new JSDOM(`
+    <button data-panel-trigger="annotations" data-desktop-toggle="true"></button>
+    <button data-panel-trigger="contents"></button>
+    <div class="review-board" data-panels="collapsed">
+      <aside data-side-panel="contents" popover="auto"></aside>
+      <div class="panel-tools-right"><aside data-side-panel="annotations" popover="auto"></aside></div>
+    </div>`, { runScripts: "outside-only" });
+  const { window } = dom;
+  window.matchMedia = () => ({ matches: true, addEventListener() {} });
+  window.ResizeObserver = class { observe() {} disconnect() {} };
+  window.annotateDiagrams = { render() {} };
+  window.eval(script);
+  const annotations = window.document.querySelector('[data-panel-trigger="annotations"]');
+  const contents = window.document.querySelector('[data-panel-trigger="contents"]');
+  const settle = () => new Promise((resolve) => window.setTimeout(resolve, 0));
+
+  assert.equal(annotations.getAttribute("aria-expanded"), "false");
+
+  window.document.querySelector(".review-board").removeAttribute("data-panels");
+  await settle();
+  assert.equal(annotations.getAttribute("aria-expanded"), "true");
+  assert.equal(contents.getAttribute("aria-expanded"), "false");
+
+  window.document.querySelector(".review-board").setAttribute("data-panels", "collapsed");
+  await settle();
+  assert.equal(annotations.getAttribute("aria-expanded"), "false");
+});
