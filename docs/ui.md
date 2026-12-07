@@ -40,6 +40,7 @@ Stylesheets load in this order from `App.razor`. Each has one job.
 | `document.css` | Rendered plan prose: headings, code blocks, mermaid, diff blocks, decision cards, locked sections and the Locked chip |
 | `references.css` | Citation and cross-reference links, figure and table captions, and the References list |
 | `review.css` | Annotation marks in text, annotation cards, the selection popup, the diff list |
+| `diff.css` | The changes page: the section tree and the side-by-side diff of one section |
 | `copy.css` | Desktop hover controls that copy a plan id, a review id, or a heading's review id and block key, and the toast |
 
 Scoped `.razor.css` files remain for Blazor infrastructure only (`MainLayout`, `ReconnectModal`). They follow the same rules.
@@ -56,7 +57,7 @@ Scoped `.razor.css` files remain for Blazor infrastructure only (`MainLayout`, `
 
 **Locks.** `--lock` and `--lock-ink` for the lock control and the Locked chip; `--lock-soft` tints a locked section.
 
-**Diff editor.** `--editor-*` for rendered diff fences.
+**Diff editor.** `--editor-*` for rendered diff fences and the changes page. `--editor-add-word` and `--editor-del-word` mark the changed words inside a modified line.
 
 **Overlays.** `--backdrop` for modal dialogs, `--panel-backdrop` for flyout click-catchers.
 
@@ -98,6 +99,8 @@ All live in `src/Annotate.Web/Components/Ui/` and are in scope via `_Imports.raz
 
 **`<PageHeader>`** (`Components/Browse/`) — the one page header; see Page header below. `<RevisionMeta>` fills its meta line for a revision: `v3 · agent · model · date`, with the attribution in `data-written-by`.
 
+**`<ChangesView>`** (`Components/Browse/`) — the changes page: the page header with From and To, `<SectionTree>` on the left, and `<SectionDiff>` on the right. `SectionChanges` is the one mapping from a section or line change to its `data-change` / `data-line` value, its letter, and its label. Tree entries are links with `aria-current`, so the list needs no script and the address keeps the selection.
+
 **`<DocumentBoard>`** (`Components/Browse/`) — the three-column document shell: contents nav on the left, `Panels` slot on the right, document as child content. Review, plan, and revision pages share it. `PanelsCollapsed` renders `data-panels="collapsed"`, which gives the right column to the document at 1100px and up.
 
 **`<AnnotateToolbar>`** (`Components/Review/`) — the selection popup, the only place annotation commands exist. Its four commands are one data table; the keyboard shortcuts in the footer mirror it.
@@ -115,9 +118,9 @@ Every plan, document, revision, review, and project page opens with `<PageHeader
 1. **Breadcrumb.** Projects, then the project. On the project page the project name is the current page, not a link. On a document page it continues with Documents and the document's folders, top first, each linking to that folder; the title is the `h1`.
 2. **Title and state badges.** The `h1`, with the states that hold now inline after its text, wrapping with it: Review open, Read-only, Archived. A revision's review status is not a page state; it shows only in the revision dropdown. The review page shows its review status here.
 3. **Meta line.** One muted line under the title: `v3 · agent · model · date` for a revision, the folder path for a project. There is no separate Written by block.
-4. **Actions on the right.** Panel toggles (below 1100px), the copy menu, the revision dropdown, actions on the selected revision (Download report), the one primary action (Continue review, Exit review mode, Edit), and last the `<OverflowMenu>`. Download Markdown also acts on the selected revision, but it is a secondary action, so it is the first item of the overflow menu rather than a button beside Download report.
+4. **Actions on the right.** Panel toggles (below 1100px), the copy menu, the revision dropdown, actions on the selected revision (View changes, Download report), the one primary action (Continue review, Exit review mode, Edit), and last the `<OverflowMenu>`. Download Markdown also acts on the selected revision, but it is a secondary action, so it is the first item of the overflow menu rather than a button beside Download report.
 
-Secondary and destructive actions (Download Markdown, Make read-only, Move, Archive, Restore, Delete) live only in the overflow menu, destructive last. Below 700px the actions wrap under the title. On the review page the action row also holds the review actions after Exit review mode: Auto-close, Request changes, and Approve with Approve and Download report on a plan; Request changes and Accept on a document; below 1100px they collapse into one Actions flyout in that row. No page has a separate toolbar.
+Secondary and destructive actions (Download Markdown, Make read-only, Move, Archive, Restore, Delete) live only in the overflow menu, destructive last. Below 700px the actions wrap under the title. On the review page View changes sits before Exit review mode, and the action row also holds the review actions after Exit review mode: Auto-close, Request changes, and Approve with Approve and Download report on a plan; Request changes and Accept on a document; below 1100px they collapse into one Actions flyout in that row. No page has a separate toolbar.
 
 **Status badges.** A badge says something that is true now. Every list card shows its own status, because a filter does not imply it: Review open, Changes requested, or Approved on a plan (plus Archived); Review open, Read-only, or Archived on a document.
 
@@ -143,6 +146,7 @@ Reports are standalone HTML and cannot link `tokens.css`, so `PlanReportStyles` 
 | Archive, restore, or delete a plan or document | That page header's overflow menu, after confirmation |
 | Lock or unlock a heading and the text under it | The end of that heading in the document review. Hover or keyboard focus reveals it on a fine pointer; it stays visible on touch. A locked heading keeps an orange lock and a Locked chip visible. The text stays locked until the next heading |
 | Exit review mode | The right of the review page header, in the same place as Continue review on the document page. It opens the plan or the document |
+| Compare two revisions | View changes, a secondary button after the revision dropdown in the plan and document page headers and before Exit review mode in the review page header, from revision 2 on. From and To in the changes page header choose another pair; Back to plan or Back to document returns |
 | Download a plan report | The plan page header, beside the revision dropdown, when the selected revision is approved (the review page's Approve and Download is part of submitting a review) |
 | Download a document report | The document page header, beside the revision dropdown. It saves the selected revision as standalone HTML |
 | Download a revision as Markdown | The plan or document page header's overflow menu (Download Markdown), for the selected revision whatever its review status. It saves `.md`, or `.zip` with an `images/` folder when the revision shows stored images |
@@ -169,7 +173,7 @@ The heading copy icon shows the tooltip “Copies the review id and this block i
 
 ## Layout
 
-Breakpoints: 600px, 700px, 800px, and 1100px. The only structural one is 1100px: below it side panels become flyouts and review submission moves into the Actions disclosure; at or above it the page is three columns. The shared navigation stays on one row at every width. Project browse puts the project header across the full width. Below it, one row links Plans and Documents with their counts, the current one underlined in the accent. Under that row, one line holds the status chips on the left and the title filter on the right. No page has a toolbar; page commands sit in the page header. A document page puts the revision dropdown in its header, in the same place as a plan page, and shows the document's states beside the title, never a revision's review status. The footer with keyboard hints shows on plan, revision, and review pages only.
+Breakpoints: 600px, 700px, 800px, and 1100px. From 800px the changes page puts the section tree beside the diff; below it the tree sits above, and a wide diff scrolls inside its panel. The only structural one is 1100px: below it side panels become flyouts and review submission moves into the Actions disclosure; at or above it the page is three columns. The shared navigation stays on one row at every width. Project browse puts the project header across the full width. Below it, one row links Plans and Documents with their counts, the current one underlined in the accent. Under that row, one line holds the status chips on the left and the title filter on the right. No page has a toolbar; page commands sit in the page header. A document page puts the revision dropdown in its header, in the same place as a plan page, and shows the document's states beside the title, never a revision's review status. The footer with keyboard hints shows on plan, revision, and review pages only.
 
 ## Accessibility
 

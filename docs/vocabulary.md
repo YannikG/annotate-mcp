@@ -38,6 +38,10 @@
 
 **Block key.** A stable id reused across revisions when the block is unchanged or edited in place.
 
+**Section.** On the changes page, a level-1 heading and everything up to the next level-1 heading, or the Preamble before the first. A locked section is different: it ends at the next heading of any level.
+
+**Section change.** How a section differs between two revisions: Added, Modified, Deleted, or Unchanged. Modified lines are compared word by word.
+
 **Image.** A picture stored for one plan or one document. A revision names one version with `annotate-image:{id}/{version}`.
 
 **Image version.** One byte sequence of an image, numbered from 1. The same bytes are not stored again. A different picture is appended only when the agent says it is a new version.
