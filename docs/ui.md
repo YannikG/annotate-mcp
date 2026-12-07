@@ -93,7 +93,7 @@ All live in `src/Annotate.Web/Components/Ui/` and are in scope via `_Imports.raz
 
 **`<ContextBlock>`** — a labelled block of revision context (Story, Acceptance criteria). Extra attributes splat, so `data-criteria` stays on the criteria block.
 
-**`<EmptyState>`** — the only empty state: a title and an optional hint. Lists and side panels share it.
+**`<EmptyState>`** — the only empty state: one title. Lists and side panels share it.
 
 **`<ToastHost>`** — the one toast, mounted in the shell. Any page calls `IToast.Show`. A newer message replaces the one on screen, and the toast leaves on its own.
 
