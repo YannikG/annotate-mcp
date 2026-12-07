@@ -49,3 +49,5 @@ Connect the server, then paste the rule that makes that agent call `annotate_pla
 | Codex | [codex/README.md](codex/README.md) |
 | Cursor | [cursor/README.md](cursor/README.md) |
 | OpenCode | [opencode/README.md](opencode/README.md) |
+
+After the server is connected, install the [agent skills](../wiki/agent-skills.md). They teach the agent how to write and revise plans and documents for Annotate.

@@ -23,7 +23,8 @@ for use_it in \
   "Projects and plans:Projects-and-plans" \
   "Dashboard:Dashboard" \
   "Decision fences:Decision-fences" \
-  "MCP tools:MCP-tools"
+  "MCP tools:MCP-tools" \
+  "Agent skills:Agent-skills"
 do
   label="${use_it%%:*}"
   slug="${use_it##*:}"

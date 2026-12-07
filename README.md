@@ -12,4 +12,4 @@ There is no published image yet. [Manual deployment](docs/deployment/README.md) 
 
 How to use Annotate lives on the [wiki](https://github.com/YannikG/annotate-mcp/wiki).
 
-[Agents start here](docs/installation/README.md#agents).
+[Agents start here](docs/installation/README.md#agents). Then add the [agent skills](docs/wiki/agent-skills.md) for writing plans and documents.
