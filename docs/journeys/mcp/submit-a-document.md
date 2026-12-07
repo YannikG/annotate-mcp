@@ -10,7 +10,7 @@ As an agent, I submit a document revision, give the person the review URL, and w
 
 ## Steps
 
-1. Call `annotate_document` with Markdown, `agent`, and `model` (and `previousReviewId` when revising).
+1. Call `annotate_document` with Markdown, `agent`, and `model` (and `previousReviewId` when revising). Pass `title` to name the topic; it stays across revisions and never carries a revision number.
 2. Send the review URL to the person.
 3. Call `await_document_review` with that review id.
 4. Revise when the result is `changes_requested`. Stop when the result is `read_only`.

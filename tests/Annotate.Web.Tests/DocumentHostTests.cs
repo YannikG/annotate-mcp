@@ -89,6 +89,28 @@ public sealed class DocumentHostTests
             CancellationToken.None), StringComparison.Ordinal);
     }
 
+    [Fact]
+    public async Task AgentTitleNamesTheDocumentAndARevisionNumberIsRefused()
+    {
+        await using AnnotateApp app = new();
+        IDocumentHost host = app.Services.GetRequiredService<IDocumentHost>();
+        IDocuments documents = app.Services.GetRequiredService<IDocuments>();
+        string folder = Path.Combine(Path.GetTempPath(), "annotate-" + Guid.NewGuid().ToString("N"));
+        string submitted = await host.SubmitAsync(
+            new DocumentSubmission("# Audit\n", null, null, null, folder, "Cursor", "grok-4.7", null, null, "Storage audit"),
+            "localhost",
+            CancellationToken.None);
+        DocumentDetail detail = Assert.IsType<DocumentDetail>(
+            await documents.DocumentAsync(new DocumentId(Line(submitted, "Document ID: ")), CancellationToken.None));
+        Assert.Equal("Storage audit", detail.Title);
+
+        string refused = await host.SubmitAsync(
+            new DocumentSubmission("# Audit\n\nMore.\n", null, Line(submitted, "Review ID: "), null, folder, "Cursor", "grok-4.7", null, null, "Rev. 2: Storage audit"),
+            "localhost",
+            CancellationToken.None);
+        Assert.StartsWith("Error: Title names a revision.", refused, StringComparison.Ordinal);
+    }
+
     private static string Line(string text, string label)
     {
         foreach (string line in text.Split('\n'))

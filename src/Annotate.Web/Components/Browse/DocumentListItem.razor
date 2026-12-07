@@ -3,9 +3,11 @@
 <li class="plan-card" data-document-card>
     <div class="card-heading">
         <a class="card-title" href="/documents/@DocumentId">@Title</a>
-        @if (!string.IsNullOrEmpty(Status))
+        @if (ReviewOpen || ReadOnly || Archived)
         {
-            <Badge Tone="@StatusKey">@Status</Badge>
+            <span class="card-badges">
+                <DocumentStateBadges ReviewOpen="@ReviewOpen" ReadOnly="@ReadOnly" Archived="@Archived" />
+            </span>
         }
     </div>
     <div class="card-meta">
@@ -19,6 +21,7 @@
     [Parameter, EditorRequired] public string Title { get; set; } = "";
     [Parameter] public int RevisionNumber { get; set; }
     [Parameter] public DateTimeOffset UpdatedAt { get; set; }
-    [Parameter] public string Status { get; set; } = "";
-    [Parameter] public string StatusKey { get; set; } = "none";
+    [Parameter] public bool ReviewOpen { get; set; }
+    [Parameter] public bool ReadOnly { get; set; }
+    [Parameter] public bool Archived { get; set; }
 }

@@ -304,6 +304,8 @@ public sealed class PlanHostTests
         Assert.Contains("\"name\":\"list_revision_blocks\"", postedBody, StringComparison.Ordinal);
         Assert.Contains("\"name\":\"read_revision_block\"", postedBody, StringComparison.Ordinal);
         Assert.Contains("\"name\":\"annotate_block\"", postedBody, StringComparison.Ordinal);
+        Assert.Contains("\"title\"", postedBody, StringComparison.Ordinal);
+        Assert.Contains("never put a revision number in it", postedBody, StringComparison.Ordinal);
     }
 
     [Fact]

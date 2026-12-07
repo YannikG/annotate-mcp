@@ -1,0 +1,74 @@
+using Annotate.Plans;
+using Annotate.Plans.Application;
+using Annotate.Reviews;
+using Annotate.Reviews.Application;
+using Annotate.Web;
+
+using Microsoft.Data.Sqlite;
+using Microsoft.Extensions.DependencyInjection;
+
+using ReviewRevisionId = Annotate.Reviews.Application.RevisionId;
+
+namespace Annotate.Web.Tests;
+
+public sealed class ProjectDocumentPageQueryTests
+{
+    [Fact]
+    public async Task RowsCarryDocumentStatesAndOnePage()
+    {
+        string connectionString = $"Data Source=file:document-pages-{Guid.NewGuid():N}?mode=memory&cache=shared";
+        await using SqliteConnection connection = new(connectionString);
+        await connection.OpenAsync();
+        ServiceCollection services = new();
+        services.AddPlans(new PlansSettings(connectionString, []));
+        services.AddReviews(new ReviewsSettings(connectionString));
+        await using ServiceProvider host = services.BuildServiceProvider();
+        IDocuments documents = host.GetRequiredService<IDocuments>();
+        IReviews reviews = host.GetRequiredService<IReviews>();
+        string folder = Path.Combine(Path.GetTempPath(), "annotate-document-pages-" + Guid.NewGuid().ToString("N"));
+        for (int index = 0; index < 20; index++)
+        {
+            await Submit(documents, folder, "Filler " + index, null);
+        }
+
+        DocumentSubmitOutcome.Created open = await Submit(documents, folder, "Open", null);
+        await Open(reviews, open.Revision.Value);
+        await Submit(documents, folder, "Open", open.Revision.Value);
+        DocumentSubmitOutcome.Created frozen = await Submit(documents, folder, "Frozen", null);
+        Assert.IsType<DocumentChange.Done>(await documents.SetReadOnlyAsync(frozen.Document, true, CancellationToken.None));
+        DocumentSubmitOutcome.Created shelved = await Submit(documents, folder, "Shelved", null);
+        await Open(reviews, shelved.Revision.Value);
+        Assert.IsType<DocumentChange.Done>(await documents.ArchiveAsync(shelved.Document, CancellationToken.None));
+
+        SqliteProjectDocumentPages pages = new(connectionString);
+        ProjectDocumentListing first = await pages.PageAsync(open.Project, ProjectDocumentTab.Active, 1, CancellationToken.None);
+        ProjectDocumentListing second = await pages.PageAsync(open.Project, ProjectDocumentTab.Active, 2, CancellationToken.None);
+        ProjectDocumentListing archived = await pages.PageAsync(open.Project, ProjectDocumentTab.Archived, 1, CancellationToken.None);
+
+        Assert.Equal((22, 1), (first.Active, first.Archived));
+        Assert.Equal(20, first.Rows.Count);
+        Assert.Equal(2, second.Rows.Count);
+        ProjectDocumentRow[] rows = [.. first.Rows, .. second.Rows];
+        ProjectDocumentRow opened = Assert.Single(rows, row => row.Title == "Open");
+        Assert.Equal((2, true, false, false), (opened.RevisionNumber, opened.ReviewOpen, opened.ReadOnly, opened.Archived));
+        ProjectDocumentRow frozenRow = Assert.Single(rows, row => row.Title == "Frozen");
+        Assert.Equal((true, false), (frozenRow.ReadOnly, frozenRow.ReviewOpen));
+        Assert.All(rows.Where(row => row.Title.StartsWith("Filler", StringComparison.Ordinal)), row =>
+            Assert.Equal((false, false, false), (row.ReviewOpen, row.ReadOnly, row.Archived)));
+        ProjectDocumentRow shelvedRow = Assert.Single(archived.Rows);
+        Assert.Equal(("Shelved", true, true), (shelvedRow.Title, shelvedRow.ReviewOpen, shelvedRow.Archived));
+    }
+
+    private static async Task Open(IReviews reviews, string revision) =>
+        Assert.IsType<OpenOutcome.Opened>(
+            await reviews.OpenAsync(new ReviewRevisionId(revision), "# Document\n", CancellationToken.None));
+
+    private static async Task<DocumentSubmitOutcome.Created> Submit(
+        IDocuments documents, string folder, string title, string? parent)
+    {
+        DocumentSubmitOutcome outcome = await documents.SubmitAsync(
+            new SubmitDocument("# " + title + "\n", null, folder, null, parent, "Cursor", "Grok 4.7"),
+            CancellationToken.None);
+        return Assert.IsType<DocumentSubmitOutcome.Created>(outcome);
+    }
+}

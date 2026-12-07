@@ -46,13 +46,7 @@ public static class DashboardStats
 
     private static ReviewLink[] Pending(IReadOnlyList<RevisionActivity> revisions, IReadOnlyList<Joined> reviews)
     {
-        Dictionary<string, int> newest = revisions
-            .GroupBy(item => item.PlanId.Value, StringComparer.Ordinal)
-            .ToDictionary(group => group.Key, group => group.Max(item => item.Number), StringComparer.Ordinal);
-        return reviews
-            .Where(item => !item.Revision.PlanArchived)
-            .Where(item => item.Review.Status == ReviewStatus.Pending)
-            .Where(item => newest.TryGetValue(item.Revision.PlanId.Value, out int number) && number == item.Revision.Number)
+        return PendingPlans(revisions, reviews)
             .OrderBy(item => item.Review.CreatedAt)
             .ThenBy(item => item.Review.Id.Value, StringComparer.Ordinal)
             .Select(item => new ReviewLink(
@@ -64,6 +58,21 @@ public static class DashboardStats
                 item.Revision.Number,
                 item.Review.CreatedAt))
             .ToArray();
+    }
+
+    /// <summary>
+    /// Plans that are waiting: the newest revision's review is pending and the plan is not archived.
+    /// An older revision's review that is still pending does not count again.
+    /// </summary>
+    private static IEnumerable<Joined> PendingPlans(IReadOnlyList<RevisionActivity> revisions, IReadOnlyList<Joined> reviews)
+    {
+        Dictionary<string, int> newest = revisions
+            .GroupBy(item => item.PlanId.Value, StringComparer.Ordinal)
+            .ToDictionary(group => group.Key, group => group.Max(item => item.Number), StringComparer.Ordinal);
+        return reviews
+            .Where(item => !item.Revision.PlanArchived)
+            .Where(item => item.Review.Status == ReviewStatus.Pending)
+            .Where(item => newest.TryGetValue(item.Revision.PlanId.Value, out int number) && number == item.Revision.Number);
     }
 
     private static Metric Approval(IReadOnlyList<Joined> reviews, DateTimeOffset cutoff)
@@ -182,7 +191,7 @@ public static class DashboardStats
                     sample.ProjectName,
                     sample.ProjectArchived,
                     group.Select(revision => revision.PlanId.Value).Distinct(StringComparer.Ordinal).Count(),
-                    projectReviews.Count(item => item.Review.Status == ReviewStatus.Pending),
+                    PendingPlans(revisions, projectReviews).Count(),
                     Rate(approved, decided),
                     Number(Median(ApprovalNumbers(group.ToArray(), projectReviews))),
                     sample.CreatedAt.ToString("d MMM yyyy", CultureInfo.InvariantCulture),

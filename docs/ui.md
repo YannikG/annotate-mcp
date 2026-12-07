@@ -92,6 +92,8 @@ All live in `src/Annotate.Web/Components/Ui/` and are in scope via `_Imports.raz
 
 **`<AnnotateToolbar>`** (`Components/Review/`) — the selection popup, the only place annotation commands exist. Its four commands are one data table; the keyboard shortcuts in the footer mirror it.
 
+**`<DocumentStateBadges>`** (`Components/Browse/`) — the document states: Review open, Read-only, and Archived. The document title and the document list card both use it. A document has no approval, so a revision's review status shows only in the revision dropdown.
+
 **`StatusTone`** (`Components/Ui/`) — the one mapping between a review status, its display label, and its badge tone. Pages call `StatusTone.Label` / `StatusTone.Of`; views never switch on `ReviewStatus` themselves.
 
 ## Downloaded reports
@@ -126,7 +128,7 @@ The heading copy icon shows the tooltip “Copies the review id and this block i
 
 ## Layout
 
-Breakpoints: 600px, 700px, 800px, and 1100px. The only structural one is 1100px: below it side panels become flyouts and review submission moves into the Actions disclosure; at or above it the page is three columns. The shared navigation stays on one row at every width. Project browse puts the project header across the full width. Below it, Plans and Documents sit in a side rail level with the list tabs; the current item uses the accent fill. Below 700px that rail becomes a row above the list. The editor toolbar is sticky beneath the navigation. A document page puts the revision dropdown in that toolbar, in the same place as a plan page, and shows that revision's review status beside the title. The footer with keyboard hints shows on plan, revision, and review pages only.
+Breakpoints: 600px, 700px, 800px, and 1100px. The only structural one is 1100px: below it side panels become flyouts and review submission moves into the Actions disclosure; at or above it the page is three columns. The shared navigation stays on one row at every width. Project browse puts the project header across the full width. Below it, Plans and Documents sit in a side rail level with the list tabs; the current item uses the accent fill. Below 700px that rail becomes a row above the list. The editor toolbar is sticky beneath the navigation. A document page puts the revision dropdown in that toolbar, in the same place as a plan page, and shows the document's states beside the title, never a revision's review status. The footer with keyboard hints shows on plan, revision, and review pages only.
 
 ## Accessibility
 

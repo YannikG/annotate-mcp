@@ -45,7 +45,8 @@ internal sealed class DocumentHost(
                 submission.Agent,
                 submission.Model,
                 submission.ClientName,
-                submission.ClientVersion),
+                submission.ClientVersion,
+                submission.Title),
             cancellationToken);
         return outcome switch
         {

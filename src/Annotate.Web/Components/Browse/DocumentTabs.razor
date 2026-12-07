@@ -17,33 +17,34 @@ else
     <ul class="stack plan-list" data-document-list>
         @foreach (ProjectDocumentRow row in Listing.Rows)
         {
-            <DocumentListItem DocumentId="@row.DocumentId" Title="@row.Title" RevisionNumber="@row.RevisionNumber" UpdatedAt="@row.UpdatedAt" Status="@Badge(row)" StatusKey="@Tone(row)" />
+            <DocumentListItem @key="row.DocumentId" DocumentId="@row.DocumentId" Title="@row.Title" RevisionNumber="@row.RevisionNumber"
+                UpdatedAt="@row.UpdatedAt" ReviewOpen="@row.ReviewOpen" ReadOnly="@row.ReadOnly" Archived="@row.Archived" />
         }
     </ul>
+}
+@if (ShowPager)
+{
+    <nav class="pager" aria-label="Pagination">
+        <Button data-page-prev Disabled="@(Page <= 1)" OnClick="Previous">Previous</Button>
+        <span class="pager-status" data-page-status>Page @Page of @LastPage</span>
+        <Button data-page-next Disabled="@(Page >= LastPage)" OnClick="Next">Next</Button>
+    </nav>
 }
 
 @code {
     [Parameter, EditorRequired] public ProjectDocumentListing Listing { get; set; } = ProjectDocumentListing.Empty;
     [Parameter] public ProjectDocumentTab Tab { get; set; }
+    [Parameter] public int Page { get; set; } = 1;
     [Parameter] public EventCallback<ProjectDocumentTab> TabSelected { get; set; }
+    [Parameter] public EventCallback<int> PageSelected { get; set; }
 
-    private static string Badge(ProjectDocumentRow row)
-    {
-        if (row.ReadOnly)
-        {
-            return "Read-only";
-        }
+    private int Total => Tab == ProjectDocumentTab.Archived ? Listing.Archived : Listing.Active;
 
-        return row.Status == ReviewStatus.ChangesRequested ? "Changes requested" : "";
-    }
+    private bool ShowPager => Total > IProjectDocumentPages.PageSize;
 
-    private static string Tone(ProjectDocumentRow row)
-    {
-        if (row.ReadOnly)
-        {
-            return StatusTone.None;
-        }
+    private int LastPage => Math.Max(1, (Total + IProjectDocumentPages.PageSize - 1) / IProjectDocumentPages.PageSize);
 
-        return row.Status == ReviewStatus.ChangesRequested ? StatusTone.Changes : StatusTone.None;
-    }
+    private Task Previous() => PageSelected.InvokeAsync(Page - 1);
+
+    private Task Next() => PageSelected.InvokeAsync(Page + 1);
 }

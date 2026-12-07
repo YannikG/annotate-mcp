@@ -2,6 +2,7 @@
 status: accepted
 sources:
   - https://github.com/YannikG/annotate-mcp/issues/14
+  - https://github.com/YannikG/annotate-mcp/issues/35
 ---
 
 # Spec: Submit a document via MCP
@@ -11,6 +12,10 @@ sources:
 - Accept `annotate_document` and return pending plus a review URL without waiting for the person.
 - Require `agent` and `model` on every submit. Refuse and insert nothing when either is missing.
 - Accept `previousReviewId` to attach the next revision after changes were requested.
+- Accept an optional `title` that sets or changes the document title. Without it, a revised document keeps its title, and a new document takes the summary or its first heading.
+- Refuse a `title` that names a revision, such as `Rev. 3: …`, `Revision 2`, `v3`, or `Version 2`, and insert nothing.
+- Show only document states beside the document title and on the document list: Review open, Read-only, and Archived.
+- Page the document list 20 documents at a time, like the plan list.
 - Return `changes_requested` with the feedback from `await_document_review` after the person requests changes.
 - Return `read_only` from `await_document_review` when the document is read-only, and refuse a further submit.
 - Refuse a submit that changes or removes a locked heading, or the text under it until the next heading, and insert nothing.
@@ -30,6 +35,8 @@ sources:
 ## Must not
 
 - Return `approved` for a document.
+- Retitle a document from the summary or the first heading of a later revision.
+- Show a revision's review status beside the document title or on the document list. It stays in the revision dropdown.
 - Treat `archive_document` as a way to submit a new revision.
 - Show an Approve control or an Auto-close control on a document review.
 - Show a lock control on the document page. Lock and unlock belong to the document review.
