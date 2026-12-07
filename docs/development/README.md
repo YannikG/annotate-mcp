@@ -1,6 +1,6 @@
 # Development guide
 
-You need the .NET 10 SDK and ast-grep 0.45.3.
+You need the .NET 10 SDK, Node.js, and the dev dependencies from `npm ci` (ast-grep 0.45.3 and jsdom for the JavaScript tests).
 
 ```bash
 npm install -g @ast-grep/cli@0.45.3
@@ -26,7 +26,7 @@ Set `Annotate__TrustedStoryDomains__0` to the host. The next host is `Annotate__
 
 Read [docs/design.md](../design.md) and [docs/vocabulary.md](../vocabulary.md) before changing the code. Read [docs/ui.md](../ui.md) before changing `Components/` or `wwwroot/css/`.
 
-`build/check.sh` runs `dotnet format --verify-no-changes`, `ast-grep scan`, `ast-grep test`, `build/source-limits.sh`, `build/publish-wiki-test.sh`, `dotnet build`, and `dotnet test`. The line script fails when a `.cs` or `.razor` file under `src/` or `tests/`, or a `.css` file under `src/Annotate.Web`, is over 500 physical lines. It skips `bin`, `obj`, `Migrations`, and `*.g.cs`.
+`build/check.sh` runs `dotnet format --verify-no-changes`, `ast-grep scan`, `ast-grep test`, `build/source-limits.sh`, `node --test tests/js/`, `build/publish-wiki-test.sh`, `dotnet build`, and `dotnet test`. The line script fails when a `.cs` or `.razor` file under `src/` or `tests/`, or a `.css` file under `src/Annotate.Web`, is over 500 physical lines. It skips `bin`, `obj`, `Migrations`, and `*.g.cs`.
 
 Once, point Git at the hooks in this repo:
 
