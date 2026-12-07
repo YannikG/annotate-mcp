@@ -1,0 +1,14 @@
+id: no-inline-style
+language: Html
+severity: error
+message: "Inline style attributes are not allowed; style a class or data-* attribute with tokens in a stylesheet."
+files:
+  - src/**/*.razor
+ignores:
+  - "**/bin/**"
+  - "**/obj/**"
+rule:
+  kind: attribute
+  has:
+    kind: attribute_name
+    regex: "^style$"

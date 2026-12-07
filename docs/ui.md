@@ -19,8 +19,10 @@ The design language for Annotate. Read this before touching `Components/` or `ww
 - Colour literals (`#hex`, `rgb()`, `hsl()`) exist only in `tokens.css`.
 - `z-index` outside `tokens.css` is always `var(--z-*)`.
 - `!important` is forbidden everywhere.
-- Bare element selectors (`button`, `input`, `a`, `textarea`, `kbd`) exist only in `base.css`. Everything else styles classes or `data-*` attributes. There is no native `<select>` anywhere; dropdowns are `<Select>`.
-- `class="btn…"` appears in `.razor` files only inside `Components/Ui/`. Every other view uses `<Button>`, with `Href` when it navigates (`sg-rules/no-hand-written-button.yml`; `sgconfig.yml` parses `.razor` as HTML for it).
+- Bare element selectors (`button`, `input`, `a`, `textarea`, `kbd`) exist only in `base.css`. Everything else styles classes or `data-*` attributes. There is no native `<select>` anywhere; dropdowns are `<Select>` (`no-native-select`).
+- The `btn` class appears in `.razor` files only inside `Components/Ui/`, wherever it sits in the class list. Every other view uses `<Button>`, with `Href` when it navigates (`sg-rules/no-hand-written-button.yml`; `sgconfig.yml` parses `.razor` as HTML for it).
+- No `.razor` file has an inline `style` attribute (`no-inline-style`).
+- Components never call `PlanMarkdown.Parse`; they read `ParsedPlans.Of`, which parses each revision string once (`no-plan-parse-in-razor`, `no-plan-parse-in-components`).
 - Every `.css` file stays at or under 500 physical lines.
 
 ## Stylesheet map

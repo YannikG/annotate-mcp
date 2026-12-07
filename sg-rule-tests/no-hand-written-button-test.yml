@@ -6,3 +6,5 @@ invalid:
   - '<a class="btn btn-primary" href="/review/1">Continue review</a>'
   - '<button type="button" class="btn btn-icon">x</button>'
   - '<Button class="btn-sm">Reply</Button>'
+  - '<a class="card-link btn" href="/plans/1">Open</a>'
+  - "<a class='btn' href='/plans/1'>Open</a>"

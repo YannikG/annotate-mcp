@@ -1,0 +1,19 @@
+id: no-region-or-pragma-in-razor
+valid:
+  - |
+    <h2>Regions</h2>
+    @code {
+        private string Note => "#region is text here";
+    }
+invalid:
+  - |
+    @code {
+    #region Fields
+        private int count;
+    #endregion
+    }
+  - |
+    @code {
+        #pragma warning disable CA1822
+        private int Count() => 1;
+    }

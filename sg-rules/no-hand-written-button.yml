@@ -16,4 +16,4 @@ rule:
         regex: "^class$"
     - has:
         kind: quoted_attribute_value
-        regex: "^\"btn"
+        regex: "^[\"'](?:[^\"']*\\s)?btn(?:[-\\s\"']|$)"

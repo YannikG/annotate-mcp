@@ -1,0 +1,12 @@
+id: no-plan-parse-in-razor
+language: Html
+severity: error
+message: "Components read a parsed revision through ParsedPlans.Of, which parses each revision string once."
+files:
+  - src/**/*.razor
+ignores:
+  - "**/bin/**"
+  - "**/obj/**"
+rule:
+  kind: document
+  regex: "PlanMarkdown\\.Parse\\("

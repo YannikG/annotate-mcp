@@ -1,0 +1,5 @@
+id: no-native-select
+valid:
+  - '<Select Label="Folder" Options="Options" Value="@Value" ValueChanged="Choose" />'
+invalid:
+  - '<select data-folder><option>Audits</option></select>'

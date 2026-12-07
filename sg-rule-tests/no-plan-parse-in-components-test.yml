@@ -1,0 +1,6 @@
+id: no-plan-parse-in-components
+valid:
+  - "ParseOutcome parsed = ParsedPlans.Of(markdown);"
+invalid:
+  - "ParseOutcome parsed = PlanMarkdown.Parse(markdown);"
+  - "ParseOutcome parsed = Annotate.Markdown.PlanMarkdown.Parse(markdown);"

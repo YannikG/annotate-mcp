@@ -1,0 +1,13 @@
+id: no-plan-parse-in-components
+language: CSharp
+severity: error
+message: "Components read a parsed revision through ParsedPlans.Of, which parses each revision string once."
+files:
+  - src/Annotate.Web/Components/**/*.cs
+ignores:
+  - "**/bin/**"
+  - "**/obj/**"
+  - "**/ParsedPlans.cs"
+rule:
+  kind: member_access_expression
+  regex: "(^|\\.)PlanMarkdown\\.Parse$"
