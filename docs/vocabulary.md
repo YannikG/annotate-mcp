@@ -36,6 +36,10 @@
 
 **Block key.** A stable id reused across revisions when the block is unchanged or edited in place.
 
+**Image.** A picture stored for one plan or one document. A revision names one version with `annotate-image:{id}/{version}`.
+
+**Image version.** One byte sequence of an image, numbered from 1. The same bytes are not stored again. A different picture is appended only when the agent says it is a new version.
+
 **Review.** A decision record for exactly one revision.
 
 **Annotation.** A deletion, replacement, insertion, or comment. A deletion, replacement, or insertion is anchored to a selected phrase. A person comments on a selected phrase. A block comment comes from an agent.

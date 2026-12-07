@@ -6,9 +6,12 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Annotate.Plans.Infrastructure;
 
-internal sealed class PlanSubmitter(IDbContextFactory<PlansDbContext> contexts, PlansSettings settings) : IPlans
+internal sealed class PlanSubmitter(
+    IDbContextFactory<PlansDbContext> contexts,
+    PlansSettings settings,
+    ImageStore images) : IPlans
 {
-    private readonly PlanCatalog _catalog = new(contexts);
+    private readonly PlanCatalog _catalog = new(contexts, images);
     public async Task<SubmitOutcome> SubmitAsync(SubmitRevision request, CancellationToken cancellationToken)
     {
         await using PlansDbContext db = await contexts.CreateDbContextAsync(cancellationToken);
@@ -142,6 +145,11 @@ internal sealed class PlanSubmitter(IDbContextFactory<PlansDbContext> contexts, 
             return refused;
         }
 
+        if (ImageReference.HasStored(document))
+        {
+            return new SubmitOutcome.Refused("Image was not found.");
+        }
+
         Plan plan = new(NewId(), project!.Id, PlanTitle.Choose(request.Summary, document), EmptyToNull(request.SessionId), now);
         Revision revision = NewRevision(request, plan.Id, 1, null, now);
         db.Add(plan);
@@ -188,6 +196,12 @@ internal sealed class PlanSubmitter(IDbContextFactory<PlansDbContext> contexts, 
         if (refused is not null)
         {
             return refused;
+        }
+
+        string? missingImage = await ImageStore.RejectAsync(db, plan.Id, null, document, cancellationToken);
+        if (missingImage is not null)
+        {
+            return new SubmitOutcome.Refused(missingImage);
         }
 
         int number = await db.Revisions

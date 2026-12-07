@@ -81,6 +81,44 @@ namespace Annotate.Plans.Migrations
                     b.ToTable("documents", (string)null);
                 });
 
+            modelBuilder.Entity("Annotate.Plans.Domain.ImageVersion", b =>
+                {
+                    b.Property<string>("ImageId")
+                        .HasMaxLength(36)
+                        .HasColumnType("TEXT")
+                        .HasColumnName("image_id");
+
+                    b.Property<int>("Number")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("number");
+
+                    b.Property<int>("ByteLength")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("byte_length");
+
+                    b.Property<string>("ContentHash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("TEXT")
+                        .HasColumnName("content_hash");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("TEXT")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("MediaType")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("TEXT")
+                        .HasColumnName("media_type");
+
+                    b.HasKey("ImageId", "Number");
+
+                    b.HasIndex("ContentHash");
+
+                    b.ToTable("image_versions", (string)null);
+                });
+
             modelBuilder.Entity("Annotate.Plans.Domain.Plan", b =>
                 {
                     b.Property<string>("Id")
@@ -293,6 +331,36 @@ namespace Annotate.Plans.Migrations
                     b.ToTable("blocks", (string)null);
                 });
 
+            modelBuilder.Entity("Annotate.Plans.Domain.StoredImage", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasMaxLength(36)
+                        .HasColumnType("TEXT")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("TEXT")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("DocumentId")
+                        .HasMaxLength(36)
+                        .HasColumnType("TEXT")
+                        .HasColumnName("document_id");
+
+                    b.Property<string>("PlanId")
+                        .HasMaxLength(36)
+                        .HasColumnType("TEXT")
+                        .HasColumnName("plan_id");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DocumentId");
+
+                    b.HasIndex("PlanId");
+
+                    b.ToTable("images", (string)null);
+                });
+
             modelBuilder.Entity("Annotate.Plans.Domain.BlockLock", b =>
                 {
                     b.HasOne("Annotate.Plans.Domain.Document", null)
@@ -307,6 +375,15 @@ namespace Annotate.Plans.Migrations
                     b.HasOne("Annotate.Plans.Domain.Project", null)
                         .WithMany()
                         .HasForeignKey("ProjectId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Annotate.Plans.Domain.ImageVersion", b =>
+                {
+                    b.HasOne("Annotate.Plans.Domain.StoredImage", null)
+                        .WithMany()
+                        .HasForeignKey("ImageId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
@@ -345,6 +422,19 @@ namespace Annotate.Plans.Migrations
                         .HasForeignKey("RevisionId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("Annotate.Plans.Domain.StoredImage", b =>
+                {
+                    b.HasOne("Annotate.Plans.Domain.Document", null)
+                        .WithMany()
+                        .HasForeignKey("DocumentId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Annotate.Plans.Domain.Plan", null)
+                        .WithMany()
+                        .HasForeignKey("PlanId")
+                        .OnDelete(DeleteBehavior.Restrict);
                 });
 #pragma warning restore 612, 618
         }

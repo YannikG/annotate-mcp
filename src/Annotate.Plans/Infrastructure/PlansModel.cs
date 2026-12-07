@@ -157,5 +157,42 @@ internal static class PlansModel
                 .HasForeignKey(item => item.DocumentId)
                 .OnDelete(DeleteBehavior.Cascade);
         });
+
+        modelBuilder.Entity<StoredImage>(entity =>
+        {
+            entity.ToTable("images");
+            entity.HasKey(image => image.Id);
+            entity.Property(image => image.Id).HasColumnName("id").HasMaxLength(IdLength);
+            entity.Property(image => image.PlanId).HasColumnName("plan_id").HasMaxLength(IdLength);
+            entity.Property(image => image.DocumentId).HasColumnName("document_id").HasMaxLength(IdLength);
+            entity.Property(image => image.CreatedAt).HasColumnName("created_at");
+            entity.HasOne<Plan>()
+                .WithMany()
+                .HasForeignKey(image => image.PlanId)
+                .IsRequired(false)
+                .OnDelete(DeleteBehavior.Restrict);
+            entity.HasOne<Document>()
+                .WithMany()
+                .HasForeignKey(image => image.DocumentId)
+                .IsRequired(false)
+                .OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<ImageVersion>(entity =>
+        {
+            entity.ToTable("image_versions");
+            entity.HasKey(version => new { version.ImageId, version.Number });
+            entity.Property(version => version.ImageId).HasColumnName("image_id").HasMaxLength(IdLength);
+            entity.Property(version => version.Number).HasColumnName("number").ValueGeneratedNever();
+            entity.Property(version => version.ContentHash).HasColumnName("content_hash").HasMaxLength(64).IsRequired();
+            entity.Property(version => version.MediaType).HasColumnName("media_type").HasMaxLength(100).IsRequired();
+            entity.Property(version => version.ByteLength).HasColumnName("byte_length");
+            entity.Property(version => version.CreatedAt).HasColumnName("created_at");
+            entity.HasIndex(version => version.ContentHash);
+            entity.HasOne<StoredImage>()
+                .WithMany()
+                .HasForeignKey(version => version.ImageId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
     }
 }

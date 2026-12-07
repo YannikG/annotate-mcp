@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Annotate.Plans.Infrastructure;
 
-internal sealed class PlanCatalog(IDbContextFactory<PlansDbContext> contexts)
+internal sealed class PlanCatalog(IDbContextFactory<PlansDbContext> contexts, ImageStore images)
 {
     public Task<IReadOnlyList<ProjectSummary>> ProjectsAsync(CancellationToken cancellationToken) =>
         ListProjectsAsync(archived: false, cancellationToken);
@@ -131,8 +131,11 @@ internal sealed class PlanCatalog(IDbContextFactory<PlansDbContext> contexts)
         }
 
         await db.SaveChangesAsync(cancellationToken);
+        List<string> hashes = await ImageStore.HashesForAsync(db, planIds, documentIds, cancellationToken);
+        await ImageStore.RemoveAsync(db, planIds, documentIds, cancellationToken);
         db.Projects.Remove(project);
         await db.SaveChangesAsync(cancellationToken);
+        await images.ReleaseAsync(hashes, cancellationToken);
         return new ProjectChange.Done(revisions.Select(revision => revision.Id).ToArray());
     }
 
@@ -197,8 +200,11 @@ internal sealed class PlanCatalog(IDbContextFactory<PlansDbContext> contexts)
         }
 
         await db.SaveChangesAsync(cancellationToken);
+        List<string> hashes = await ImageStore.HashesForAsync(db, [plan.Id], [], cancellationToken);
+        await ImageStore.RemoveAsync(db, [plan.Id], [], cancellationToken);
         db.Plans.Remove(plan);
         await db.SaveChangesAsync(cancellationToken);
+        await images.ReleaseAsync(hashes, cancellationToken);
         return new PlanChange.Done(revisions.Select(revision => revision.Id).ToArray());
     }
 

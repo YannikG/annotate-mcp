@@ -108,6 +108,29 @@
     max-width: none;
 }
 
+[data-image-viewer] {
+    position: fixed;
+    inset: 0;
+    z-index: var(--z-modal);
+    display: grid;
+}
+
+[data-image-viewer][hidden] {
+    display: none;
+}
+
+[data-image-viewer] .image-canvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    transform-origin: 0 0;
+}
+
+[data-image-viewer] .image-canvas img {
+    display: block;
+    max-width: none;
+}
+
 .dialog form {
     display: flex;
     flex-direction: column;

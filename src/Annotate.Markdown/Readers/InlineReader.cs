@@ -337,7 +337,8 @@ internal static class InlineReader
 
         ReadOnlySpan<char> scheme = value.AsSpan(0, schemeEnd);
         if (scheme.Equals("http", StringComparison.OrdinalIgnoreCase)
-            || scheme.Equals("https", StringComparison.OrdinalIgnoreCase))
+            || scheme.Equals("https", StringComparison.OrdinalIgnoreCase)
+            || scheme.Equals("annotate-image", StringComparison.OrdinalIgnoreCase))
         {
             return value;
         }

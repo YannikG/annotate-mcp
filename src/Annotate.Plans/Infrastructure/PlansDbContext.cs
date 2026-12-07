@@ -18,5 +18,9 @@ internal sealed class PlansDbContext(DbContextOptions<PlansDbContext> options) :
 
     public DbSet<BlockLock> BlockLocks => Set<BlockLock>();
 
+    public DbSet<StoredImage> Images => Set<StoredImage>();
+
+    public DbSet<ImageVersion> ImageVersions => Set<ImageVersion>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder) => PlansModel.Configure(modelBuilder);
 }

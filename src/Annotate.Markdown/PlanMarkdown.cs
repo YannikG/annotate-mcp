@@ -22,6 +22,8 @@ public static class PlanMarkdown
 
         Inline marks are *emphasis*, **strong**, ~~strike~~, `code`, [label](https://example.com/a), and ![alt](https://example.com/a.png).
 
+        A stored image is ![alt](annotate-image:{id}/{version}). Call `add_image` and paste the reference it returns. The same bytes return the existing image. Different bytes of that image need `newVersion` true and are appended as the next version. Do not paste base64 or a file path into the plan.
+
         A decision fence is a code fence with language decision, in any case. It stays a code block and asks one question. It can sit inside details.
 
         ```

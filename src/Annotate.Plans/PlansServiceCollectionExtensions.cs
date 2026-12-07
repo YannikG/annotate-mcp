@@ -6,7 +6,10 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace Annotate.Plans;
 
-public sealed record PlansSettings(string ConnectionString, IReadOnlyList<string> TrustedStoryDomains);
+public sealed record PlansSettings(
+    string ConnectionString,
+    IReadOnlyList<string> TrustedStoryDomains,
+    string? ImageDirectory = null);
 
 public static class PlansServiceCollectionExtensions
 {
@@ -15,11 +18,15 @@ public static class PlansServiceCollectionExtensions
         services.AddSingleton(settings);
         services.AddDbContextFactory<PlansDbContext>(options =>
             PlansDatabase.Configure(options, settings.ConnectionString));
+        services.AddSingleton<ImageStore>();
+        services.AddSingleton<IImages>(provider => provider.GetRequiredService<ImageStore>());
         services.AddSingleton<IPlans>(provider => new PlanSubmitter(
             provider.GetRequiredService<IDbContextFactory<PlansDbContext>>(),
-            provider.GetRequiredService<PlansSettings>()));
+            provider.GetRequiredService<PlansSettings>(),
+            provider.GetRequiredService<ImageStore>()));
         services.AddSingleton<IDocuments>(provider => new DocumentSubmitter(
-            provider.GetRequiredService<IDbContextFactory<PlansDbContext>>()));
+            provider.GetRequiredService<IDbContextFactory<PlansDbContext>>(),
+            provider.GetRequiredService<ImageStore>()));
         return services;
     }
 }
