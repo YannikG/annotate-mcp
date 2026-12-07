@@ -8,8 +8,9 @@ public static class ImageReference
 {
     public const string Prefix = "annotate-image:";
 
+    /// <summary>Whether the destination names a stored image. The scheme ignores case, as the Markdown reader does.</summary>
     public static bool IsStored(string? destination) =>
-        destination is not null && destination.StartsWith(Prefix, StringComparison.Ordinal);
+        destination is not null && destination.StartsWith(Prefix, StringComparison.OrdinalIgnoreCase);
 
     public static bool HasStored(PlanDocument document) =>
         Destinations(document).Any(IsStored);

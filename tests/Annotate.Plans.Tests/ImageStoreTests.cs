@@ -178,6 +178,28 @@ public sealed class ImageStoreTests
     }
 
     [Fact]
+    public async Task AMixedCaseReferenceToAnUnknownVersionIsRefused()
+    {
+        await using OpenPlans open = await OpenPlans.Open();
+        await using ServiceProvider host = open.Plans();
+        IPlans plans = host.GetRequiredService<IPlans>();
+        IImages images = host.GetRequiredService<IImages>();
+        string folder = Path.Combine(Path.GetTempPath(), "annotate-" + Guid.NewGuid().ToString("N"));
+        SubmitOutcome.Created created = await Submit(plans, "# Plan\n", folder: folder);
+        ImageOutcome.Stored stored = Assert.IsType<ImageOutcome.Stored>(await Add(images, Png, created.Plan.Value, null));
+
+        SubmitOutcome first = await plans.SubmitAsync(
+            Request($"# Plan\n\n![Floor](Annotate-Image:{stored.ImageId}/1)\n", null, folder), CancellationToken.None);
+        SubmitOutcome unknown = await plans.SubmitAsync(
+            Request($"# Plan\n\n![Floor](ANNOTATE-IMAGE:{stored.ImageId}/99)\n", created.Revision.Value, folder),
+            CancellationToken.None);
+
+        Assert.Equal("Image was not found.", Assert.IsType<SubmitOutcome.Refused>(first).Error);
+        Assert.Equal("Image was not found.", Assert.IsType<SubmitOutcome.Refused>(unknown).Error);
+        Assert.Single((await plans.PlanAsync(created.Plan, CancellationToken.None))!.Revisions);
+    }
+
+    [Fact]
     public async Task SvgIsRefusedAndWritesNothing()
     {
         await using OpenPlans open = await OpenPlans.Open();

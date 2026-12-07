@@ -201,6 +201,35 @@ public sealed class NumberingMarkdownTests
     }
 
     [Fact]
+    public void ALabelUsedThreeTimesIsOneProblem()
+    {
+        const string source = "![a](https://example.com/a.png)\n\nFigure: One {#fig:x}\n\n![b](https://example.com/b.png)\n\nFigure: Two {#fig:x}\n\n![c](https://example.com/c.png)\n\nFigure: Three {#fig:x}\n";
+
+        string error = Parse(source).Numbers.Error!;
+
+        Assert.Single(error.Split("Label {#fig:x} is used more than once.", StringSplitOptions.None).Skip(1));
+    }
+
+    [Theory]
+    [InlineData("Cited [^a].\n\n> [^a]: Quoted entry.\n")]
+    [InlineData("Cited [^a].\n\n<details>\n<summary>More</summary>\n\n[^a]: Folded entry.\n\n</details>\n")]
+    public void ADefinitionInsideAContainerIsPlainText(string source)
+    {
+        PlanDocument document = Parse(source);
+
+        Assert.Empty(document.Numbers.References);
+        Assert.Null(document.Numbers.Error);
+        Block container = document.Blocks[^1];
+        Block child = container switch
+        {
+            QuoteBlock quote => Assert.Single(quote.Children),
+            DetailsBlock details => Assert.Single(details.Children),
+            _ => throw new InvalidOperationException(container.Kind.ToString()),
+        };
+        Assert.False(document.Numbers.Defines(child.Start));
+    }
+
+    [Fact]
     public void ADefinitionNeverCitedIsUnusedNotAProblem()
     {
         const string source = "Cited [^a].\n\n[^a]: One.\n[^b]: Two.\n";
