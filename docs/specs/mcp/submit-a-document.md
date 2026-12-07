@@ -16,7 +16,8 @@ sources:
 - Accept `previousReviewId` to attach the next revision after changes were requested.
 - Accept an optional `title` that sets or changes the document title. Without it, a revised document keeps its title, and a new document takes the summary or its first heading.
 - Accept an optional `folder` path, such as `Audits/2026`, on the first revision of a document. Names match existing folders ignoring case, missing folders are created, and the document is filed in the last one. A bad name is refused and inserts nothing. A later revision ignores `folder`.
-- Refuse a `title` that names a revision, such as `Rev. 3: …`, `Revision 2`, `v3`, or `Version 2`, and insert nothing.
+- Refuse a `title` that names a revision, and insert nothing: `rev` or `revision` with a number or roman numeral (`Rev. 3: …`, `rev-3`, `Revision #3`, `Revision II`), `draft` with a number (`Draft 2`), and `v3` or `Version 2` as the whole title, at its start, or at its end (`v3: …`, `… (v2)`).
+- Keep a `title` with a version inside it, such as `OAuth v2 migration` or `TLS version 1.3 rollout`.
 - Show only document states beside the document title and on the document list: Review open, Read-only, and Archived.
 - Page the document list 20 documents at a time, like the plan list.
 - Return `changes_requested` with the feedback from `await_document_review` after the person requests changes.

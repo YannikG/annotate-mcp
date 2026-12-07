@@ -33,21 +33,75 @@
     return fragment.textContent ?? "";
   }
 
+  function elementOf(node) {
+    return node.nodeType === Node.ELEMENT_NODE ? node : node.parentElement;
+  }
+
+  function blockIndexes(element) {
+    return new Set([...(element?.querySelectorAll("[data-block-index]") ?? [])]
+      .filter((holder) => !holder.closest("[data-annotation-extra]"))
+      .map((holder) => holder.getAttribute("data-block-index")));
+  }
+
+  // The block a range starts in, and how to move a start that is not on source text.
+  // A start on an extra inside a holder: when the holder hides source (a citation number, a caption label) the
+  // range starts at the holder, so the marker is quoted; otherwise (suggested text) it starts right after the extra.
+  // A start on the block element itself, or on a label beside a block's holders (a reference number), starts at the
+  // first holder, and counts only when every holder there shares one block.
+  function startOf(range) {
+    const start = segment(range.startContainer);
+    if (start) {
+      return { block: start.block, move: () => {} };
+    }
+
+    const element = elementOf(range.startContainer);
+    const extra = element?.closest("[data-annotation-extra]");
+    const holder = extra?.parentElement?.closest("[data-block-index]");
+    if (holder) {
+      const owner = segment(holder);
+      if (!owner) {
+        return null;
+      }
+
+      const standsIn = holder.querySelector("[data-hidden-source]") !== null;
+      if (!standsIn && extra.contains(range.endContainer)) {
+        return null;
+      }
+
+      return { block: owner.block, move: (result) => standsIn ? result.setStart(holder, 0) : result.setStartAfter(extra) };
+    }
+
+    let scope = extra ? extra.parentElement : element;
+    while (extra && scope && blockIndexes(scope).size === 0) {
+      scope = scope.parentElement;
+    }
+
+    const indexes = blockIndexes(scope);
+    if (indexes.size !== 1) {
+      return null;
+    }
+
+    return { block: Number([...indexes][0]), move: (result, own) => result.setStart(own[0], 0) };
+  }
+
   // A triple click ends at the start of the next block, and a drag past the line end lands on the block
   // element itself. Keep the part of the range that lies in the block where the selection starts.
   function trimmed(range) {
-    const holders = [...document.querySelectorAll("[data-block-index]")]
-      .filter((holder) => range.intersectsNode(holder) && !holder.closest("[data-annotation-extra]"));
-    const block = segment(range.startContainer)?.block ?? (holders.length ? segment(holders[0])?.block : undefined);
-    const own = holders.filter((holder) => Number(holder.getAttribute("data-block-index")) === block);
+    const start = startOf(range);
+    if (!start) {
+      return null;
+    }
+
+    const block = start.block;
+    const own = [...document.querySelectorAll("[data-block-index]")]
+      .filter((holder) => range.intersectsNode(holder) && !holder.closest("[data-annotation-extra]"))
+      .filter((holder) => Number(holder.getAttribute("data-block-index")) === block);
     if (own.length === 0) {
       return null;
     }
 
     const result = range.cloneRange();
-    if (segment(range.startContainer)?.block !== block) {
-      result.setStart(own[0], 0);
-    }
+    start.move(result, own);
 
     if (segment(range.endContainer)?.block !== block) {
       const last = own[own.length - 1];

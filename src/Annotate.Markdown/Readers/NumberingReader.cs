@@ -33,20 +33,22 @@ internal static class NumberingReader
 
         private readonly HashSet<int> _definitions = [];
 
-        public void Containers(IReadOnlyList<Block> blocks)
+        // Definitions count only at the top level. Inside a quote or details block a [^key]: line stays ordinary text,
+        // so the export never has to cut a definition out of a container.
+        public void Containers(IReadOnlyList<Block> blocks, bool nested = false)
         {
             for (int index = 0; index < blocks.Count; index++)
             {
                 Block block = blocks[index];
                 if (block is QuoteBlock quote)
                 {
-                    Containers(quote.Children);
+                    Containers(quote.Children, nested: true);
                 }
                 else if (block is DetailsBlock details)
                 {
-                    Containers(details.Children);
+                    Containers(details.Children, nested: true);
                 }
-                else if (block is ParagraphBlock paragraph && ReadDefinitions(paragraph))
+                else if (block is ParagraphBlock paragraph && !nested && ReadDefinitions(paragraph))
                 {
                     _definitions.Add(paragraph.Start);
                 }
@@ -117,9 +119,10 @@ internal static class NumberingReader
             foreach (Caption caption in Captions.Where(caption => caption.Key is not null))
             {
                 string label = $"{{#{Prefix(caption.Kind)}:{caption.Key}}}";
-                if (!labels.Add(label))
+                string twice = $"Label {label} is used more than once. Give each figure and table its own key.";
+                if (!labels.Add(label) && !problems.Contains(twice))
                 {
-                    problems.Add($"Label {label} is used more than once. Give each figure and table its own key.");
+                    problems.Add(twice);
                 }
             }
 

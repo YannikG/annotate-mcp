@@ -69,7 +69,7 @@ public sealed class SqliteProjectDocumentPages(string connectionString) : IProje
                 WHERE later.document_id = revision.document_id))
         """;
 
-    private const string TitleMatches = "($title IS NULL OR instr(lower(document.title), lower($title)) > 0)";
+    private const string TitleMatches = "($title IS NULL OR instr(annotate_fold(document.title), annotate_fold($title)) > 0)";
 
     // IS compares NULL with NULL as equal, so a null folder means the top of the library.
     private const string InFolder = "document.folder_id IS $folder";
@@ -94,8 +94,7 @@ public sealed class SqliteProjectDocumentPages(string connectionString) : IProje
         object filter = string.IsNullOrWhiteSpace(title) ? DBNull.Value : title.Trim();
         int requested = page < 1 ? 1 : page;
         int offset = (requested - 1) * IProjectDocumentPages.PageSize;
-        await using SqliteConnection connection = new(connectionString);
-        await connection.OpenAsync(cancellationToken);
+        await using SqliteConnection connection = await FoldingConnection.OpenAsync(connectionString, cancellationToken);
         (int active, int archived, int reviewOpen, int readOnly) = await Counts(connection, project.Value, filter, place, cancellationToken);
         List<ProjectDocumentRow> rows = await Rows(connection, project.Value, tab, offset, filter, place, cancellationToken);
         return new ProjectDocumentListing(active, archived, rows, reviewOpen, readOnly);

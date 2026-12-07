@@ -36,6 +36,21 @@ public sealed class PlanLifecycleTests
     }
 
     [Fact]
+    public async Task ProjectPlanCountLeavesOutArchivedPlans()
+    {
+        await using OpenPlans open = await OpenPlans.Open();
+        await using ServiceProvider host = open.Plans();
+        IPlans plans = host.GetRequiredService<IPlans>();
+        string folder = Path.Combine(Path.GetTempPath(), "annotate-" + Guid.NewGuid().ToString("N"), "Repo");
+        SubmitOutcome.Created kept = await Submit(plans, "# Kept\n", folder, null);
+        SubmitOutcome.Created shelved = await Submit(plans, "# Shelved\n", folder, null);
+
+        Assert.IsType<PlanChange.Done>(await plans.ArchivePlanAsync(shelved.Plan, CancellationToken.None));
+
+        Assert.Equal(1, (await plans.ProjectAsync(kept.Project, CancellationToken.None))!.PlanCount);
+    }
+
+    [Fact]
     public async Task DeleteRemovesThePlanAndLeavesTheProject()
     {
         await using OpenPlans open = await OpenPlans.Open();

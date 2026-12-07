@@ -71,6 +71,16 @@ public sealed class NumberingExportTests
     }
 
     [Fact]
+    public void AQuotedDefinitionStaysInItsQuote()
+    {
+        const string markdown = "Cited [^a].\n\n> [^a]: Quoted entry.\n> More quote.\n\nAfter.\n";
+
+        RevisionFile file = RevisionExport.Build("plan", markdown, new Dictionary<string, ImageFile>());
+
+        Assert.Equal(Encoding.UTF8.GetBytes(markdown), file.Bytes);
+    }
+
+    [Fact]
     public void AnUnresolvedMarkerStaysAsWritten()
     {
         const string markdown = "Regex [^abc] and [@fig:none] stay.\n";

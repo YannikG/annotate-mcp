@@ -17,7 +17,7 @@ A document is Markdown that stays open across many rounds. It has no approval: t
 ## Title
 
 - The title names the topic and stays the same across revisions. Pick it once, for example `Payment retries audit`, and keep it.
-- Never put a revision or version number in it. `Rev. 3`, `Revision 2`, `v2`, and `Version 2` are refused, and so is any `v` or `version` followed by digits.
+- Never put a revision or version number in it. `Rev. 3`, `rev-3`, `Revision II`, and `Draft 2` are refused anywhere in the title, and `v2` or `Version 2` as the whole title, at its start, or at its end. A version that is part of the topic, as in `OAuth v2 migration`, is kept.
 - Send `title` on the first revision. Without it the summary or the first heading becomes the title, unchecked.
 - Leave `title` out of later revisions. Send it again only when the topic itself changes.
 

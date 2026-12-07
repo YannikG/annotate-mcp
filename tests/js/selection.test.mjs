@@ -13,8 +13,8 @@ const markup = `
     <p><span data-block-index="1" data-seg-start="14" data-seg-end="27">Second block.</span></p>
   </div>`;
 
-function page() {
-  const dom = new JSDOM(markup, { runScripts: "outside-only" });
+function page(html = markup) {
+  const dom = new JSDOM(html, { runScripts: "outside-only" });
   const { window } = dom;
   window.matchMedia = () => ({ matches: true, addEventListener() {} });
   window.ResizeObserver = class { observe() {} disconnect() {} };
@@ -80,6 +80,43 @@ test("a drag across two blocks keeps the part in the block where it started", ()
   assert.deepEqual(
     { block: read.blockOrdinal, start: read.start, end: read.end, text: read.text },
     { block: 0, start: 6, end: 12, text: "block." });
+});
+
+test("a range that starts in the header outside the plan selects nothing", () => {
+  const window = page(`<header><h1>Storage</h1></header>${markup}`);
+  const second = blocks(window)[1].querySelector("span").firstChild;
+
+  const read = select(window, window.document.querySelector("h1").firstChild, 0, second, 6);
+
+  assert.equal(read, null);
+});
+
+test("select-all over the page selects nothing", () => {
+  const window = page();
+  const body = window.document.body;
+
+  const read = select(window, body, 0, body, body.childNodes.length);
+
+  assert.equal(read, null);
+});
+
+// A suggested insertion as AnnotationText renders it: the <ins> sits inside the text holder, after the piece it
+// follows, and is not source text.
+const insertionMarkup = `
+  <div data-plan>
+    <p><span data-block-index="0" data-seg-start="0" data-seg-end="12"><span data-block-index="0" data-seg-start="0" data-seg-end="6">Hello </span><mark><span data-block-index="0" data-seg-start="6" data-seg-end="11">world</span></mark><ins data-annotation-extra>there</ins><span data-block-index="0" data-seg-start="11" data-seg-end="12">!</span></span></p>
+  </div>`;
+
+test("a drag that starts in suggested text starts right after it", () => {
+  const window = page(insertionMarkup);
+  const suggested = window.document.querySelector("ins").firstChild;
+  const after = window.document.querySelector("[data-seg-start='11']").firstChild;
+
+  const read = select(window, suggested, 2, after, 1);
+
+  assert.deepEqual(
+    { block: read.blockOrdinal, start: read.start, end: read.end, text: read.text },
+    { block: 0, start: 11, end: 12, text: "!" });
 });
 
 // Inline code as InlineView renders it: the backticks stay in the DOM, visually hidden, so text
@@ -162,6 +199,24 @@ test("a selection of only the citation number selects the whole marker", () => {
   assert.deepEqual(
     { block: read.blockOrdinal, start: read.start, end: read.end, text: read.text },
     { block: 0, start: 5, end: 13, text: "[^cache]" });
+});
+
+// A References entry as ReferenceList renders it: the visible number sits beside the entry's holders, not inside one.
+const referenceMarkup = `
+  <div data-plan>
+    <ol><li data-reference="a"><span data-reference-label data-annotation-extra>[1]</span><span class="reference-text"><span data-block-index="3" data-seg-start="20" data-seg-end="26"><span class="visually-hidden" aria-hidden="true" data-hidden-source>[^a]: </span></span><span data-block-index="3" data-seg-start="26" data-seg-end="32">Entry.</span></span></li></ol>
+  </div>`;
+
+test("a drag from a reference number into its entry quotes the entry from its marker", () => {
+  const window = page(referenceMarkup);
+  const number = window.document.querySelector("[data-reference-label]").firstChild;
+  const entry = window.document.querySelector("[data-seg-start='26']").firstChild;
+
+  const read = select(window, number, 0, entry, 5);
+
+  assert.deepEqual(
+    { block: read.blockOrdinal, start: read.start, end: read.end, text: read.text },
+    { block: 3, start: 20, end: 31, text: "[^a]: Entry" });
 });
 
 test("a desktop Annotations toggle is expanded exactly while its column shows", async () => {

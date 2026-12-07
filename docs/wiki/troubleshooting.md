@@ -24,7 +24,7 @@ With no story hosts set, every story link is refused. Add the host as `Annotate_
 
 ## "Title names a revision. Name the topic and leave the revision number out."
 
-A document title stays the same across revisions, so a title with "Rev. 3", "Revision 2", "v3", or "Version 2" in it is refused. Leave the title out to keep the current one.
+A document title stays the same across revisions, so a title that names a revision is refused: "Rev. 3", "Revision II", or "Draft 2" anywhere, and "v3" or "Version 2" at its start or end. Leave the title out to keep the current one.
 
 ## "This plan is archived." or "This project got archived."
 

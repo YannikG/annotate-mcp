@@ -34,6 +34,17 @@ public sealed class ImageRenderingTests
     }
 
     [Fact]
+    public void AMixedCaseStoredReferenceRendersAsTheStoredImage()
+    {
+        string id = Guid.NewGuid().ToString();
+        using BunitContext context = new();
+        IRenderedComponent<PlanText> page = context.Render<PlanText>(parameters => parameters
+            .Add(component => component.Markdown, $"![Floor plan](Annotate-Image:{id}/2)\n"));
+
+        Assert.Equal($"/images/{id}/2", page.Find("[data-image] img").GetAttribute("src"));
+    }
+
+    [Fact]
     public void ReportInlinesTheImageWithoutTheViewer()
     {
         string destination = ImageReference.Reference(Guid.NewGuid().ToString(), 1);

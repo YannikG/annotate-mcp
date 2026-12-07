@@ -42,6 +42,15 @@ public sealed class DocumentTitleTests
     [InlineData("v3")]
     [InlineData("V2 of the audit")]
     [InlineData("Storage audit, Version 2")]
+    [InlineData("rev-3")]
+    [InlineData("Revision #3")]
+    [InlineData("Revision II")]
+    [InlineData("Draft 2")]
+    [InlineData("Storage audit draft-3")]
+    [InlineData("v3: Storage audit")]
+    [InlineData("Version 2 – Storage audit")]
+    [InlineData("Storage audit v3")]
+    [InlineData("Storage audit (v2)")]
     public async Task TitleThatNamesARevisionIsRefusedAndWritesNothing(string title)
     {
         await using OpenPlans open = await OpenPlans.Open();
@@ -71,6 +80,12 @@ public sealed class DocumentTitleTests
     [InlineData("IPv6 rollout")]
     [InlineData("Reverse proxy")]
     [InlineData("Conversion notes")]
+    [InlineData("OAuth v2 migration")]
+    [InlineData("Node v20 upgrade")]
+    [InlineData("TLS version 1.3 rollout")]
+    [InlineData("Revision mix of the storage audit")]
+    [InlineData("Review notes")]
+    [InlineData("Drafting guide")]
     public async Task TitleThatOnlyLooksLikeARevisionIsKept(string title)
     {
         await using OpenPlans open = await OpenPlans.Open();

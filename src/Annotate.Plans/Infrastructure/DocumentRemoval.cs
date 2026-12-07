@@ -10,8 +10,9 @@ internal static class DocumentRemoval
     internal sealed record Staged(IReadOnlyList<string> RevisionIds, IReadOnlyList<string> Hashes);
 
     /// <summary>
-    /// Marks the documents and their images removed. The caller saves, then passes <see cref="Staged.Hashes"/> to
-    /// <see cref="ImageStore.ReleaseAsync"/> so files whose hash no longer has a version are deleted.
+    /// Marks the documents and their images removed. It saves once on its own, so the caller wraps it and its own save
+    /// in one transaction, commits, then passes <see cref="Staged.Hashes"/> to <see cref="ImageStore.ReleaseAsync"/> so
+    /// files whose hash no longer has a version are deleted.
     /// </summary>
     public static async Task<Staged> StageAsync(
         PlansDbContext db,

@@ -8,7 +8,7 @@ sources:
 
 ## Must
 
-- Read `[^key]` as a citation and a paragraph whose first line starts with `[^key]:` as reference definitions, one entry per such line.
+- Read `[^key]` as a citation and a top-level paragraph whose first line starts with `[^key]:` as reference definitions, one entry per such line. Inside a quote or a details block that line stays ordinary text.
 - Number references `[1]`, `[2]` by first citation, and list them in a References section at the end: cited entries by number, then entries nothing cites as Not cited. Bare http and https URLs in an entry are links.
 - Read `Figure: <caption> {#fig:key}` right after an image paragraph or a mermaid fence as that figure's caption, shown below it as `Fig. n.` and the caption.
 - Read `Table: <title> {#tab:key}` right before a table as its title, shown above it as `TABLE I` and the title. The `{#...}` label is optional on both.

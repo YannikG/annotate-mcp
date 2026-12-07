@@ -1,5 +1,5 @@
 <button type="button" class="@(IconOnly ? "side-panel-trigger side-panel-trigger-icon" : "side-panel-trigger")" data-panel-trigger="@PanelKey" data-desktop-toggle="@(DesktopToggle ? "true" : null)"
-        popovertarget="@($"panel-{PanelKey}")" aria-controls="@($"panel-{PanelKey}")" aria-haspopup="dialog" aria-label="@(IconOnly ? Title : null)" @onclick="OnClick">
+        popovertarget="@($"panel-{PanelKey}")" aria-controls="@($"panel-{PanelKey}")" aria-haspopup="dialog" aria-label="@(IconOnly ? Label : null)" @onclick="OnClick">
     <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2" /><path d="@(Side == "left" ? "M9 4v16" : "M15 4v16")" /></svg>
     @if (!IconOnly)
     {
@@ -26,4 +26,7 @@
     [Parameter] public int Count { get; set; }
 
     [Parameter] public EventCallback OnClick { get; set; }
+
+    // The icon-only name carries the count, which is otherwise only a visual badge.
+    private string Label => Count > 0 ? $"{Title} ({Count})" : Title;
 }

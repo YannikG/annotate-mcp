@@ -85,6 +85,28 @@ public sealed class ProjectPlanPageQueryTests
         Assert.Equal(0, shelf.Approved);
     }
 
+    [Fact]
+    public async Task TheTitleFilterIgnoresCaseBeyondAscii()
+    {
+        string connectionString = $"Data Source=file:plan-fold-{Guid.NewGuid():N}?mode=memory&cache=shared";
+        await using SqliteConnection connection = new(connectionString);
+        await connection.OpenAsync();
+        ServiceCollection services = new();
+        services.AddPlans(new PlansSettings(connectionString, []));
+        services.AddReviews(new ReviewsSettings(connectionString));
+        await using ServiceProvider host = services.BuildServiceProvider();
+        IPlans plans = host.GetRequiredService<IPlans>();
+        await host.GetRequiredService<IReviews>().PendingAsync(CancellationToken.None);
+        string folder = Path.Combine(Path.GetTempPath(), "annotate-plan-fold-" + Guid.NewGuid().ToString("N"));
+        SubmitOutcome.Created overview = await Submit(plans, folder, "Übersicht", null);
+        await Submit(plans, folder, "Other", null);
+        SqliteProjectPlanPages pages = new(connectionString);
+
+        ProjectPlanListing found = await pages.PageAsync(overview.Project, ProjectPlanTab.All, 1, "üBERSICHT", CancellationToken.None);
+
+        Assert.Equal(("Übersicht", 1), (Assert.Single(found.Rows).Title, found.ActivePlans));
+    }
+
     private static async Task<ProjectId> Approve(
         IPlans plans, IReviews reviews, Clock clock, string folder, string title, string? parent)
     {

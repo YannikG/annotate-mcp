@@ -2,6 +2,7 @@ using Annotate.Plans.Application;
 using Annotate.Plans.Domain;
 
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage;
 
 namespace Annotate.Plans.Infrastructure;
 
@@ -76,8 +77,10 @@ internal sealed class DocumentCatalog(IDbContextFactory<PlansDbContext> contexts
             return new DocumentChange.Refused("Document was not found.");
         }
 
+        await using IDbContextTransaction transaction = await db.Database.BeginTransactionAsync(cancellationToken);
         DocumentRemoval.Staged staged = await DocumentRemoval.StageAsync(db, [document.Id], cancellationToken);
         await db.SaveChangesAsync(cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
         await images.ReleaseAsync(staged.Hashes, cancellationToken);
         return new DocumentChange.Done(staged.RevisionIds);
     }
