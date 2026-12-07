@@ -1,3 +1,6 @@
+@using Microsoft.Extensions.DependencyInjection
+@inject IServiceProvider Services
+
 @* The plan's primary action and its overflow menu, with the confirmations they open. *@
 @if (Model.PendingReviewId is not null)
 {
@@ -33,6 +36,9 @@ else if (mode == Mode.Delete)
     public PlanViewModel Model { get; set; } = default!;
 
     [Parameter]
+    public EventCallback DownloadReport { get; set; }
+
+    [Parameter]
     public EventCallback DownloadMarkdown { get; set; }
 
     [Parameter]
@@ -48,9 +54,42 @@ else if (mode == Mode.Delete)
 
     private Mode mode;
 
-    private MenuItem[] Items => Model.Selected is null
-        ? [Lifecycle, Remove]
-        : [new("download-markdown", "Download Markdown"), Lifecycle, Remove];
+    private MenuItem[] Items => [.. Downloads, .. Copies, Lifecycle, Remove];
+
+    private IEnumerable<MenuItem> Downloads
+    {
+        get
+        {
+            if (Model.Selected is null)
+            {
+                yield break;
+            }
+
+            if (Model.Selected.Approved)
+            {
+                yield return new("download-report", "Download report");
+            }
+
+            yield return new("download-markdown", "Download Markdown");
+        }
+    }
+
+    private IEnumerable<MenuItem> Copies
+    {
+        get
+        {
+            if (string.IsNullOrEmpty(Model.Selected?.PlanId) || !IdCopy.Available(Services))
+            {
+                yield break;
+            }
+
+            yield return new("copy-plan", "Copy plan ID");
+            if (!string.IsNullOrEmpty(Model.Selected.ReviewId))
+            {
+                yield return new("copy-review", "Copy review ID");
+            }
+        }
+    }
 
     private MenuItem Lifecycle => Model.Archived ? new("restore", "Restore") : new("archive", "Archive");
 
@@ -76,7 +115,14 @@ else if (mode == Mode.Delete)
             "delete" => Mode.Delete,
             _ => Mode.None,
         };
-        return key == "download-markdown" ? DownloadMarkdown.InvokeAsync() : Task.CompletedTask;
+        return key switch
+        {
+            "download-report" => DownloadReport.InvokeAsync(),
+            "download-markdown" => DownloadMarkdown.InvokeAsync(),
+            "copy-plan" => IdCopy.CopyAsync(Services, IdCopy.Plan(Model.Selected!.PlanId!), IdCopy.PlanCopied),
+            "copy-review" => IdCopy.CopyAsync(Services, IdCopy.Review(Model.Selected!.ReviewId!), IdCopy.ReviewCopied),
+            _ => Task.CompletedTask,
+        };
     }
 
     private void Close() => mode = Mode.None;

@@ -99,13 +99,15 @@ public partial class ReviewPage
             }
 
             return lastLoad = new ReviewLoad(
-                Id, review, document.Revision, false, document.Title, document.ProjectId, document.ProjectName, document.LockedKeys, false);
+                Id, review, document.Revision, false, document.Title, document.ProjectId, document.ProjectName, document.LockedKeys, false,
+                document.ParentNumber);
         }
 
         bool close = await Preferences.ReadAsync(CancellationToken.None);
         string title = "";
         string? project = null;
         string? projectLabel = null;
+        int? parentNumber = null;
         try
         {
             PlanDetail? plan = await Plans.PlanAsync(found.PlanId, CancellationToken.None);
@@ -113,6 +115,7 @@ public partial class ReviewPage
             {
                 ProjectSummary? summary = await Plans.ProjectAsync(plan.ProjectId, CancellationToken.None);
                 title = plan.Title;
+                parentNumber = ParentNumbers.Of(plan.Revisions, found.ParentRevisionId);
                 project = summary?.ProjectId.Value;
                 projectLabel = summary?.DisplayName;
             }
@@ -122,9 +125,10 @@ public partial class ReviewPage
             title = "";
             project = null;
             projectLabel = null;
+            parentNumber = null;
         }
 
-        return lastLoad = new ReviewLoad(Id, review, found, true, title, project, projectLabel, [], close);
+        return lastLoad = new ReviewLoad(Id, review, found, true, title, project, projectLabel, [], close, parentNumber);
     }
 
     private void Apply(ReviewLoad load)
@@ -147,6 +151,7 @@ public partial class ReviewPage
         projectId = load.ProjectId;
         projectName = load.ProjectName;
         autoClose = load.AutoClose;
+        parentNumber = load.ParentNumber;
         foreach (string key in load.LockedKeys)
         {
             lockedBlocks.Add(key);
@@ -162,5 +167,6 @@ public partial class ReviewPage
         string? ProjectId,
         string? ProjectName,
         IReadOnlyList<string> LockedKeys,
-        bool AutoClose);
+        bool AutoClose,
+        int? ParentNumber = null);
 }

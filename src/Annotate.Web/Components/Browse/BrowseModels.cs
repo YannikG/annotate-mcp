@@ -57,7 +57,8 @@ public sealed record RevisionViewModel(
     Annotate.Plans.Application.Attribution? Attribution = null,
     string? PlanId = null,
     string? ReviewId = null,
-    DateTimeOffset? CreatedAt = null);
+    DateTimeOffset? CreatedAt = null,
+    int? ParentNumber = null);
 
 /// <summary>What a changes page compares: a plan or a document, its address, and its revisions by number.</summary>
 public sealed record ChangesSubject(

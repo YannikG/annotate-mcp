@@ -1,25 +1,35 @@
 @using System.Globalization
 
-@* Replaces the old Written by block: revision number, attribution, and date in one line under the title. *@
-@if (Number > 0)
-{
-    <span>v@(Number)</span>
-}
+@* One line under the title: attribution, date, and a link to the changes since the parent revision. *@
 @if (WrittenBy is not null)
 {
-    <span class="meta-sep" aria-hidden="true">·</span>
     <span data-written-by>@WrittenBy</span>
 }
 @if (CreatedAt is DateTimeOffset date)
 {
-    <span class="meta-sep" aria-hidden="true">·</span>
+    @if (WrittenBy is not null)
+    {
+        <span class="meta-sep" aria-hidden="true">·</span>
+    }
     <time datetime="@date.ToUniversalTime().ToString("O", CultureInfo.InvariantCulture)" title="UTC">@date.ToUniversalTime().ToString("dd MMM yyyy", CultureInfo.InvariantCulture)</time>
+}
+@if (ChangesHref is not null && ParentNumber is int parent)
+{
+    @if (WrittenBy is not null || CreatedAt is not null)
+    {
+        <span class="meta-sep" aria-hidden="true">·</span>
+    }
+    <a class="meta-link" href="@ChangesHref" data-view-changes>Changes since v@(parent)</a>
 }
 
 @code {
-    [Parameter] public int Number { get; set; }
     [Parameter] public Attribution? Attribution { get; set; }
     [Parameter] public DateTimeOffset? CreatedAt { get; set; }
+
+    /// <summary>The changes page for this revision; the link shows only with a parent number.</summary>
+    [Parameter] public string? ChangesHref { get; set; }
+
+    [Parameter] public int? ParentNumber { get; set; }
 
     private string? WrittenBy => RevisionLabel.WrittenBy(Attribution);
 }

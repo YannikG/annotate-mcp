@@ -74,6 +74,8 @@ else if (model is not null)
 
     private string? documentId;
 
+    private int? parentNumber;
+
     private readonly HashSet<string> lockedBlocks = new(StringComparer.Ordinal);
 
     protected override async Task OnParametersSetAsync()
@@ -103,6 +105,7 @@ else if (model is not null)
         projectName = null;
         allowApprove = true;
         documentId = null;
+        parentNumber = null;
         lockedBlocks.Clear();
         revision = null;
         pending = false;
@@ -392,9 +395,9 @@ else if (model is not null)
             allowApprove,
             allowApprove ? null : lockedBlocks,
             ExitHref(),
-            revision.Number,
             reviewCreatedAt,
-            revision.Number > 1 && ExitHref() is { } owner ? $"{owner}/changes?to={revision.Number}" : null);
+            parentNumber is not null && ExitHref() is { } owner ? $"{owner}/changes?to={revision.Number}" : null,
+            parentNumber);
     }
 
     private string? ExitHref()

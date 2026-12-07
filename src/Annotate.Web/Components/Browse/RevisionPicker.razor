@@ -1,6 +1,6 @@
 @if (Revisions.Count > 0)
 {
-    <Select Label="Revision" Value="@SelectedId" Options="Options" ValueChanged="RevisionChanged" data-revision />
+    <Select Label="Revision" LabelHidden="true" Value="@SelectedId" ValueText="@Short" Options="Options" ValueChanged="RevisionChanged" data-revision />
 }
 
 @code {
@@ -11,4 +11,8 @@
     private SelectOption[] Options => Revisions
         .Select(revision => new SelectOption(revision.RevisionId, RevisionLabel.Format(revision)))
         .ToArray();
+
+    private string? Short => Revisions.FirstOrDefault(revision => revision.RevisionId == SelectedId) is { } selected
+        ? $"v{selected.Number}"
+        : null;
 }

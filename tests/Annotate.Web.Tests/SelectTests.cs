@@ -144,6 +144,28 @@ public sealed class SelectTests
         Assert.NotNull(select.Find(".select[data-revision]"));
     }
 
+    [Fact]
+    public async Task CompactTriggerShowsItsOwnTextAndHidesTheLabelOnlyVisually()
+    {
+        using BunitContext context = new();
+        var select = context.Render<Select>(parameters => parameters
+            .Add(component => component.Label, "Revision")
+            .Add(component => component.Value, "v2")
+            .Add(component => component.Options, Options)
+            .Add(component => component.ValueText, "v2")
+            .Add(component => component.LabelHidden, true));
+
+        Assert.Equal("v2", select.Find(".select-value").TextContent.Trim());
+        AngleSharp.Dom.IElement label = select.Find(".select-label");
+        Assert.Equal("Revision", label.TextContent.Trim());
+        Assert.Contains("visually-hidden", label.ClassName, StringComparison.Ordinal);
+        Assert.Contains(label.Id!, select.Find("[data-select-trigger]").GetAttribute("aria-labelledby"), StringComparison.Ordinal);
+
+        await select.Find("[data-select-trigger]").ClickAsync();
+
+        Assert.Equal(Options.Select(option => option.Label), select.FindAll("[role='option']").Select(option => option.TextContent.Trim()));
+    }
+
     private static IRenderedComponent<Select> Render(BunitContext context, Action<string>? onChange = null) =>
         context.Render<Select>(parameters => parameters
             .Add(component => component.Label, "Revision")

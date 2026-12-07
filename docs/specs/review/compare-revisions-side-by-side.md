@@ -11,7 +11,7 @@ sources:
 - Serve `/plans/{id}/changes` and `/documents/{id}/changes`, with the query values `from` and `to` (revision numbers) and `section` (the 1-based section in the tree).
 - Default `to` to the newest revision, and `from` to the parent of `to`. When `to` has no parent, `from` is `to` and every section is unchanged.
 - Show Not found when the plan or document does not exist, or `from` or `to` is not the number of one of its revisions. A `section` outside the tree falls back to the default.
-- Offer View changes as a secondary button in the page header of the plan page and the document page, after the revision dropdown, and on the review page before Exit review mode, whenever the revision is 2 or later. It opens the changes page with `to` set to that revision.
+- Offer Changes since v{parent} as a link at the end of the meta line in the page header of the plan page, the document page, and the review page, whenever the revision has a parent. It opens the changes page with `to` set to that revision.
 - Split each revision at its top-level level-1 headings (`#` or a `===` title). Text before the first one is a Preamble section; a Preamble of only blank lines is left out.
 - Match sections in this order: the Preamble to the Preamble; heading text, exactly, in order, so a repeated heading pairs with its next namesake; then, for a renamed heading, the unmatched section sharing the most stored block keys; then the most block content hashes. A section left over is Added (newer) or Deleted (older).
 - Mark a matched section Unchanged when every line, ignoring trailing blank lines and line endings, is the same, otherwise Modified.
@@ -30,8 +30,8 @@ sources:
 
 ## Flow
 
-Plan, document, or review page → View changes → `/…/changes?to=n` → tree and diff of the first changed section → another section or another From and To.
+Plan, document, or review page → Changes since v{parent} → `/…/changes?to=n` → tree and diff of the first changed section → another section or another From and To.
 
 ## Verification
 
-Submit a plan with two sections, then a second revision that changes one word in one section and adds a third. Open the plan and choose View changes. The tree marks the edited section M and the new one A and folds the untouched one into "1 unchanged". The edited section shows on the right with the old word marked on the left and the new word on the right.
+Submit a plan with two sections, then a second revision that changes one word in one section and adds a third. Open the plan and choose Changes since v1. The tree marks the edited section M and the new one A and folds the untouched one into "1 unchanged". The edited section shows on the right with the old word marked on the left and the new word on the right.

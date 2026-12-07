@@ -47,7 +47,8 @@ public sealed class PlanPageTests
         page.WaitForAssertion(() =>
         {
             IElement picker = page.Find("[data-revision]");
-            Assert.Equal("v4 · No review", picker.QuerySelector("[data-select-trigger]")!.TextContent.Trim());
+            Assert.Equal("v4", picker.QuerySelector("[data-select-trigger]")!.TextContent.Trim());
+            Assert.Equal("v4 · No review", picker.QuerySelector("[data-select-trigger]")!.GetAttribute("title"));
             Assert.Equal("Storage", page.Find("[data-page-header] h1").TextContent);
             Assert.Equal("Projects", page.Find(".breadcrumb a[href='/projects']").TextContent);
             Assert.Equal("Atlas", page.Find(".breadcrumb a[href='/projects/project-1']").TextContent);
@@ -262,7 +263,7 @@ public sealed class PlanPageTests
         page.WaitForAssertion(() =>
         {
             Assert.Contains("First", page.Find("[data-plan]").TextContent, StringComparison.Ordinal);
-            Assert.Equal("v1 · No review", page.Find("[data-select-trigger]").TextContent.Trim());
+            Assert.Equal("v1", page.Find("[data-select-trigger]").TextContent.Trim());
         });
     }
 
@@ -381,12 +382,11 @@ public sealed class PlanPageTests
         page.WaitForAssertion(() =>
         {
             Assert.Equal("2 agents · 2 models", page.Find("[data-attribution]").TextContent);
-            Assert.Contains("Claude Code", page.Find("[data-select-trigger]").TextContent, StringComparison.Ordinal);
-            Assert.Contains("gpt-5", page.Find("[data-select-trigger]").TextContent, StringComparison.Ordinal);
             Assert.Contains("Claude Code · gpt-5", page.Find("[data-written-by]").TextContent, StringComparison.Ordinal);
         });
         await page.Find("[data-revision] [data-select-trigger]").ClickAsync();
         Assert.Contains("Cursor", page.FindAll("[role='option']")[0].TextContent, StringComparison.Ordinal);
+        Assert.Contains("Claude Code · gpt-5", page.FindAll("[role='option']")[1].TextContent, StringComparison.Ordinal);
     }
 
     private static RevisionDetail Detail(

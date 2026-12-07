@@ -115,7 +115,7 @@ public sealed class DocumentHostTests
         using HttpClient client = app.CreateClient(new() { AllowAutoRedirect = true });
         string documentHtml = await client.GetStringAsync("/documents/" + documentId);
         Assert.DoesNotContain("data-document-state=\"review-open\"", documentHtml, StringComparison.Ordinal);
-        Assert.Contains("Accepted", documentHtml, StringComparison.Ordinal);
+        Assert.Matches("title=\"v1 [^\"]*Accepted", documentHtml);
 
         string revised = await host.SubmitAsync(
             new DocumentSubmission("# Audit\n\nScope stays.\n\nMore.\n", null, reviewId, null, folder, "Cursor", "grok-4.7", null, null),

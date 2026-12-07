@@ -19,7 +19,9 @@ public sealed class RevisionChangesTests(AnnotateSite site)
             previousReviewId: first.ReviewId);
         IPage page = await site.OpenAsync("/plans/" + second.OwnerId);
 
-        await page.Locator("[data-page-actions] [data-view-changes]").ClickAsync();
+        ILocator changes = page.Locator("[data-meta] [data-view-changes]");
+        await Expect(changes).ToHaveTextAsync("Changes since v1");
+        await changes.ClickAsync();
 
         await Expect(page).ToHaveURLAsync(new Regex(Regex.Escape("/plans/" + second.OwnerId + "/changes?to=2") + "$"));
         ILocator files = page.Locator("[data-section-tree] [data-section]");

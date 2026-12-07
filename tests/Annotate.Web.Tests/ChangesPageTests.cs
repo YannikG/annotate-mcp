@@ -121,7 +121,8 @@ public sealed class ChangesPageTests
         using BunitContext context = BrowseHost.Open(Plans(), new FakeReviews());
         IRenderedComponent<PlanPage> newest = context.Render<PlanPage>(parameters => parameters.Add(component => component.Id, "plan-1"));
         newest.WaitForAssertion(() =>
-            Assert.Equal("/plans/plan-1/changes?to=2", newest.Find("[data-page-actions] [data-view-changes]").GetAttribute("href")));
+            Assert.Equal("/plans/plan-1/changes?to=2", newest.Find("[data-meta] [data-view-changes]").GetAttribute("href")));
+        Assert.Equal("Changes since v1", newest.Find("[data-meta] [data-view-changes]").TextContent.Trim());
 
         IRenderedComponent<PlanPage> first = context.Render<PlanPage>(parameters => parameters
             .Add(component => component.Id, "plan-1")
@@ -138,7 +139,7 @@ public sealed class ChangesPageTests
         IRenderedComponent<DocumentPage> page = context.Render<DocumentPage>(parameters => parameters.Add(component => component.Id, "doc-1"));
 
         page.WaitForAssertion(() =>
-            Assert.Equal("/documents/doc-1/changes?to=2", page.Find("[data-page-actions] [data-view-changes]").GetAttribute("href")));
+            Assert.Equal("/documents/doc-1/changes?to=2", page.Find("[data-meta] [data-view-changes]").GetAttribute("href")));
     }
 
     [Theory]
@@ -167,7 +168,10 @@ public sealed class ChangesPageTests
         IRenderedComponent<ReviewPage> page = context.Render<ReviewPage>(parameters => parameters.Add(component => component.Id, "review-1"));
 
         page.WaitForAssertion(() => Assert.NotNull(page.Find("[data-page-actions] [data-exit-review]")));
-        Assert.Equal(expected, page.FindAll("[data-page-actions] [data-view-changes]").SingleOrDefault()?.GetAttribute("href"));
+        IElement? link = page.FindAll("[data-meta] [data-view-changes]").SingleOrDefault();
+        Assert.Equal(expected, link?.GetAttribute("href"));
+        Assert.Equal(expected is null ? null : "Changes since v1", link?.TextContent.Trim());
+        Assert.Empty(page.FindAll("[data-page-actions] [data-view-changes]"));
     }
 
     private static FakeDocuments Documents()

@@ -19,7 +19,8 @@ public sealed class SelectStyleTests
             .Add(c => c.SelectedId, "rev-1"));
 
         Assert.Equal("Revision", picker.Find(".select[data-revision] .select-label").TextContent);
-        Assert.Equal("v1 · Pending", picker.Find("[data-select-trigger]").TextContent.Trim());
+        Assert.Equal("v1", picker.Find("[data-select-trigger]").TextContent.Trim());
+        Assert.Equal("v1 · Pending", picker.Find("[data-select-trigger]").GetAttribute("title"));
         Assert.Empty(picker.FindAll("select"));
     }
 

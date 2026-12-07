@@ -9,7 +9,7 @@ sources:
 
 ## Must
 
-- Offer Download Markdown in the More actions menu of the plan page and the document page, for the selected revision, whatever its review status.
+- Offer Download Markdown in the More actions menu of the plan page and the document page, for the selected revision, whatever its review status, right after Download report.
 - Without a stored image (`annotate-image:{id}/{n}`) in the revision, save `plan.md` or `document.md`, UTF-8 without a BOM, as `text/markdown`. Without references, captions, or cross-references it is the stored revision Markdown byte for byte.
 - With stored images, save `plan.zip` or `document.zip` (`application/zip`). It holds `plan.md` or `document.md` and one `images/{imageId}-v{n}.{ext}` per stored image version, with the extension from its media type (`png`, `jpg`, `gif`, `webp`).
 - In that Markdown, rewrite each stored image destination to its relative `images/…` path and change nothing else, apart from the numbering below.
@@ -20,7 +20,7 @@ sources:
 
 - Include annotations, replies, decision answers, or review status.
 - Rewrite an `annotate-image:` reference that is not an image destination, such as one quoted in a code fence.
-- Wait for approval, or move or replace Download report.
+- Wait for approval, or replace Download report.
 
 ## Flow
 

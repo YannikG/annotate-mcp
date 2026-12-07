@@ -1,13 +1,13 @@
 @* While the list is open its keys stay here, so Escape inside a dialog closes only the list. *@
 <span class="select" @attributes="AdditionalAttributes">
-    <span class="select-label" id="@labelId">@Label</span>
+    <span class="@(LabelHidden ? "select-label visually-hidden" : "select-label")" id="@labelId">@Label</span>
     <span class="select-control">
         <button type="button" class="select-trigger" id="@triggerId" data-select-trigger
                 aria-haspopup="listbox" aria-expanded="@(open ? "true" : "false")" aria-controls="@listId"
-                aria-labelledby="@labelId @triggerId"
+                aria-labelledby="@labelId @triggerId" title="@(ValueText is null ? null : CurrentLabel)"
                 aria-activedescendant="@(open ? OptionId(active) : null)"
                 @onclick="Toggle" @onkeydown="OnKey" @onkeydown:stopPropagation="open">
-            <span class="select-value">@CurrentLabel</span>
+            <span class="select-value">@(ValueText ?? CurrentLabel)</span>
         </button>
         @if (open)
         {
@@ -46,6 +46,14 @@
 
     [Parameter, EditorRequired]
     public IReadOnlyList<SelectOption> Options { get; set; } = [];
+
+    /// <summary>Shown on the trigger instead of the selected option's label; the options keep their full labels.</summary>
+    [Parameter]
+    public string? ValueText { get; set; }
+
+    /// <summary>Keeps the label for screen readers but not on screen; the trigger and list stay named by it.</summary>
+    [Parameter]
+    public bool LabelHidden { get; set; }
 
     [Parameter(CaptureUnmatchedValues = true)]
     public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
