@@ -107,6 +107,30 @@ public sealed class ProjectDocumentPageQueryTests
         Assert.Equal(2, await pages.CountAsync(top.Project, CancellationToken.None));
     }
 
+    [Fact]
+    public async Task TheTitleFilterIgnoresCaseBeyondAscii()
+    {
+        string connectionString = $"Data Source=file:document-fold-{Guid.NewGuid():N}?mode=memory&cache=shared";
+        await using SqliteConnection connection = new(connectionString);
+        await connection.OpenAsync();
+        ServiceCollection services = new();
+        services.AddPlans(new PlansSettings(connectionString, []));
+        services.AddReviews(new ReviewsSettings(connectionString));
+        await using ServiceProvider host = services.BuildServiceProvider();
+        IDocuments documents = host.GetRequiredService<IDocuments>();
+        await host.GetRequiredService<IReviews>().PendingAsync(CancellationToken.None);
+        string folder = Path.Combine(Path.GetTempPath(), "annotate-document-fold-" + Guid.NewGuid().ToString("N"));
+        DocumentSubmitOutcome.Created overview = await Submit(documents, folder, "Übersicht der Speicher", null);
+        await Submit(documents, folder, "Other", null);
+        SqliteProjectDocumentPages pages = new(connectionString);
+
+        ProjectDocumentListing lower = await pages.PageAsync(overview.Project, ProjectDocumentTab.Active, 1, "übersicht", null, CancellationToken.None);
+        ProjectDocumentListing upper = await pages.PageAsync(overview.Project, ProjectDocumentTab.Active, 1, "SPEICHER", null, CancellationToken.None);
+
+        Assert.Equal(("Übersicht der Speicher", 1), (Assert.Single(lower.Rows).Title, lower.Active));
+        Assert.Equal("Übersicht der Speicher", Assert.Single(upper.Rows).Title);
+    }
+
     private static async Task Open(IReviews reviews, string revision) =>
         Assert.IsType<OpenOutcome.Opened>(
             await reviews.OpenAsync(new ReviewRevisionId(revision), "# Document\n", CancellationToken.None));

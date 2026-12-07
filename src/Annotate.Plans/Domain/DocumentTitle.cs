@@ -3,8 +3,10 @@ using System.Text.RegularExpressions;
 namespace Annotate.Plans.Domain;
 
 /// <summary>
-/// A title the agent names for a document. It names the topic and stays across revisions,
-/// so a title that names a revision ("Rev. 3", "Revision 2", "v3", "Version 2") is refused.
+/// A title the agent names for a document. It names the topic and stays across revisions, so a title that names a
+/// revision is refused: "rev" or "revision" with a number or roman numeral ("Rev. 3", "rev-3", "Revision #3",
+/// "Revision II"), "draft" with a number ("Draft 2"), and "v3" or "Version 2" when it is the whole title, opens it,
+/// or closes it ("v3: Audit", "Audit (v2)"). A version inside the title names the topic ("OAuth v2 migration").
 /// </summary>
 internal static partial class DocumentTitle
 {
@@ -28,6 +30,12 @@ internal static partial class DocumentTitle
         return RevisionNumber().IsMatch(title) ? NamesARevision : null;
     }
 
-    [GeneratedRegex(@"\b(?:rev(?:ision)?\.?|version|v)\s*\d+\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    [GeneratedRegex(
+        @"\brev(?:ision)?[\s.#-]*\d+\b"
+            + @"|\brev(?:ision)?[\s.#-]+[ivx]+\b"
+            + @"|\bdraft[\s.#-]*\d+\b"
+            + @"|^\W*(?:v|version\s*)\d+(?:\.\d+)*\b"
+            + @"|\b(?:v|version\s*)\d+(?:\.\d+)*\W*$",
+        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex RevisionNumber();
 }

@@ -23,7 +23,7 @@ internal sealed class PlanCatalog(IDbContextFactory<PlansDbContext> contexts, Im
             return null;
         }
 
-        int planCount = await db.Plans.CountAsync(plan => plan.ProjectId == project.Id, cancellationToken);
+        int planCount = await db.Plans.CountAsync(plan => plan.ProjectId == project.Id && plan.ArchivedAt == null, cancellationToken);
         return Summary(project, planCount);
     }
 

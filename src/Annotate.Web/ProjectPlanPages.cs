@@ -61,7 +61,7 @@ public sealed class SqliteProjectPlanPages(string connectionString) : IProjectPl
                 WHERE later.plan_id = revision.plan_id))
         """;
 
-    private const string TitleMatches = "($title IS NULL OR instr(lower(plan.title), lower($title)) > 0)";
+    private const string TitleMatches = "($title IS NULL OR instr(annotate_fold(plan.title), annotate_fold($title)) > 0)";
 
     public async Task<ProjectPlanListing> PageAsync(
         ProjectId project,
@@ -73,8 +73,7 @@ public sealed class SqliteProjectPlanPages(string connectionString) : IProjectPl
         object filter = string.IsNullOrWhiteSpace(title) ? DBNull.Value : title.Trim();
         int requested = page < 1 ? 1 : page;
         int offset = (requested - 1) * IProjectPlanPages.PageSize;
-        await using SqliteConnection connection = new(connectionString);
-        await connection.OpenAsync(cancellationToken);
+        await using SqliteConnection connection = await FoldingConnection.OpenAsync(connectionString, cancellationToken);
         (int pending, int changes, int approved, int archived, int active) =
             await Counts(connection, project.Value, filter, cancellationToken);
         List<ProjectPlanRow> rows = await Rows(connection, project.Value, tab, offset, filter, cancellationToken);

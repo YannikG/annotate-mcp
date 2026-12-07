@@ -152,7 +152,7 @@ public sealed class PageHeaderTests
             .Add(component => component.Model, new RevisionViewModel(1, [], "# Storage\n", [first, second])));
 
         IElement toggle = view.Find("[data-panel-trigger='annotations']");
-        Assert.Equal("Annotations", toggle.GetAttribute("aria-label"));
+        Assert.Equal("Annotations (2)", toggle.GetAttribute("aria-label"));
         Assert.Equal("2", toggle.QuerySelector("[data-panel-count]")!.TextContent.Trim());
         Assert.Equal("2", toggle.TextContent.Trim());
         Assert.True(toggle.HasAttribute("data-desktop-toggle"));
@@ -177,6 +177,7 @@ public sealed class PageHeaderTests
         IElement toggle = view.Find("[data-panel-trigger='annotations']");
         Assert.True(toggle.HasAttribute("data-desktop-toggle"));
         Assert.Null(toggle.QuerySelector("[data-panel-count]"));
+        Assert.Equal("Annotations", toggle.GetAttribute("aria-label"));
 
         await toggle.ClickAsync();
 
