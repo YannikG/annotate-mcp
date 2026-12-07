@@ -1,0 +1,19 @@
+id: no-hand-written-button
+language: Html
+severity: error
+message: "Buttons and button-styled links come from <Button> (Href for a link), not class=\"btn ...\"."
+files:
+  - src/**/*.razor
+ignores:
+  - "**/bin/**"
+  - "**/obj/**"
+  - "src/Annotate.Web/Components/Ui/**"
+rule:
+  kind: attribute
+  all:
+    - has:
+        kind: attribute_name
+        regex: "^class$"
+    - has:
+        kind: quoted_attribute_value
+        regex: "^\"btn"

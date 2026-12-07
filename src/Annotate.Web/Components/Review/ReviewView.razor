@@ -6,7 +6,7 @@
             <Badge Tone="@StatusTone.OfLabel(Model.Status)" data-status>@Model.Status</Badge>
             @if (Model.ExitHref is not null)
             {
-                <a class="btn btn-secondary" data-exit-review href="@Model.ExitHref">Exit review mode</a>
+                <Button Href="@Model.ExitHref" data-exit-review>Exit review mode</Button>
             }
         </div>
     </header>
@@ -19,7 +19,7 @@
             }
             <PanelToggle PanelKey="annotations" Title="Annotations" />
         <div class="review-actions-control" data-actions>
-        <button type="button" class="btn review-actions-trigger" data-review-actions-trigger aria-expanded="@(actionsOpen ? "true" : "false")" aria-controls="@actionsId" @onclick="ToggleActions">Actions <span aria-hidden="true">⌄</span></button>
+        <Button class="review-actions-trigger" data-review-actions-trigger aria-expanded="@(actionsOpen ? "true" : "false")" aria-controls="@actionsId" OnClick="ToggleActions">Actions <span aria-hidden="true">⌄</span></Button>
         @if (actionsOpen)
         {
             <button type="button" class="backdrop" data-actions-dismiss aria-label="Close review actions" tabindex="-1" @onclick="CloseActions"></button>

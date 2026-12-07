@@ -34,6 +34,7 @@ public sealed class ProjectsPageTests
         using BunitContext context = BrowseHost.Open(new FakePlans(), new FakeReviews());
         IRenderedComponent<ProjectsPage> page = context.Render<ProjectsPage>();
         page.WaitForAssertion(() => Assert.Contains("No projects yet.", page.Markup, StringComparison.Ordinal));
-        Assert.NotNull(page.Find("a[href='/']"));
+        // The shared navigation links the dashboard; the page repeats no back link.
+        Assert.Empty(page.FindAll("a[href='/']"));
     }
 }

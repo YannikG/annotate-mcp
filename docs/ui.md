@@ -20,6 +20,7 @@ The design language for Annotate. Read this before touching `Components/` or `ww
 - `z-index` outside `tokens.css` is always `var(--z-*)`.
 - `!important` is forbidden everywhere.
 - Bare element selectors (`button`, `input`, `a`, `textarea`, `kbd`) exist only in `base.css`. Everything else styles classes or `data-*` attributes. There is no native `<select>` anywhere; dropdowns are `<Select>`.
+- `class="btn…"` appears in `.razor` files only inside `Components/Ui/`. Every other view uses `<Button>`, with `Href` when it navigates (`sg-rules/no-hand-written-button.yml`; `sgconfig.yml` parses `.razor` as HTML for it).
 - Every `.css` file stays at or under 500 physical lines.
 
 ## Stylesheet map
@@ -70,7 +71,9 @@ Scoped `.razor.css` files remain for Blazor infrastructure only (`MainLayout`, `
 
 All live in `src/Annotate.Web/Components/Ui/` and are in scope via `_Imports.razor`.
 
-**`<Button>`** — the only button. `Variant` is `Secondary` (default), `Primary`, `Quiet`, or `Destructive`. `Type` defaults to `button`; pass `Type="submit"` inside forms. Extra attributes (including `data-*` and `class`) splat onto the element. Icon-only buttons add `class="btn-icon"`. Buttons inside an annotation card add `class="btn-sm"`.
+**`<Button>`** — the only button, and the only button-styled link. `Variant` is `Secondary` (default), `Primary`, `Quiet`, or `Destructive`. `Type` defaults to `button`; pass `Type="submit"` inside forms. `Href` renders an `<a>` with the same classes, for navigation such as Continue review or Exit review mode. Extra attributes (including `data-*` and `class`) splat onto the element. Icon-only buttons set `Icon="true"` and keep an `aria-label`. Buttons inside an annotation card set `Small="true"`.
+
+**`<OverflowMenu>`** — the "More actions" icon button for a page's secondary and destructive actions. `Items` are `MenuItem(Key, Label, Destructive)`; each item carries the hook `data-{Key}`, and choosing one raises `Selected` with its key. A destructive item sits last, under a divider. The items stay in the DOM with `hidden` while closed. Focus stays on the trigger, as in `<Select>`: Enter, Space, or Arrow Down opens; the arrows, Home, and End move the active item (`aria-activedescendant`); Enter or Space chooses it; Escape, Tab, or the backdrop closes.
 
 **`<Badge>`** — a status pill. `Tone` becomes `data-state`: `pending`, `approved`, `changes`, or `neutral`. Styling keys off `data-state`, so the badge never carries a per-view class.
 

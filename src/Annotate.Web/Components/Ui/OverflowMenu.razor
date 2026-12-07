@@ -1,0 +1,106 @@
+@* Focus stays on the trigger, like Select: aria-activedescendant names the active item. *@
+<span class="overflow-menu" @attributes="AdditionalAttributes">
+    <button type="button" class="btn btn-secondary btn-icon" data-overflow-trigger aria-label="@Label" aria-haspopup="menu"
+            aria-expanded="@(open ? "true" : "false")" aria-controls="@listId" aria-activedescendant="@(open ? ItemId(active) : null)"
+            @onclick="Toggle" @onkeydown="OnKey">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1"></circle><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle></svg>
+    </button>
+    @if (open)
+    {
+        <button type="button" class="backdrop" data-overflow-dismiss aria-label="Close" tabindex="-1" @onclick="Close"></button>
+    }
+    <span class="overflow-list" id="@listId" role="menu" aria-label="@Label" hidden="@(!open)">
+        @for (int i = 0; i < Items.Count; i++)
+        {
+            int index = i;
+            MenuItem item = Items[index];
+            <button type="button" class="overflow-item" id="@ItemId(index)" role="menuitem" tabindex="-1"
+                    data-destructive="@(item.Destructive ? "true" : null)" data-active="@(open && index == active ? "true" : null)"
+                    @attributes="Hook(item)" @onclick="() => Choose(index)" @onmouseenter="() => active = index">@item.Label</button>
+        }
+    </span>
+</span>
+
+@code {
+    private readonly string id = Guid.NewGuid().ToString("N");
+
+    private bool open;
+
+    private int active;
+
+    // Enter on a button fires keydown and then click; the click must not reopen a menu Enter just used.
+    private bool swallowClick;
+
+    [Parameter, EditorRequired]
+    public IReadOnlyList<MenuItem> Items { get; set; } = [];
+
+    [Parameter]
+    public EventCallback<string> Selected { get; set; }
+
+    [Parameter]
+    public string Label { get; set; } = "More actions";
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
+
+    private string listId => $"overflow-list-{id}";
+
+    private string ItemId(int index) => $"overflow-item-{id}-{index}";
+
+    private static Dictionary<string, object> Hook(MenuItem item) => new() { ["data-" + item.Key] = true };
+
+    private void Toggle()
+    {
+        if (swallowClick)
+        {
+            swallowClick = false;
+            return;
+        }
+
+        open = !open;
+        active = 0;
+    }
+
+    private void Close() => open = false;
+
+    private async Task OnKey(KeyboardEventArgs args)
+    {
+        if (Items.Count == 0)
+        {
+            return;
+        }
+
+        switch (args.Key)
+        {
+            case "ArrowDown" when !open:
+                open = true;
+                active = 0;
+                break;
+            case "ArrowDown":
+                active = (active + 1) % Items.Count;
+                break;
+            case "ArrowUp" when open:
+                active = (active - 1 + Items.Count) % Items.Count;
+                break;
+            case "Home" when open:
+                active = 0;
+                break;
+            case "End" when open:
+                active = Items.Count - 1;
+                break;
+            case "Enter" or " " when open:
+                swallowClick = true;
+                await Choose(active);
+                break;
+            case "Escape" or "Tab":
+                open = false;
+                break;
+        }
+    }
+
+    private async Task Choose(int index)
+    {
+        open = false;
+        await Selected.InvokeAsync(Items[index].Key);
+    }
+}
