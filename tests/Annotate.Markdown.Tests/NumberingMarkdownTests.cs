@@ -178,12 +178,19 @@ public sealed class NumberingMarkdownTests
     }
 
     [Theory]
-    [InlineData("Cited [^missing].\n", "Reference [^missing] has no definition.")]
-    [InlineData("See [@fig:none].\n", "Cross-reference [@fig:none] has no figure.")]
-    [InlineData("See [@tab:none].\n", "Cross-reference [@tab:none] has no table.")]
+    [InlineData("Cited [^missing] and [^a].\n\n[^a]: One.\n", "Reference [^missing] has no definition.")]
+    [InlineData("See [@fig:none].\n\nTable: Cost {#tab:cost}\n| A |\n| --- |\n| 1 |\n", "Cross-reference [@fig:none] has no figure.")]
+    [InlineData("See [@tab:none].\n\n![a](https://example.com/a.png)\n\nFigure: Flow {#fig:flow}\n", "Cross-reference [@tab:none] has no table.")]
     [InlineData("Cited [^a].\n\n[^a]: One.\n[^a]: Two.\n", "Reference [^a] is defined more than once.")]
     public void ProblemsNameTheKey(string source, string error) =>
         Assert.StartsWith(error, Parse(source).Numbers.Error);
+
+    [Theory]
+    [InlineData("A regex like [^a-z] in prose.\n")]
+    [InlineData("Character classes `[^a-z]` and [^0-9] stay text.\n\n```\nmatch [^a-z]+\n```\n")]
+    [InlineData("A link label [@fig:x] without any figure or table.\n")]
+    public void TextWithoutDefinitionsOrCaptionsIsNeverAProblem(string source) =>
+        Assert.Null(Parse(source).Numbers.Error);
 
     [Fact]
     public void ADuplicateCaptionKeyIsAProblem()

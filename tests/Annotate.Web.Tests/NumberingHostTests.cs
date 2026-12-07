@@ -50,7 +50,7 @@ public sealed class NumberingHostTests
         IPlanHost host = app.Services.GetRequiredService<IPlanHost>();
 
         string text = await host.SubmitAsync(
-            new PlanSubmission("# Plan\n\nCited [^cache].\n", null, null, null, null, null, null, "Cursor", "claude-opus-4"),
+            new PlanSubmission("# Plan\n\nCited [^cache] and [^a].\n\n[^a]: One.\n", null, null, null, null, null, null, "Cursor", "claude-opus-4"),
             "localhost",
             CancellationToken.None);
 

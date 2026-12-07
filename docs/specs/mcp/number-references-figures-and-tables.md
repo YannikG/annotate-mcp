@@ -14,6 +14,7 @@ sources:
 - Read `Table: <title> {#tab:key}` right before a table as its title, shown above it as `TABLE I` and the title. The `{#...}` label is optional on both.
 - Show `[@fig:key]` as `Fig. n` and `[@tab:key]` as `Table <Roman>`, each linking to its target; a citation links to its entry.
 - Refuse `annotate_plan` and `annotate_document` when a citation has no definition, a cross-reference has no caption, a reference key is defined twice, or a label is used twice. Name the key and insert nothing.
+- Treat `[^…]` as plain text while the revision has no reference definition, and `[@fig:…]` or `[@tab:…]` as plain text while it has no caption, so text such as a regex `[^a-z]` is never refused.
 - Add a warning line to the submit result for each definition nothing cites, and still accept the revision.
 - Show the same numbers on the page, in the HTML report, and in the Markdown export. The export writes the numbers and captions as shown and moves the definitions to a `## References` list at the end.
 - Keep every marker, caption prefix, label, and definition prefix as source text, so annotations keep Markdown source offsets. Entries in the References list are annotatable.
