@@ -48,7 +48,7 @@ public sealed class PlanPageTests
         {
             IElement picker = page.Find("[data-revision]");
             Assert.Equal("v4 · No review", picker.QuerySelector("[data-select-trigger]")!.TextContent.Trim());
-            Assert.Equal("Storage", page.Find(".page-title h1").TextContent);
+            Assert.Equal("Storage", page.Find("[data-page-header] h1").TextContent);
             Assert.Equal("Projects", page.Find(".breadcrumb a[href='/projects']").TextContent);
             Assert.Equal("Atlas", page.Find(".breadcrumb a[href='/projects/project-1']").TextContent);
             Assert.Contains("Fourth", page.Find("[data-plan]").TextContent, StringComparison.Ordinal);
@@ -137,7 +137,7 @@ public sealed class PlanPageTests
 
         page.WaitForAssertion(() =>
         {
-            IElement button = page.Find("[data-editor-toolbar] [data-download-report]");
+            IElement button = page.Find("[data-page-actions] [data-download-report]");
             Assert.Equal("Download report", button.TextContent.Trim());
         });
     }

@@ -1,0 +1,25 @@
+@using System.Globalization
+
+@* Replaces the old Written by block: revision number, attribution, and date in one line under the title. *@
+@if (Number > 0)
+{
+    <span>v@(Number)</span>
+}
+@if (WrittenBy is not null)
+{
+    <span class="meta-sep" aria-hidden="true">·</span>
+    <span data-written-by>@WrittenBy</span>
+}
+@if (CreatedAt is DateTimeOffset date)
+{
+    <span class="meta-sep" aria-hidden="true">·</span>
+    <time datetime="@date.ToUniversalTime().ToString("O", CultureInfo.InvariantCulture)" title="UTC">@date.ToUniversalTime().ToString("dd MMM yyyy", CultureInfo.InvariantCulture)</time>
+}
+
+@code {
+    [Parameter] public int Number { get; set; }
+    [Parameter] public Attribution? Attribution { get; set; }
+    [Parameter] public DateTimeOffset? CreatedAt { get; set; }
+
+    private string? WrittenBy => RevisionLabel.WrittenBy(Attribution);
+}

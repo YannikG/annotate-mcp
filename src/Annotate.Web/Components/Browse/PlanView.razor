@@ -1,20 +1,24 @@
 <div class="frame">
     @if (Model.Selected is not null)
     {
-        <RevisionView Model="Model.Selected">
-            <Header><PlanHeader Model="Model" Archive="Archive" Restore="Restore" Delete="Delete" /></Header>
-            <Controls><RevisionPicker Revisions="Model.Revisions" SelectedId="@Model.SelectedId" RevisionChanged="RevisionChanged" /></Controls>
-            <Actions>
+        <RevisionView Model="Model.Selected" Title="@Model.Title" ProjectId="@Model.Project?.ProjectId" ProjectName="@Model.Project?.DisplayName">
+            <Badges><PlanBadges Model="Model" /></Badges>
+            <Controls>
+                <RevisionPicker Revisions="Model.Revisions" SelectedId="@Model.SelectedId" RevisionChanged="RevisionChanged" />
                 @if (Model.Selected.Approved)
                 {
-                    <Button Variant="ButtonVariant.Quiet" data-download-report OnClick="DownloadReport">Download report</Button>
+                    <Button data-download-report OnClick="DownloadReport">Download report</Button>
                 }
-            </Actions>
+            </Controls>
+            <Actions><PlanActions Model="Model" Archive="Archive" Restore="Restore" Delete="Delete" /></Actions>
         </RevisionView>
     }
     else
     {
-        <PlanHeader Model="Model" Archive="Archive" Restore="Restore" Delete="Delete" />
+        <PageHeader Title="@Model.Title" ProjectId="@Model.Project?.ProjectId" ProjectName="@Model.Project?.DisplayName">
+            <Badges><PlanBadges Model="Model" /></Badges>
+            <Actions><PlanActions Model="Model" Archive="Archive" Restore="Restore" Delete="Delete" /></Actions>
+        </PageHeader>
         <EmptyState Title="This plan has no revisions." />
     }
     @if (Model.ReportError is not null)

@@ -21,7 +21,7 @@ public sealed record ProjectViewModel(
     string? Error,
     ProjectPlanListing Listing,
     bool Archived = false,
-    ProjectPlanTab Tab = ProjectPlanTab.Pending,
+    ProjectPlanTab Tab = ProjectPlanTab.All,
     int Page = 1);
 
 public sealed record PlanViewModel(
@@ -59,6 +59,7 @@ public sealed record RevisionViewModel(
     bool Approved = false,
     Annotate.Plans.Application.Attribution? Attribution = null,
     string? PlanId = null,
-    string? ReviewId = null);
+    string? ReviewId = null,
+    DateTimeOffset? CreatedAt = null);
 
 public sealed record BlockRow(string Text, int Start, int End, string Change, string Key = "", bool Locked = false);

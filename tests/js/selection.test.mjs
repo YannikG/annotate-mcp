@@ -81,3 +81,44 @@ test("a drag across two blocks keeps the part in the block where it started", ()
     { block: read.blockOrdinal, start: read.start, end: read.end, text: read.text },
     { block: 0, start: 6, end: 12, text: "block." });
 });
+
+// Inline code as InlineView renders it: the backticks stay in the DOM, visually hidden, so text
+// measured from the code element still counts them and offsets stay source offsets.
+const codeMarkup = `
+  <div data-plan>
+    <p><span data-block-index="0" data-seg-start="0" data-seg-end="4">Use </span><code data-block-index="0" data-seg-start="4" data-seg-end="9"><span class="visually-hidden" aria-hidden="true" data-code-tick>\`</span>foo<span class="visually-hidden" aria-hidden="true" data-code-tick>\`</span></code><span data-block-index="0" data-seg-start="9" data-seg-end="15"> here.</span></p>
+  </div>`;
+
+function codePage() {
+  const dom = new JSDOM(codeMarkup, { runScripts: "outside-only" });
+  const { window } = dom;
+  window.matchMedia = () => ({ matches: true, addEventListener() {} });
+  window.ResizeObserver = class { observe() {} disconnect() {} };
+  window.annotateDiagrams = { render() {} };
+  window.Range.prototype.getBoundingClientRect = () => ({ top: 0, left: 0, bottom: 0, width: 0 });
+  window.eval(script);
+  return window;
+}
+
+test("a selection of the visible code text keeps source offsets past the hidden backtick", () => {
+  const window = codePage();
+  const visible = window.document.querySelector("code").childNodes[1];
+
+  const read = select(window, visible, 0, visible, 3);
+
+  assert.deepEqual(
+    { block: read.blockOrdinal, start: read.start, end: read.end, text: read.text },
+    { block: 0, start: 5, end: 8, text: "foo" });
+});
+
+test("a selection across code and the text after it quotes the source with its backtick", () => {
+  const window = codePage();
+  const visible = window.document.querySelector("code").childNodes[1];
+  const after = window.document.querySelector("[data-seg-start='9']").firstChild;
+
+  const read = select(window, visible, 1, after, 5);
+
+  assert.deepEqual(
+    { block: read.blockOrdinal, start: read.start, end: read.end, text: read.text },
+    { block: 0, start: 6, end: 14, text: "oo` here" });
+});

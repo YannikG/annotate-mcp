@@ -20,6 +20,47 @@
     margin-bottom: 0;
 }
 
+/* A locked section: its heading and the blocks under it share a light tint; the text keeps full contrast. */
+
+[data-plan] .locked-section {
+    margin: var(--space-3) calc(-1 * var(--space-3));
+    padding: var(--space-1) var(--space-3);
+    border-radius: var(--radius-md);
+    background: var(--lock-soft);
+}
+
+[data-plan] .locked-section > :first-child {
+    margin-top: var(--space-2);
+}
+
+[data-plan] .locked-section > :last-child {
+    margin-bottom: var(--space-2);
+}
+
+.lock-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    margin-left: var(--space-2);
+    padding: 0 var(--space-2);
+    border: 1px solid var(--lock);
+    border-radius: var(--radius-pill);
+    background: var(--sheet);
+    color: var(--lock-ink);
+    font-size: var(--text-xs);
+    font-weight: var(--weight-medium);
+    letter-spacing: 0;
+    line-height: 1.6;
+    vertical-align: middle;
+    user-select: none;
+}
+
+.lock-chip svg {
+    width: var(--space-3);
+    height: var(--space-3);
+    fill: currentColor;
+}
+
 [data-plan] h1,
 [data-plan] h2,
 [data-plan] h3,

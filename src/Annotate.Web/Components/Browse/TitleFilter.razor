@@ -1,0 +1,9 @@
+<input type="search" class="title-filter" data-title-filter placeholder="Filter by title" aria-label="Filter by title"
+       value="@Value" @oninput="OnInput" />
+
+@code {
+    [Parameter] public string Value { get; set; } = "";
+    [Parameter] public EventCallback<string> ValueChanged { get; set; }
+
+    private Task OnInput(ChangeEventArgs change) => ValueChanged.InvokeAsync(change.Value?.ToString() ?? "");
+}

@@ -41,9 +41,9 @@ public sealed class ProjectDocumentPageQueryTests
         Assert.IsType<DocumentChange.Done>(await documents.ArchiveAsync(shelved.Document, CancellationToken.None));
 
         SqliteProjectDocumentPages pages = new(connectionString);
-        ProjectDocumentListing first = await pages.PageAsync(open.Project, ProjectDocumentTab.Active, 1, CancellationToken.None);
-        ProjectDocumentListing second = await pages.PageAsync(open.Project, ProjectDocumentTab.Active, 2, CancellationToken.None);
-        ProjectDocumentListing archived = await pages.PageAsync(open.Project, ProjectDocumentTab.Archived, 1, CancellationToken.None);
+        ProjectDocumentListing first = await pages.PageAsync(open.Project, ProjectDocumentTab.Active, 1, null, CancellationToken.None);
+        ProjectDocumentListing second = await pages.PageAsync(open.Project, ProjectDocumentTab.Active, 2, null, CancellationToken.None);
+        ProjectDocumentListing archived = await pages.PageAsync(open.Project, ProjectDocumentTab.Archived, 1, null, CancellationToken.None);
 
         Assert.Equal((22, 1), (first.Active, first.Archived));
         Assert.Equal(20, first.Rows.Count);
@@ -57,6 +57,19 @@ public sealed class ProjectDocumentPageQueryTests
             Assert.Equal((false, false, false), (row.ReviewOpen, row.ReadOnly, row.Archived)));
         ProjectDocumentRow shelvedRow = Assert.Single(archived.Rows);
         Assert.Equal(("Shelved", true, true), (shelvedRow.Title, shelvedRow.ReviewOpen, shelvedRow.Archived));
+
+        Assert.Equal((1, 1), (first.ReviewOpen, first.ReadOnly));
+        ProjectDocumentListing reviewOpen = await pages.PageAsync(open.Project, ProjectDocumentTab.ReviewOpen, 1, null, CancellationToken.None);
+        Assert.Equal("Open", Assert.Single(reviewOpen.Rows).Title);
+        ProjectDocumentListing readOnly = await pages.PageAsync(open.Project, ProjectDocumentTab.ReadOnly, 1, null, CancellationToken.None);
+        Assert.Equal("Frozen", Assert.Single(readOnly.Rows).Title);
+
+        ProjectDocumentListing filtered = await pages.PageAsync(open.Project, ProjectDocumentTab.Active, 1, "filler 1", CancellationToken.None);
+        Assert.Equal(11, filtered.Active);
+        Assert.Equal(0, filtered.Archived);
+        Assert.All(filtered.Rows, row => Assert.StartsWith("Filler 1", row.Title, StringComparison.Ordinal));
+        Assert.Equal(11, filtered.Rows.Count);
+        Assert.Equal(22, await pages.CountAsync(open.Project, CancellationToken.None));
     }
 
     private static async Task Open(IReviews reviews, string revision) =>

@@ -1,20 +1,18 @@
-@if (Header is not null)
-{
-    @Header
-}
-else
-{
-    <header class="page-title"><h1>Revision @Model.Number</h1></header>
-}
-<EditorToolbar Markdown="@Model.Markdown">
-    <Leading>@Controls</Leading>
-    <Trailing>
+<PageHeader Title="@(Title ?? $"Revision {Model.Number}")" ProjectId="@ProjectId" ProjectName="@ProjectName">
+    <Badges>@Badges</Badges>
+    <Meta><RevisionMeta Number="Model.Number" Attribution="Model.Attribution" CreatedAt="Model.CreatedAt" /></Meta>
+    <Actions>
+        @if (ParsedPlans.HasHeadings(Model.Markdown))
+        {
+            <PanelToggle PanelKey="contents" Title="Contents" Side="left" />
+        }
+        <PanelToggle PanelKey="annotations" Title="Annotations" DesktopToggle="PanelsCollapsed" OnClick="OpenAnnotations" />
         <CopyIds PlanId="@Model.PlanId" ReviewId="@Model.ReviewId" />
+        @Controls
         @Actions
-        <PanelToggle PanelKey="annotations" Title="Annotations" />
-    </Trailing>
-</EditorToolbar>
-<DocumentBoard Markdown="@Model.Markdown">
+    </Actions>
+</PageHeader>
+<DocumentBoard Markdown="@Model.Markdown" PanelsCollapsed="PanelsCollapsed">
     <Panels>
         <SidePanel PanelKey="annotations" Title="Annotations" ShowTrigger="false">
             <AnnotationCards Annotations="@(Model.Annotations ?? Array.Empty<Annotation>())" />
@@ -22,7 +20,7 @@ else
     </Panels>
     <ChildContent>
         <div class="revision-document">
-            <RevisionContext StoryUrl="@Model.StoryUrl" AcceptanceCriteria="@Model.AcceptanceCriteria" Attribution="@Model.Attribution" />
+            <RevisionContext StoryUrl="@Model.StoryUrl" AcceptanceCriteria="@Model.AcceptanceCriteria" />
             <PlanText Markdown="@Model.Markdown" ReviewId="@Model.ReviewId" BlockKeys="@BlockKeys" Annotations="Model.Annotations" />
             <details class="revision-changes" data-revision-changes @key="Model">
                 <summary>Changes</summary>
@@ -53,14 +51,32 @@ else
     [Parameter, EditorRequired]
     public RevisionViewModel Model { get; set; } = default!;
 
+    /// <summary>Defaults to "Revision n".</summary>
     [Parameter]
-    public RenderFragment? Header { get; set; }
+    public string? Title { get; set; }
 
+    [Parameter]
+    public string? ProjectId { get; set; }
+
+    [Parameter]
+    public string? ProjectName { get; set; }
+
+    [Parameter]
+    public RenderFragment? Badges { get; set; }
+
+    /// <summary>The revision picker and actions on the selected revision.</summary>
     [Parameter]
     public RenderFragment? Controls { get; set; }
 
+    /// <summary>The primary action and the overflow menu, last in the row.</summary>
     [Parameter]
     public RenderFragment? Actions { get; set; }
 
+    private bool annotationsOpened;
+
+    private bool PanelsCollapsed => !annotationsOpened && (Model.Annotations?.Count ?? 0) == 0;
+
     private IReadOnlyList<string> BlockKeys => Model.Blocks.Select(block => block.Key).ToArray();
+
+    private void OpenAnnotations() => annotationsOpened = true;
 }

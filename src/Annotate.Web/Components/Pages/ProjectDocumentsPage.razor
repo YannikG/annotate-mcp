@@ -11,8 +11,8 @@
 else if (project is not null && listing is not null)
 {
     <ProjectBrowse ProjectId="@Id" DisplayName="@project.DisplayName" FolderPath="@project.FolderPath"
-        Archived="@project.Archived" Current="documents" Changed="Load">
-        <DocumentTabs Listing="listing" Tab="tab" Page="pageNumber" TabSelected="SelectTab" PageSelected="SelectPage" />
+        Archived="@project.Archived" Current="documents" PlanCount="@project.PlanCount" Changed="Load">
+        <DocumentList Listing="listing" Tab="tab" Page="pageNumber" Filter="@filter" FilterChanged="SelectFilter" TabSelected="SelectTab" PageSelected="SelectPage" />
     </ProjectBrowse>
 }
 
@@ -25,6 +25,10 @@ else if (project is not null && listing is not null)
     private string? loadedId;
     private ProjectDocumentTab tab = ProjectDocumentTab.Active;
     private int pageNumber = 1;
+    private string filter = "";
+
+    // Typing fires a load per key; only the newest load may replace the list.
+    private int loads;
 
     protected override async Task OnParametersSetAsync()
     {
@@ -35,6 +39,14 @@ else if (project is not null && listing is not null)
 
         loadedId = Id;
         tab = ProjectDocumentTab.Active;
+        pageNumber = 1;
+        filter = "";
+        await Load();
+    }
+
+    private async Task SelectFilter(string next)
+    {
+        filter = next;
         pageNumber = 1;
         await Load();
     }
@@ -54,6 +66,7 @@ else if (project is not null && listing is not null)
 
     private async Task Load()
     {
+        int load = ++loads;
         ProjectSummary? found = await Plans.ProjectAsync(new ProjectId(Id), CancellationToken.None);
         if (found is null)
         {
@@ -63,8 +76,14 @@ else if (project is not null && listing is not null)
             return;
         }
 
+        ProjectDocumentListing next = await Pages.PageAsync(found.ProjectId, tab, pageNumber, filter, CancellationToken.None);
+        if (load != loads)
+        {
+            return;
+        }
+
         missing = false;
         project = found;
-        listing = await Pages.PageAsync(found.ProjectId, tab, pageNumber, CancellationToken.None);
+        listing = next;
     }
 }

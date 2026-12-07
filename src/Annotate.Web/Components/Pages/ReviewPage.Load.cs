@@ -138,6 +138,7 @@ public partial class ReviewPage
 
         draftSaveStatus = review.Status == ReviewStatus.Pending && drafts.Count > 0 ? "Draft saved" : null;
         status = review.Status;
+        reviewCreatedAt = review.CreatedAt;
         pending = review.Status == ReviewStatus.Pending;
         prompts.Load(review.Prompts, review.Answers);
         allowApprove = load.AllowApprove;

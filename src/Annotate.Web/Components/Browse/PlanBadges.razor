@@ -1,0 +1,16 @@
+@if (Model.PendingReviewId is not null)
+{
+    <Badge Tone="@StatusTone.Pending" data-plan-state="review-open">Review open</Badge>
+}
+@if (Model.Archived)
+{
+    <Badge data-archived-plan>Archived</Badge>
+}
+@if (Model.AttributionNote is not null)
+{
+    <Badge data-attribution>@Model.AttributionNote</Badge>
+}
+
+@code {
+    [Parameter, EditorRequired] public PlanViewModel Model { get; set; } = default!;
+}

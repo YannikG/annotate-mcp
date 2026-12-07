@@ -9,10 +9,6 @@
         {
             <ContextBlock Label="Acceptance criteria" data-criteria><pre class="criteria">@AcceptanceCriteria</pre></ContextBlock>
         }
-        @if (WrittenBy is not null)
-        {
-            <ContextBlock Label="Written by" data-written-by><p>@WrittenBy</p></ContextBlock>
-        }
     </section>
 }
 
@@ -20,12 +16,5 @@
     [Parameter] public string? StoryUrl { get; set; }
     [Parameter] public string? AcceptanceCriteria { get; set; }
 
-    [Parameter] public Attribution? Attribution { get; set; }
-
-    private string? WrittenBy => RevisionLabel.WrittenBy(Attribution);
-
-    private bool HasContext =>
-        !string.IsNullOrEmpty(StoryUrl)
-        || !string.IsNullOrEmpty(AcceptanceCriteria)
-        || WrittenBy is not null;
+    private bool HasContext => !string.IsNullOrEmpty(StoryUrl) || !string.IsNullOrEmpty(AcceptanceCriteria);
 }

@@ -31,6 +31,8 @@ else if (model is not null)
 
     private bool missing;
 
+    private readonly Dictionary<string, DateTimeOffset> created = [];
+
     protected override async Task OnParametersSetAsync()
     {
         PlanDetail? plan = await Plans.PlanAsync(new PlanId(Id), CancellationToken.None);
@@ -54,6 +56,7 @@ else if (model is not null)
                 pendingReviewId = review.Id.Value;
             }
 
+            created[revision.RevisionId.Value] = revision.CreatedAt;
             revisions.Add(new RevisionRow(
                 revision.RevisionId.Value,
                 revision.Number,
@@ -177,6 +180,7 @@ else if (model is not null)
         if (revision is null) return null;
         ReviewDetail? review = await Reviews.ForRevisionAsync(
             new Annotate.Reviews.Application.RevisionId(revisionId), CancellationToken.None);
-        return RevisionBody.From(revision, review?.Annotations, review?.Status == ReviewStatus.Approved, review?.Id.Value);
+        return RevisionBody.From(revision, review?.Annotations, review?.Status == ReviewStatus.Approved, review?.Id.Value)
+            with { CreatedAt = created.TryGetValue(revisionId, out DateTimeOffset at) ? at : null };
     }
 }

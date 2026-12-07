@@ -1,4 +1,4 @@
-<button type="button" class="btn btn-icon" aria-label="@Label" @onclick="Toggle">
+<Button Icon="true" aria-label="@Label" OnClick="Toggle">
     @if (Dark)
     {
         <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -12,7 +12,7 @@
             <path d="M21 14.5A8.5 8.5 0 1 1 9.5 3 7 7 0 0 0 21 14.5z"></path>
         </svg>
     }
-</button>
+</Button>
 
 @code {
     [Parameter]

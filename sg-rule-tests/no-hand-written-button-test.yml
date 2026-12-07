@@ -1,0 +1,8 @@
+id: no-hand-written-button
+valid:
+  - '<Button Variant="ButtonVariant.Primary" Href="/review/1" data-continue-review>Continue review</Button>'
+  - '<Button Small="true" class="icon-delete">Delete</Button>'
+invalid:
+  - '<a class="btn btn-primary" href="/review/1">Continue review</a>'
+  - '<button type="button" class="btn btn-icon">x</button>'
+  - '<Button class="btn-sm">Reply</Button>'

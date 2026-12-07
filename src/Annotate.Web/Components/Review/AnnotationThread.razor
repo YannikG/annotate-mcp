@@ -15,11 +15,11 @@
         </span>
         @if (Annotation.Author == AnnotationAuthor.Agent)
         {
-            <Button Variant="ButtonVariant.Quiet" class="btn-sm comment-accept" data-accept data-accepted="@(Annotation.Accepted == true ? "true" : "false")" aria-pressed="@(Annotation.Accepted == true ? "true" : "false")" Disabled="@(!Pending)" OnClick="ToggleAccepted"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5L20 7"></path></svg>@(Annotation.Accepted == true ? "Accepted" : "Accept")</Button>
+            <Button Variant="ButtonVariant.Quiet" Small="true" class="comment-accept" data-accept data-accepted="@(Annotation.Accepted == true ? "true" : "false")" aria-pressed="@(Annotation.Accepted == true ? "true" : "false")" Disabled="@(!Pending)" OnClick="ToggleAccepted"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5L20 7"></path></svg>@(Annotation.Accepted == true ? "Accepted" : "Accept")</Button>
         }
         @if (Pending)
         {
-            <Button Variant="ButtonVariant.Quiet" class="btn-sm icon-delete" data-delete-annotation aria-label="Delete annotation" title="Delete annotation" OnClick="AskAnnotation"><TrashIcon /></Button>
+            <Button Variant="ButtonVariant.Quiet" Small="true" class="icon-delete" data-delete-annotation aria-label="Delete annotation" title="Delete annotation" OnClick="AskAnnotation"><TrashIcon /></Button>
         }
     </div>
     @if (!string.IsNullOrEmpty(Annotation.Comment))
@@ -55,7 +55,7 @@
                     <span data-reply-text>@reply.Text</span>
                     @if (Pending)
                     {
-                        <Button Variant="ButtonVariant.Quiet" class="btn-sm icon-delete" data-delete-reply aria-label="Delete reply" title="Delete reply" OnClick="() => AskReply(reply.Id)"><TrashIcon /></Button>
+                        <Button Variant="ButtonVariant.Quiet" Small="true" class="icon-delete" data-delete-reply aria-label="Delete reply" title="Delete reply" OnClick="() => AskReply(reply.Id)"><TrashIcon /></Button>
                     }
                 </li>
             }
@@ -66,8 +66,8 @@
         <div class="reply-composer">
             <textarea @key="composer" class="reply-draft" rows="1" data-reply-draft aria-label="Reply" placeholder="Reply" @onfocus="OpenReply" @oninput="OnReply"></textarea>
             <div class="reply-actions" data-reply-actions hidden="@(!replyOpen)">
-                <Button Variant="ButtonVariant.Quiet" class="btn-sm" OnClick="CancelReply">Cancel</Button>
-                <Button Variant="ButtonVariant.Primary" class="btn-sm" data-add-reply Disabled="@(reply.Trim().Length == 0)" OnClick="SendReply">Reply</Button>
+                <Button Variant="ButtonVariant.Quiet" Small="true" OnClick="CancelReply">Cancel</Button>
+                <Button Variant="ButtonVariant.Primary" Small="true" data-add-reply Disabled="@(reply.Trim().Length == 0)" OnClick="SendReply">Reply</Button>
             </div>
         </div>
     }

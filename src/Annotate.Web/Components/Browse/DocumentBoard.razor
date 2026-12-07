@@ -1,4 +1,4 @@
-<div class="review-board">
+<div class="review-board" data-panels="@(PanelsCollapsed ? "collapsed" : null)">
     <div class="plan-column">
         <div class="panel-tools-left"><ContentsNav Markdown="@Markdown" ShowTrigger="false" /></div>
         <div class="panel-tools-right">@Panels</div>
@@ -10,4 +10,7 @@
     [Parameter, EditorRequired] public string Markdown { get; set; } = "";
     [Parameter] public RenderFragment? Panels { get; set; }
     [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    /// <summary>The right panels hold nothing yet, so at 1100px and up they give their column to the document.</summary>
+    [Parameter] public bool PanelsCollapsed { get; set; }
 }

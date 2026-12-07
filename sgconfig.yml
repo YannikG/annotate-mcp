@@ -2,3 +2,6 @@ ruleDirs:
   - sg-rules
 testConfigs:
   - testDir: sg-rule-tests
+languageGlobs:
+  html:
+    - "*.razor"

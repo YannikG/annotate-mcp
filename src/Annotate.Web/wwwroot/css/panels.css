@@ -77,7 +77,7 @@
 }
 
 .side-panel-control:has(.side-panel:popover-open) .side-panel-trigger,
-.editor-toolbar .side-panel-trigger[aria-expanded="true"] {
+.side-panel-trigger[aria-expanded="true"] {
     background: var(--panel-inset);
     border-color: var(--accent);
 }
@@ -224,8 +224,8 @@
         align-items: stretch;
         gap: 0.6rem;
         position: sticky;
-        top: calc(var(--panel-toolbar-height, 0px) - var(--main-pad-top, 0px) + 1rem);
-        max-height: calc(var(--panel-scroll-height, 100dvh) - var(--panel-toolbar-height, 0px) - 2rem);
+        top: calc(var(--space-4) - var(--main-pad-top, 0px));
+        max-height: calc(var(--panel-scroll-height, 100dvh) - 2rem);
     }
 
     .panel-tools-right .side-panel {
@@ -237,6 +237,19 @@
         display: none;
     }
 
+    /* An empty right column collapses; its trigger stays to open it again. */
+    .side-panel-trigger[data-desktop-toggle] {
+        display: inline-flex;
+    }
+
+    .review-board[data-panels="collapsed"] {
+        grid-template-columns: clamp(14rem, 18vw, 20rem) minmax(0, 1fr);
+    }
+
+    .review-board[data-panels="collapsed"] .panel-tools-right {
+        display: none;
+    }
+
     .side-panel {
         display: flex;
         flex-direction: column;
@@ -245,7 +258,7 @@
         margin: 0;
         width: 100%;
         height: auto;
-        max-height: calc(var(--panel-scroll-height, 100dvh) - var(--panel-toolbar-height, 0px) - 2rem);
+        max-height: calc(var(--panel-scroll-height, 100dvh) - 2rem);
         border: 1px solid var(--panel-line);
         border-radius: var(--radius-xl);
         box-shadow: var(--shadow-panel);
@@ -255,7 +268,7 @@
         grid-column: 1;
         grid-row: 1;
         position: sticky;
-        top: calc(var(--panel-toolbar-height, 0px) - var(--main-pad-top, 0px) + 1rem);
+        top: calc(var(--space-4) - var(--main-pad-top, 0px));
         align-self: start;
     }
 

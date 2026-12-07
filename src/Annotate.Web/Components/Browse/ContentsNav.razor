@@ -41,7 +41,7 @@
         {
             if (ok.Document.Blocks[index] is HeadingBlock heading)
             {
-                found.Add(new HeadingLink(index, heading.Level, heading.Text));
+                found.Add(new HeadingLink(index, heading.Level, CodeTicks.Label(markdown, heading)));
             }
         }
 

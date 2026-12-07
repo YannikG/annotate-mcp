@@ -23,7 +23,7 @@
                     @foreach (ReviewLink plan in Model.Pending)
                     {
                         <PlanListItem PlanId="@plan.PlanId" Title="@plan.Title" RevisionNumber="@plan.RevisionNumber"
-                            UpdatedAt="@plan.Date" Status="Pending" StatusKey="@StatusTone.Pending" ReviewId="@plan.ReviewId"
+                            UpdatedAt="@plan.Date" Status="ReviewStatus.Pending"
                             ProjectId="@plan.ProjectId" ProjectName="@plan.ProjectName" />
                     }
                 </ul>

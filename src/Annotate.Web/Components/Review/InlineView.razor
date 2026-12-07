@@ -6,7 +6,9 @@
     }
     else if (inline is CodeInline span)
     {
-        <code data-block-index="@Ordinal" data-seg-start="@span.Start" data-seg-end="@span.End"><AnnotationText Source="@Source" Ordinal="Ordinal" Start="span.Start" End="span.End" /></code>
+        int ticks = CodeTicks.Width(Source, span);
+        @* The backticks stay in the DOM so selection.js still counts them as source text; they are only hidden. *@
+        <code data-block-index="@Ordinal" data-seg-start="@span.Start" data-seg-end="@span.End"><AnnotationText Source="@Source" Ordinal="Ordinal" Start="span.Start" End="span.Start + ticks" Tick="true" /><AnnotationText Source="@Source" Ordinal="Ordinal" Start="span.Start + ticks" End="span.End - ticks" /><AnnotationText Source="@Source" Ordinal="Ordinal" Start="span.End - ticks" End="span.End" Tick="true" /></code>
     }
     else if (inline is EmphasisInline emphasis)
     {
@@ -38,7 +40,7 @@
     {
         <span class="image-block" data-image>
             <span class="image-actions">
-                <Button Variant="ButtonVariant.Quiet" class="btn-sm" data-image-enlarge>Enlarge</Button>
+                <Button Variant="ButtonVariant.Quiet" Small="true" data-image-enlarge>Enlarge</Button>
             </span>
             <img src="@imageSource" alt="@Alt(stored)" data-image-picture />
         </span>

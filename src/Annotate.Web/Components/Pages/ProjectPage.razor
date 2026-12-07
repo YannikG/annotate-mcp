@@ -13,8 +13,8 @@
 else if (model is not null)
 {
     <ProjectBrowse ProjectId="@Id" DisplayName="@model.DisplayName" FolderPath="@model.FolderPath"
-        Archived="@model.Archived" Current="plans" Changed="Load">
-        <ProjectView Model="model" TabSelected="SelectTab" PageSelected="SelectPage" />
+        Archived="@model.Archived" Current="plans" PlanCount="@planCount" Changed="Load">
+        <ProjectView Model="model" Filter="@filter" FilterChanged="SelectFilter" TabSelected="SelectTab" PageSelected="SelectPage" />
     </ProjectBrowse>
 }
 
@@ -28,9 +28,16 @@ else if (model is not null)
 
     private bool missing;
 
-    private ProjectPlanTab tab = ProjectPlanTab.Pending;
+    private ProjectPlanTab tab = ProjectPlanTab.All;
 
     private int pageNumber = 1;
+
+    private string filter = "";
+
+    private int planCount;
+
+    // Typing fires a load per key; only the newest load may replace the list.
+    private int loads;
 
     protected override async Task OnParametersSetAsync()
     {
@@ -40,13 +47,15 @@ else if (model is not null)
         }
 
         loadedId = Id;
-        tab = ProjectPlanTab.Pending;
+        tab = ProjectPlanTab.All;
         pageNumber = 1;
+        filter = "";
         await Load();
     }
 
     private async Task Load()
     {
+        int load = ++loads;
         ProjectSummary? project = await Plans.ProjectAsync(new ProjectId(Id), CancellationToken.None);
         if (project is null)
         {
@@ -55,8 +64,14 @@ else if (model is not null)
             return;
         }
 
+        ProjectPlanListing listing = await PlanPages.PageAsync(project.ProjectId, tab, pageNumber, filter, CancellationToken.None);
+        if (load != loads)
+        {
+            return;
+        }
+
         missing = false;
-        ProjectPlanListing listing = await PlanPages.PageAsync(project.ProjectId, tab, pageNumber, CancellationToken.None);
+        planCount = project.PlanCount;
         model = new ProjectViewModel(
             project.DisplayName,
             project.FolderPath,
@@ -70,6 +85,13 @@ else if (model is not null)
     private async Task SelectTab(ProjectPlanTab next)
     {
         tab = next;
+        pageNumber = 1;
+        await Load();
+    }
+
+    private async Task SelectFilter(string next)
+    {
+        filter = next;
         pageNumber = 1;
         await Load();
     }

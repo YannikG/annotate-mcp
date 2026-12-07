@@ -1,0 +1,20 @@
+@* A status filter over one list: exactly one chip is pressed. It is a filter, not a second row of tabs. *@
+<div class="filter-chips" data-status-filter role="group" aria-label="@Label">
+    @foreach (FilterChip chip in Items)
+    {
+        <button type="button" class="filter-chip" data-filter="@chip.Key" aria-pressed="@(chip.Key == Selected ? "true" : "false")"
+                data-empty="@(chip.Count == 0 ? "true" : null)" @onclick="() => Choose(chip.Key)">
+            <span class="filter-label">@chip.Label</span>
+            <span class="filter-count">@chip.Count</span>
+        </button>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<FilterChip> Items { get; set; } = [];
+    [Parameter] public string? Selected { get; set; }
+    [Parameter] public EventCallback<string> SelectedChanged { get; set; }
+    [Parameter] public string Label { get; set; } = "Status";
+
+    private Task Choose(string key) => key == Selected ? Task.CompletedTask : SelectedChanged.InvokeAsync(key);
+}

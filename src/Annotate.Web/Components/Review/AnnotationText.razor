@@ -1,6 +1,13 @@
 @if (matches.Length == 0)
 {
-    @SourceSlice.Read(Source, Start, End)
+    @if (Tick)
+    {
+        <span @attributes="TickAttributes">@SourceSlice.Read(Source, Start, End)</span>
+    }
+    else
+    {
+        @SourceSlice.Read(Source, Start, End)
+    }
 }
 else
 {
@@ -8,18 +15,18 @@ else
     {
         @if (piece.Annotations.Length == 0)
         {
-            <span data-block-index="@Ordinal" data-seg-start="@piece.Start" data-seg-end="@piece.End">@SourceSlice.Read(Source, piece.Start, piece.End)</span>
+            <span @attributes="TickAttributes" data-block-index="@Ordinal" data-seg-start="@piece.Start" data-seg-end="@piece.End">@SourceSlice.Read(Source, piece.Start, piece.End)</span>
         }
         else
         {
             <mark class="annotation-mark" data-annotation-kinds="@Kinds(piece)" title="@Comments(piece)">
                 @if (piece.Annotations.Any(a => a.Kind is AnnotationKind.Deletion or AnnotationKind.Replacement))
                 {
-                    <del><span data-block-index="@Ordinal" data-seg-start="@piece.Start" data-seg-end="@piece.End">@SourceSlice.Read(Source, piece.Start, piece.End)</span></del>
+                    <del><span @attributes="TickAttributes" data-block-index="@Ordinal" data-seg-start="@piece.Start" data-seg-end="@piece.End">@SourceSlice.Read(Source, piece.Start, piece.End)</span></del>
                 }
                 else
                 {
-                    <span data-block-index="@Ordinal" data-seg-start="@piece.Start" data-seg-end="@piece.End">@SourceSlice.Read(Source, piece.Start, piece.End)</span>
+                    <span @attributes="TickAttributes" data-block-index="@Ordinal" data-seg-start="@piece.Start" data-seg-end="@piece.End">@SourceSlice.Read(Source, piece.Start, piece.End)</span>
                 }
             </mark>
         }
@@ -37,6 +44,21 @@ else
     [Parameter] public int Start { get; set; }
     [Parameter] public int End { get; set; }
     [CascadingParameter(Name = "Annotations")] public IReadOnlyList<Annotation>? Annotations { get; set; }
+
+    /// <summary>
+    /// The range is a code span's backticks: its source text is hidden but stays in the DOM, so selections still count it.
+    /// Suggested text after it stays visible.
+    /// </summary>
+    [Parameter] public bool Tick { get; set; }
+
+    private IReadOnlyDictionary<string, object>? TickAttributes => Tick ? TickHooks : null;
+
+    private static readonly Dictionary<string, object> TickHooks = new()
+    {
+        ["class"] = "visually-hidden",
+        ["aria-hidden"] = "true",
+        ["data-code-tick"] = true,
+    };
 
     private Annotation[] matches = [];
     private Piece[] pieces = [];

@@ -61,10 +61,11 @@ public sealed class DocumentHostTests
         Assert.Contains("data-lock-block", reviewHtml, StringComparison.Ordinal);
         Assert.Contains("data-exit-review", reviewHtml, StringComparison.Ordinal);
         Assert.Contains("href=\"/documents/" + documentId + "\"", reviewHtml, StringComparison.Ordinal);
-        int heading = reviewHtml.IndexOf("editor-heading", StringComparison.Ordinal);
+        int heading = reviewHtml.IndexOf("data-page-header", StringComparison.Ordinal);
         int exit = reviewHtml.IndexOf("data-exit-review", StringComparison.Ordinal);
-        int toolbar = reviewHtml.IndexOf("data-editor-toolbar", StringComparison.Ordinal);
-        Assert.InRange(exit, heading, toolbar - 1);
+        int actions = reviewHtml.IndexOf("data-request-changes", StringComparison.Ordinal);
+        Assert.InRange(exit, heading + 1, actions - 1);
+        Assert.DoesNotContain("data-editor-toolbar", reviewHtml, StringComparison.Ordinal);
         Assert.DoesNotContain("data-approve", reviewHtml, StringComparison.Ordinal);
         Assert.DoesNotContain("data-auto-close", reviewHtml, StringComparison.Ordinal);
         string documentHtml = await client.GetStringAsync("/documents/" + documentId);
@@ -72,7 +73,7 @@ public sealed class DocumentHostTests
 
         string documentsHtml = await client.GetStringAsync("/projects/" + detail.ProjectId.Value + "/documents");
         Assert.Contains("Audit", documentsHtml, StringComparison.Ordinal);
-        Assert.Contains("data-tab=\"archived\"", documentsHtml, StringComparison.Ordinal);
+        Assert.Contains("data-filter=\"archived\"", documentsHtml, StringComparison.Ordinal);
         Assert.Contains("href=\"/projects/" + detail.ProjectId.Value + "\"", documentsHtml, StringComparison.Ordinal);
         Assert.Contains("Documents", documentsHtml, StringComparison.Ordinal);
         Assert.Contains("data-edit", documentsHtml, StringComparison.Ordinal);

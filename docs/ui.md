@@ -20,6 +20,7 @@ The design language for Annotate. Read this before touching `Components/` or `ww
 - `z-index` outside `tokens.css` is always `var(--z-*)`.
 - `!important` is forbidden everywhere.
 - Bare element selectors (`button`, `input`, `a`, `textarea`, `kbd`) exist only in `base.css`. Everything else styles classes or `data-*` attributes. There is no native `<select>` anywhere; dropdowns are `<Select>`.
+- `class="btn…"` appears in `.razor` files only inside `Components/Ui/`. Every other view uses `<Button>`, with `Href` when it navigates (`sg-rules/no-hand-written-button.yml`; `sgconfig.yml` parses `.razor` as HTML for it).
 - Every `.css` file stays at or under 500 physical lines.
 
 ## Stylesheet map
@@ -30,13 +31,13 @@ Stylesheets load in this order from `App.razor`. Each has one job.
 | --- | --- |
 | `tokens.css` | Every design decision: colours (light + dark), shadows, z-index, type, space, radius |
 | `base.css` | Reset and the only bare-element styles; `.visually-hidden`, `.mono`, the Blazor error boundary |
-| `ui.css` | The component library: buttons, badges, tabs, stacks, empty states, notices, alerts, context blocks, breadcrumbs, the select dropdown |
+| `ui.css` | The component library: buttons, badges, filter chips, stacks, empty states, notices, alerts, context blocks, breadcrumbs, the select dropdown |
 | `cards.css` | Plan and project cards |
 | `dashboard.css` | Dashboard metrics, the weekly chart, and the summary tables |
-| `dialogs.css` | Dialog shell, backdrops, choices, split buttons |
-| `layout.css` | Shell, navigation, footer, page frames, toolbars, grids, responsive breakpoints |
+| `dialogs.css` | Dialog shell, backdrops, choices, split buttons, the overflow menu |
+| `layout.css` | Shell, navigation, footer, page frames, the page header, the project tab row, grids, responsive breakpoints |
 | `panels.css` | Side panels, contents nav, flyouts, the 1100px desktop rules |
-| `document.css` | Rendered plan prose: headings, code blocks, mermaid, diff blocks, decision cards |
+| `document.css` | Rendered plan prose: headings, code blocks, mermaid, diff blocks, decision cards, locked sections and the Locked chip |
 | `review.css` | Annotation marks in text, annotation cards, the selection popup, the diff list |
 | `copy.css` | Desktop hover controls that copy a plan id, a review id, or a heading's review id and block key, and the toast |
 
@@ -52,6 +53,8 @@ Scoped `.razor.css` files remain for Blazor infrastructure only (`MainLayout`, `
 
 **Annotation marks.** `--mark-*` for comment highlights, deletions, and insertions in the plan text.
 
+**Locks.** `--lock` and `--lock-ink` for the lock control and the Locked chip; `--lock-soft` tints a locked section.
+
 **Diff editor.** `--editor-*` for rendered diff fences.
 
 **Overlays.** `--backdrop` for modal dialogs, `--panel-backdrop` for flyout click-catchers.
@@ -64,13 +67,17 @@ Scoped `.razor.css` files remain for Blazor infrastructure only (`MainLayout`, `
 
 **Radius.** `--radius-xs` (4px) for small inline elements, `--radius-sm` (6px), `--radius-md` (8px) for buttons and inputs, `--radius-lg` (12px) for cards and dialogs, `--radius-pill` for badges.
 
-**Layers.** `--z-raised` 1, `--z-sticky` 10 (toolbar), `--z-backdrop` 20, `--z-flyout` 30, `--z-modal` 40, `--z-popover` 50 (selection popup), `--z-system` 100 (reconnect UI). Nothing escapes this scale.
+**Layers.** `--z-raised` 1, `--z-backdrop` 20, `--z-flyout` 30, `--z-modal` 40, `--z-popover` 50 (selection popup), `--z-system` 100 (reconnect UI). Nothing escapes this scale.
 
 ## Components
 
 All live in `src/Annotate.Web/Components/Ui/` and are in scope via `_Imports.razor`.
 
-**`<Button>`** — the only button. `Variant` is `Secondary` (default), `Primary`, `Quiet`, or `Destructive`. `Type` defaults to `button`; pass `Type="submit"` inside forms. Extra attributes (including `data-*` and `class`) splat onto the element. Icon-only buttons add `class="btn-icon"`. Buttons inside an annotation card add `class="btn-sm"`.
+**`<Button>`** — the only button, and the only button-styled link. `Variant` is `Secondary` (default), `Primary`, `Quiet`, or `Destructive`. `Type` defaults to `button`; pass `Type="submit"` inside forms. `Href` renders an `<a>` with the same classes, for navigation such as Continue review or Exit review mode. Extra attributes (including `data-*` and `class`) splat onto the element. Icon-only buttons set `Icon="true"` and keep an `aria-label`. Buttons inside an annotation card set `Small="true"`.
+
+**`<FilterChips>`** — one status filter over a list. `Items` are `FilterChip(Key, Label, Count)`; each chip carries `data-filter={Key}` and `aria-pressed`, exactly one is pressed, and choosing another raises `SelectedChanged` with its key. The count shares the label's size and baseline with tabular figures; a zero count stays visible but muted.
+
+**`<OverflowMenu>`** — the "More actions" icon button for a page's secondary and destructive actions. `Items` are `MenuItem(Key, Label, Destructive)`; each item carries the hook `data-{Key}`, and choosing one raises `Selected` with its key. A destructive item sits last, under a divider. The items stay in the DOM with `hidden` while closed. Focus stays on the trigger, as in `<Select>`: Enter, Space, or Arrow Down opens; the arrows, Home, and End move the active item (`aria-activedescendant`); Enter or Space chooses it; Escape, Tab, or the backdrop closes.
 
 **`<Badge>`** — a status pill. `Tone` becomes `data-state`: `pending`, `approved`, `changes`, or `neutral`. Styling keys off `data-state`, so the badge never carries a per-view class.
 
@@ -80,21 +87,44 @@ All live in `src/Annotate.Web/Components/Ui/` and are in scope via `_Imports.raz
 
 **`<ConfirmDialog>`** — a `Dialog` with title, body, optional `Error` alert, and Cancel/Confirm actions. `ConfirmVariant` defaults to `Primary`; use `Destructive` for irreversible actions. Confirm and Cancel carry `data-confirm` and `data-cancel`.
 
-**`<ContextBlock>`** — a labelled block of revision context (Story, Acceptance criteria, Written by). Extra attributes splat, so `data-criteria` stays on the criteria block.
+**`<ContextBlock>`** — a labelled block of revision context (Story, Acceptance criteria). Extra attributes splat, so `data-criteria` stays on the criteria block.
 
 **`<EmptyState>`** — the only empty state: a title and an optional hint. Lists and side panels share it.
 
 **`<ToastHost>`** — the one toast, mounted in the shell. Any page calls `IToast.Show`. A newer message replaces the one on screen, and the toast leaves on its own.
 
-**`<RevisionContext>`** (`Components/Browse/`) — the Story, acceptance criteria, and written-by section. Plan, review, and revision pages all use it; nobody re-implements it.
+**`<RevisionContext>`** (`Components/Browse/`) — the Story and acceptance criteria section. Plan, review, and revision pages all use it; nobody re-implements it.
 
-**`<DocumentBoard>`** (`Components/Browse/`) — the three-column document shell: contents nav on the left, `Panels` slot on the right, document as child content. Review, plan, and revision pages share it.
+**`<PageHeader>`** (`Components/Browse/`) — the one page header; see Page header below. `<RevisionMeta>` fills its meta line for a revision: `v3 · agent · model · date`, with the attribution in `data-written-by`.
+
+**`<DocumentBoard>`** (`Components/Browse/`) — the three-column document shell: contents nav on the left, `Panels` slot on the right, document as child content. Review, plan, and revision pages share it. `PanelsCollapsed` renders `data-panels="collapsed"`, which gives the right column to the document at 1100px and up.
 
 **`<AnnotateToolbar>`** (`Components/Review/`) — the selection popup, the only place annotation commands exist. Its four commands are one data table; the keyboard shortcuts in the footer mirror it.
 
-**`<DocumentStateBadges>`** (`Components/Browse/`) — the document states: Review open, Read-only, and Archived. The document title and the document list card both use it. A document has no approval, so a revision's review status shows only in the revision dropdown.
+**`<DocumentStateBadges>`** (`Components/Browse/`) — the document states: Review open, Read-only, and Archived. The document title and the document list card both use it. Plans use `<PlanBadges>` in their title (Review open, Archived, and the agent/model count) and only Review open on their card. A document has no approval, so a revision's review status shows only in the revision dropdown.
 
 **`StatusTone`** (`Components/Ui/`) — the one mapping between a review status, its display label, and its badge tone. Pages call `StatusTone.Label` / `StatusTone.Of`; views never switch on `ReviewStatus` themselves.
+
+## Page header
+
+Every plan, document, revision, review, and project page opens with `<PageHeader>`, in this order:
+
+1. **Breadcrumb.** Projects, then the project. On the project page the project name is the current page, not a link.
+2. **Title and state badges.** The `h1`, with the states that hold now inline after its text, wrapping with it: Review open, Read-only, Archived. A revision's review status is not a page state; it shows only in the revision dropdown. The review page shows its review status here.
+3. **Meta line.** One muted line under the title: `v3 · agent · model · date` for a revision, the folder path for a project. There is no separate Written by block.
+4. **Actions on the right.** Panel toggles (below 1100px), the copy menu, the revision dropdown, actions on the selected revision (Download report), the one primary action (Continue review, Exit review mode, Edit), and last the `<OverflowMenu>`.
+
+Secondary and destructive actions (Make read-only, Archive, Restore, Delete) live only in the overflow menu, destructive last. Below 700px the actions wrap under the title. On the review page the action row also holds the review actions (Auto-close, Request changes, Approve with Approve and Download report) after Exit review mode; below 1100px they collapse into one Actions flyout in that row. No page has a separate toolbar.
+
+**Status badges.** A badge says something that is true now. Every list card shows its own status, because a filter does not imply it: Review open, Changes requested, or Approved on a plan (plus Archived); Review open, Read-only, or Archived on a document.
+
+**One navigation level per view.** A view has at most one row of tabs. Status is a filter, shown as `<FilterChips>`, never a second tab row. On the project page Plans and Documents are the tabs; the status chips and the title filter share one line under them.
+
+**Empty panels collapse.** The right panel column takes space only when it has something in it. With no annotations (and no decisions on a review), the column collapses at 1100px and up and the Annotations toggle stays visible to open it. The first annotation opens it.
+
+**Locked sections are tinted.** In a document review, a locked heading and every block under it up to the next heading sit in one `--lock-soft` tinted section (`data-locked-section`), and the heading carries a Locked chip (lock icon and text) beside the lock control. The text keeps full ink contrast; locking says the agent may not change it, not that it is unimportant. The chip is `data-annotation-extra`, so it never counts as source text.
+
+**Inline code has no visible backticks.** The backtick runs stay in the DOM inside `.visually-hidden` spans (`data-code-tick`), because annotation offsets are source offsets and `selection.js` measures the DOM text. Never mark them `data-annotation-extra`. The contents nav and the downloaded report show the code without backticks.
 
 ## Downloaded reports
 
@@ -106,19 +136,22 @@ Reports are standalone HTML and cannot link `tokens.css`, so `PlanReportStyles` 
 | --- | --- |
 | Continue a pending review | The plan page header (Continue review) |
 | Continue a pending document review | The document page header (Continue review) |
-| Make a document read-only, or lift it | The document page header |
-| Lock or unlock a heading and the text under it | The end of that heading in the document review. Hover or keyboard focus reveals it on a fine pointer; it stays visible on touch. A locked heading keeps an orange lock visible. The text stays locked until the next heading |
-| Exit review mode | The review heading, beside the status, in the same place as Continue review on the document page. It opens the plan or the document |
-| Download a plan report | The plan page toolbar, when the selected revision is approved (the review page's Approve and Download is part of submitting a review) |
-| Download a document report | The document page toolbar. It saves the selected revision as standalone HTML |
+| Make a document read-only, or lift it | The document page header's overflow menu (Make read-only, Make editable) |
+| Archive, restore, or delete a plan or document | That page header's overflow menu, after confirmation |
+| Lock or unlock a heading and the text under it | The end of that heading in the document review. Hover or keyboard focus reveals it on a fine pointer; it stays visible on touch. A locked heading keeps an orange lock and a Locked chip visible. The text stays locked until the next heading |
+| Exit review mode | The right of the review page header, in the same place as Continue review on the document page. It opens the plan or the document |
+| Download a plan report | The plan page header, beside the revision dropdown, when the selected revision is approved (the review page's Approve and Download is part of submitting a review) |
+| Download a document report | The document page header, beside the revision dropdown. It saves the selected revision as standalone HTML |
 | Annotate (delete, replace, insert, comment) | The selection popup beside the quote. A locked block shows a toast instead of the popup |
-| Submit review (approve, request changes) | Review actions: right panel on desktop, Actions flyout below 1100px |
+| Submit review (approve, request changes) | Review actions at the end of the review page header's action row; below 1100px, the Actions flyout in that row |
 | Answer a decision | The decision dialog, opened from the card's Answer button |
 | Enlarge a Mermaid diagram | Enlarge on that diagram. Zoom in, Zoom out, and Recenter are in the viewer; dragging pans |
 | Enlarge an image | Enlarge on that image. The viewer is separate from the diagram viewer. A downloaded report shows the picture and has no Enlarge |
-| Project edit, archive, delete | The project header, on both Plans and Documents. Archive, restore, and delete ask for confirmation |
+| Project edit, archive, delete | The project header, on both Plans and Documents: Edit is a button, Archive or Restore and Delete are in its overflow menu. Archive, restore, and delete ask for confirmation |
+| Filter a project list by status or title | The status chips and the search field on the line under the project's Plans and Documents row |
 | Theme switch | The shared navigation |
-| Copy a plan or review id | The editor toolbar copy menu |
+| Copy a plan or review id | The copy menu in the page header |
+| Open the collapsed Annotations column | The Annotations toggle in the page header |
 | Copy a heading's review id and block key | The copy icon at the start of that heading |
 | Reply to an annotation | The reply field on that annotation card |
 | Delete an annotation or a reply | Delete on that card, after the confirm dialog |
@@ -128,13 +161,13 @@ The heading copy icon shows the tooltip “Copies the review id and this block i
 
 ## Layout
 
-Breakpoints: 600px, 700px, 800px, and 1100px. The only structural one is 1100px: below it side panels become flyouts and review submission moves into the Actions disclosure; at or above it the page is three columns. The shared navigation stays on one row at every width. Project browse puts the project header across the full width. Below it, Plans and Documents sit in a side rail level with the list tabs; the current item uses the accent fill. Below 700px that rail becomes a row above the list. The editor toolbar is sticky beneath the navigation. A document page puts the revision dropdown in that toolbar, in the same place as a plan page, and shows the document's states beside the title, never a revision's review status. The footer with keyboard hints shows on plan, revision, and review pages only.
+Breakpoints: 600px, 700px, 800px, and 1100px. The only structural one is 1100px: below it side panels become flyouts and review submission moves into the Actions disclosure; at or above it the page is three columns. The shared navigation stays on one row at every width. Project browse puts the project header across the full width. Below it, one row links Plans and Documents with their counts, the current one underlined in the accent. Under that row, one line holds the status chips on the left and the title filter on the right. No page has a toolbar; page commands sit in the page header. A document page puts the revision dropdown in its header, in the same place as a plan page, and shows the document's states beside the title, never a revision's review status. The footer with keyboard hints shows on plan, revision, and review pages only.
 
 ## Accessibility
 
 - Every dialog has `role="dialog"`, `aria-modal="true"`, and `aria-labelledby` pointing at its heading. Escape closes it.
 - Buttons are native `<button>` elements with visible text; icon-only buttons keep an accessible name.
-- Panel triggers expose `aria-expanded`; tabs use `aria-selected`.
+- Panel triggers expose `aria-expanded`; filter chips are a labelled group of buttons with `aria-pressed`.
 - Alerts use `role="alert"`.
 - Focus is always visible; never remove an outline without replacing it.
 - Colour is never the only signal: badges and annotation marks pair colour with text or line style.

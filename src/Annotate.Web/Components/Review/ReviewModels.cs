@@ -33,7 +33,9 @@ public sealed record ReviewViewModel(
     IReadOnlyDictionary<string, string>? BlockNames = null,
     bool AllowApprove = true,
     IReadOnlySet<string>? LockedKeys = null,
-    string? ExitHref = null)
+    string? ExitHref = null,
+    int RevisionNumber = 0,
+    DateTimeOffset? CreatedAt = null)
 {
     public IReadOnlyList<Annotation> Marks => ActiveNote is null ? Annotations : [.. Annotations, ActiveNote];
 }
