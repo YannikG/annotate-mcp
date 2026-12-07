@@ -35,6 +35,6 @@ Table: Monthly cost {#tab:cost}
 - `Figure:` goes right after a picture or a Mermaid diagram. `Table:` goes right before a table. The `{#fig:key}` or `{#tab:key}` label is only needed for a cross-reference.
 - `[@fig:key]` and `[@tab:key]` refer to a labelled figure or table.
 
-A citation without a definition, or a cross-reference without a caption, is refused before you see the revision. A definition that nothing cites is still listed, marked Not cited, and the agent gets a warning.
+Once a revision has a definition, a citation without one is refused before you see the revision; once it has a caption, a cross-reference without one is refused too. A revision with no definitions or captions keeps `[^…]` and `[@…]` as plain text, so a regex such as `[^a-z]` is fine. A definition that nothing cites is still listed, marked Not cited, and the agent gets a warning.
 
 The [HTML report and the Markdown download](export.md) show the same numbers as the page.
