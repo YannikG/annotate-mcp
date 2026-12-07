@@ -73,3 +73,13 @@ Issues and pull requests are in the [contribution guide](../contributing/README.
 ```
 
 The script builds the project, installs Chromium into the Playwright cache (`~/Library/Caches/ms-playwright` on macOS, `~/.cache/ms-playwright` on Linux), and runs the tests. It installs through `bin/Debug/net10.0/playwright.ps1` when `pwsh` is on the path. Without `pwsh` it calls the Node driver that the Playwright package copies next to the tests; `playwright.ps1` hands its arguments to that same driver. On Linux CI it adds `--with-deps` for Chromium's system libraries. Once Chromium is installed, `dotnet test tests/Annotate.E2E.Tests` runs the tests alone. CI runs the script in the `e2e` job of `.github/workflows/quality.yml`.
+
+## Screenshots
+
+The images under `docs/images/` come from seeded demo data, not from a real project.
+
+```bash
+./build/screenshots.sh
+```
+
+The script builds the browser tests, installs Chromium, and runs the test class in the `Screenshots` category with `ANNOTATE_SCREENSHOTS` set to `docs/images`. The class seeds a project at `/home/dev/acme-shop` through `/mcp`, clicks through reviews like a person, and writes each page at 1440×900 as WebP. `build/e2e.sh` and CI leave that category out, and without `ANNOTATE_SCREENSHOTS` the class writes nothing. Change the demo content in `tests/Annotate.E2E.Tests/ScreenshotDemo.cs`, run the script, and look at every image before you commit it.

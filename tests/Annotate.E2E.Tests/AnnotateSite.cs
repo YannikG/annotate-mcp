@@ -27,12 +27,16 @@ public sealed class AnnotateSite : IAsyncLifetime, IAsyncDisposable
         browser = await playwright.Chromium.LaunchAsync();
     }
 
-    public async Task<IPage> OpenAsync(string path)
+    // Seeds as another agent, model, and project folder than the default Mcp.
+    public Mcp McpFor(string projectFolder, string agent, string model) => new(http!, projectFolder, agent, model);
+
+    public async Task<IPage> OpenAsync(string path, int width = 1280)
     {
         IBrowserContext context = await browser!.NewContextAsync(new BrowserNewContextOptions
         {
             BaseURL = http!.BaseAddress!.ToString(),
-            ViewportSize = new ViewportSize { Width = 1280, Height = 900 },
+            ViewportSize = new ViewportSize { Width = width, Height = 900 },
+            ColorScheme = ColorScheme.Light,
         });
         IPage page = await context.NewPageAsync();
         await page.GotoAsync(path);
@@ -42,6 +46,16 @@ public sealed class AnnotateSite : IAsyncLifetime, IAsyncDisposable
         // components are live and nothing will move focus again.
         await page.WaitForFunctionAsync("() => document.activeElement?.tagName === 'H1'");
         return page;
+    }
+
+    // A page outside the app, without its content security policy.
+    public async Task<IPage> OpenBlankAsync(int width)
+    {
+        IBrowserContext context = await browser!.NewContextAsync(new BrowserNewContextOptions
+        {
+            ViewportSize = new ViewportSize { Width = width, Height = 900 },
+        });
+        return await context.NewPageAsync();
     }
 
     public async Task DisposeAsync()
