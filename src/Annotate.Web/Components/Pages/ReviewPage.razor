@@ -239,8 +239,19 @@ else if (model is not null)
         string reviewId = Id;
         await draftSave;
         if (reviewId != Id || !pending) return;
+        if (await DocumentReadOnly())
+        {
+            notice = "Document is read-only.";
+            Publish();
+            return;
+        }
+
         DecideOutcome outcome = await Reviews.ApproveAsync(new ReviewId(reviewId), CancellationToken.None);
         await Finish(outcome, ReviewStatus.Approved);
+        if (outcome is DecideOutcome.Done && documentId is not null)
+        {
+            Navigation.NavigateTo("/documents/" + documentId);
+        }
     }
 
     private async Task Download()
@@ -350,9 +361,9 @@ else if (model is not null)
                 notePrompt.Selection.End,
                 notePrompt.CreatedAt);
         model = new ReviewViewModel(
-            StatusTone.Label(status),
+            allowApprove ? StatusTone.Label(status) : StatusTone.DocumentLabel(status),
             pending,
-            pending && allowApprove && !prompts.Any && drafts.Count == 0 && threads.Count == 0,
+            pending && !prompts.Any && drafts.Count == 0 && threads.Count == 0,
             revision.Summary,
             revision.StoryUrl,
             revision.AcceptanceCriteria,

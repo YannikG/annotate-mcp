@@ -1,6 +1,7 @@
 using System.Net;
 
 using Annotate.Plans.Application;
+using Annotate.Reviews.Application;
 using Annotate.Web;
 
 using Microsoft.Extensions.DependencyInjection;
@@ -88,6 +89,40 @@ public sealed class DocumentHostTests
             new DocumentSubmission("# Audit\n\nScope stays.\n\nMore.\n", null, reviewId, null, folder, "Cursor", "grok-4.7", null, null),
             "localhost",
             CancellationToken.None), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task AcceptedDocumentReviewReturnsAcceptedAndTheDocumentStaysEditable()
+    {
+        await using AnnotateApp app = new();
+        IDocumentHost host = app.Services.GetRequiredService<IDocumentHost>();
+        IReviews reviews = app.Services.GetRequiredService<IReviews>();
+        string folder = Path.Combine(Path.GetTempPath(), "annotate-" + Guid.NewGuid().ToString("N"));
+        string submitted = await host.SubmitAsync(
+            new DocumentSubmission("# Audit\n\nScope stays.\n", null, null, null, folder, "Cursor", "grok-4.7", null, null),
+            "localhost",
+            CancellationToken.None);
+        string reviewId = Line(submitted, "Review ID: ");
+        string documentId = Line(submitted, "Document ID: ");
+
+        Assert.IsType<DecideOutcome.Done>(await reviews.ApproveAsync(new ReviewId(reviewId), CancellationToken.None));
+
+        string accepted = await host.WaitAsync(reviewId, 0, CancellationToken.None);
+        Assert.StartsWith("Document review status: accepted.", accepted, StringComparison.Ordinal);
+        Assert.Contains("Document ID: " + documentId, accepted, StringComparison.Ordinal);
+        Assert.Contains("previousReviewId=\"" + reviewId + "\"", accepted, StringComparison.Ordinal);
+
+        using HttpClient client = app.CreateClient(new() { AllowAutoRedirect = true });
+        string documentHtml = await client.GetStringAsync("/documents/" + documentId);
+        Assert.DoesNotContain("data-document-state=\"review-open\"", documentHtml, StringComparison.Ordinal);
+        Assert.Contains("Accepted", documentHtml, StringComparison.Ordinal);
+
+        string revised = await host.SubmitAsync(
+            new DocumentSubmission("# Audit\n\nScope stays.\n\nMore.\n", null, reviewId, null, folder, "Cursor", "grok-4.7", null, null),
+            "localhost",
+            CancellationToken.None);
+        Assert.Contains("Document review status: pending.", revised, StringComparison.Ordinal);
+        Assert.Equal(documentId, Line(revised, "Document ID: "));
     }
 
     [Fact]

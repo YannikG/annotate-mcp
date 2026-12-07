@@ -101,7 +101,7 @@ All live in `src/Annotate.Web/Components/Ui/` and are in scope via `_Imports.raz
 
 **`<AnnotateToolbar>`** (`Components/Review/`) — the selection popup, the only place annotation commands exist. Its four commands are one data table; the keyboard shortcuts in the footer mirror it.
 
-**`<DocumentStateBadges>`** (`Components/Browse/`) — the document states: Review open, Read-only, and Archived. The document title and the document list card both use it. Plans use `<PlanBadges>` in their title (Review open, Archived, and the agent/model count) and only Review open on their card. A document has no approval, so a revision's review status shows only in the revision dropdown.
+**`<DocumentStateBadges>`** (`Components/Browse/`) — the document states: Review open, Read-only, and Archived. The document title and the document list card both use it. Plans use `<PlanBadges>` in their title (Review open, Archived, and the agent/model count) and only Review open on their card. A document has no approval, so a revision's review status shows only in the revision dropdown. Accepting the newest revision closes its review, so Review open goes away.
 
 **`StatusTone`** (`Components/Ui/`) — the one mapping between a review status, its display label, and its badge tone. Pages call `StatusTone.Label` / `StatusTone.Of`; views never switch on `ReviewStatus` themselves.
 
@@ -114,7 +114,7 @@ Every plan, document, revision, review, and project page opens with `<PageHeader
 3. **Meta line.** One muted line under the title: `v3 · agent · model · date` for a revision, the folder path for a project. There is no separate Written by block.
 4. **Actions on the right.** Panel toggles (below 1100px), the copy menu, the revision dropdown, actions on the selected revision (Download report), the one primary action (Continue review, Exit review mode, Edit), and last the `<OverflowMenu>`.
 
-Secondary and destructive actions (Make read-only, Archive, Restore, Delete) live only in the overflow menu, destructive last. Below 700px the actions wrap under the title. On the review page the action row also holds the review actions (Auto-close, Request changes, Approve with Approve and Download report) after Exit review mode; below 1100px they collapse into one Actions flyout in that row. No page has a separate toolbar.
+Secondary and destructive actions (Make read-only, Archive, Restore, Delete) live only in the overflow menu, destructive last. Below 700px the actions wrap under the title. On the review page the action row also holds the review actions after Exit review mode: Auto-close, Request changes, and Approve with Approve and Download report on a plan; Request changes and Accept on a document; below 1100px they collapse into one Actions flyout in that row. No page has a separate toolbar.
 
 **Status badges.** A badge says something that is true now. Every list card shows its own status, because a filter does not imply it: Review open, Changes requested, or Approved on a plan (plus Archived); Review open, Read-only, or Archived on a document.
 
@@ -143,7 +143,7 @@ Reports are standalone HTML and cannot link `tokens.css`, so `PlanReportStyles` 
 | Download a plan report | The plan page header, beside the revision dropdown, when the selected revision is approved (the review page's Approve and Download is part of submitting a review) |
 | Download a document report | The document page header, beside the revision dropdown. It saves the selected revision as standalone HTML |
 | Annotate (delete, replace, insert, comment) | The selection popup beside the quote. A locked block shows a toast instead of the popup |
-| Submit review (approve, request changes) | Review actions at the end of the review page header's action row; below 1100px, the Actions flyout in that row |
+| Submit review (approve or accept, request changes) | Review actions at the end of the review page header's action row; below 1100px, the Actions flyout in that row |
 | Answer a decision | The decision dialog, opened from the card's Answer button |
 | Enlarge a Mermaid diagram | Enlarge on that diagram. Zoom in, Zoom out, and Recenter are in the viewer; dragging pans |
 | Enlarge an image | Enlarge on that image. The viewer is separate from the diagram viewer. A downloaded report shows the picture and has no Enlarge |

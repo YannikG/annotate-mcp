@@ -3,6 +3,7 @@ status: accepted
 sources:
   - https://github.com/YannikG/annotate-mcp/issues/14
   - https://github.com/YannikG/annotate-mcp/issues/35
+  - https://github.com/YannikG/annotate-mcp/issues/52
 ---
 
 # Spec: Submit a document via MCP
@@ -18,6 +19,10 @@ sources:
 - Page the document list 20 documents at a time, like the plan list.
 - Return `changes_requested` with the feedback from `await_document_review` after the person requests changes.
 - Return `read_only` from `await_document_review` when the document is read-only, and refuse a further submit.
+- Show Accept in the document review actions, beside Request changes. Accept closes the review without feedback and saves no annotations, then opens the document page.
+- Keep Accept unavailable while a draft, an annotation, or a decision fence remains, the same rule as Approve on a plan. Recheck read-only before accepting, and refuse when the document is read-only.
+- Return `accepted` from `await_document_review` after the person accepts. The document stays editable, and a submit with that `previousReviewId` adds the next revision.
+- Show Accepted for that revision in the revision dropdown. An accepted newest revision leaves no Review open state.
 - Refuse a submit that changes or removes a locked heading, or the text under it until the next heading, and insert nothing.
 - Scope a heading lock by block order, not heading text. A later heading with the same text starts a separate section.
 - Ignore document locks that are absent from the revision named by `previousReviewId`.
@@ -39,13 +44,14 @@ sources:
 - Retitle a document from the summary or the first heading of a later revision.
 - Show a revision's review status beside the document title or on the document list. It stays in the revision dropdown.
 - Treat `archive_document` as a way to submit a new revision.
-- Show an Approve control or an Auto-close control on a document review.
+- Show an Approve control or an Auto-close control on a document review. Accept is the document's own control.
+- Make the document read-only when the person accepts.
 - Show a lock control on the document page. Lock and unlock belong to the document review.
 
 ## Flow
 
-`annotate_document` → person gets URL → annotate, then request changes, or set read-only → `await_document_review` → `changes_requested` or `read_only` → optional resubmit with `previousReviewId` when changes were requested.
+`annotate_document` → person gets URL → accept, or annotate and request changes, or set read-only → `await_document_review` → `accepted`, `changes_requested`, or `read_only` → resubmit with `previousReviewId` when changes were requested, or later when the person asks after an accept.
 
 ## Verification
 
-Call `annotate_document`, open the review URL, and confirm Approve is absent. Lock a block, confirm a changed revision is refused and `annotate_block` writes nothing. Set read-only and confirm `await_document_review` returns `read_only`.
+Call `annotate_document`, open the review URL, and confirm Approve and Auto-close are absent and Accept is present. Add a draft and confirm Accept is disabled; remove it, accept, and confirm the document page opens without Review open, the dropdown shows Accepted, and `await_document_review` returns `accepted`. Lock a block, confirm a changed revision is refused and `annotate_block` writes nothing. Set read-only and confirm `await_document_review` returns `read_only`.

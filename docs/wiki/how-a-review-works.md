@@ -6,7 +6,7 @@ A review belongs to exactly one revision. You decide on that snapshot; the next 
 
 **Pending.** Work is waiting on you. Keep editing annotation drafts, answer decision fences, then approve or request changes.
 
-**Approved.** You are done with this revision. Approve is available only when the review has no annotations left.
+**Approved.** You are done with this revision. Approve is available only when the review has no annotations left. A document review has Accept instead of Approve, under the same rule, and the revision then reads Accepted. The document stays editable.
 
 **Changes requested.** Your saved annotations become feedback the agent sees next. Expect a new revision when it comes back.
 

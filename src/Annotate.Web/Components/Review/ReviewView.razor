@@ -32,7 +32,11 @@
                         </label>
                     }
                     <Button Variant="ButtonVariant.Destructive" data-request-changes Disabled="@(!Model.Pending)" OnClick="AskRequestChanges">Request changes</Button>
-                    @if (Model.AllowApprove)
+                    @if (!Model.AllowApprove)
+                    {
+                        <Button Variant="ButtonVariant.Primary" data-accept Disabled="@(!Model.CanApprove)" OnClick="Approve">Accept</Button>
+                    }
+                    else
                     {
                         <div class="split">
                             <Button Variant="ButtonVariant.Primary" data-approve Disabled="@(!Model.CanApprove)" OnClick="Approve">Approve</Button>
