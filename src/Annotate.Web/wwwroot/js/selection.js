@@ -33,21 +33,65 @@
     return fragment.textContent ?? "";
   }
 
+  function elementOf(node) {
+    return node.nodeType === Node.ELEMENT_NODE ? node : node.parentElement;
+  }
+
+  // The block a range starts in, and how to move a start that is not on source text.
+  // A start on an extra that stands in for hidden source (a citation number, a caption label) starts at its holder,
+  // so the marker is quoted. A start on any other extra (suggested text) starts right after it.
+  // A start on the block element itself counts only when every holder in it shares one block.
+  function startOf(range) {
+    const start = segment(range.startContainer);
+    if (start) {
+      return { block: start.block, move: () => {} };
+    }
+
+    const element = elementOf(range.startContainer);
+    const extra = element?.closest("[data-annotation-extra]");
+    if (extra) {
+      const holder = extra.parentElement?.closest("[data-block-index]");
+      const owner = holder ? segment(holder) : null;
+      if (!owner) {
+        return null;
+      }
+
+      const standsIn = holder.querySelector("[data-hidden-source]") !== null;
+      if (!standsIn && extra.contains(range.endContainer)) {
+        return null;
+      }
+
+      return { block: owner.block, move: (result) => standsIn ? result.setStart(holder, 0) : result.setStartAfter(extra) };
+    }
+
+    const indexes = new Set([...(element?.querySelectorAll("[data-block-index]") ?? [])]
+      .filter((holder) => !holder.closest("[data-annotation-extra]"))
+      .map((holder) => holder.getAttribute("data-block-index")));
+    if (indexes.size !== 1) {
+      return null;
+    }
+
+    return { block: Number([...indexes][0]), move: (result, own) => result.setStart(own[0], 0) };
+  }
+
   // A triple click ends at the start of the next block, and a drag past the line end lands on the block
   // element itself. Keep the part of the range that lies in the block where the selection starts.
   function trimmed(range) {
-    const holders = [...document.querySelectorAll("[data-block-index]")]
-      .filter((holder) => range.intersectsNode(holder) && !holder.closest("[data-annotation-extra]"));
-    const block = segment(range.startContainer)?.block ?? (holders.length ? segment(holders[0])?.block : undefined);
-    const own = holders.filter((holder) => Number(holder.getAttribute("data-block-index")) === block);
+    const start = startOf(range);
+    if (!start) {
+      return null;
+    }
+
+    const block = start.block;
+    const own = [...document.querySelectorAll("[data-block-index]")]
+      .filter((holder) => range.intersectsNode(holder) && !holder.closest("[data-annotation-extra]"))
+      .filter((holder) => Number(holder.getAttribute("data-block-index")) === block);
     if (own.length === 0) {
       return null;
     }
 
     const result = range.cloneRange();
-    if (segment(range.startContainer)?.block !== block) {
-      result.setStart(own[0], 0);
-    }
+    start.move(result, own);
 
     if (segment(range.endContainer)?.block !== block) {
       const last = own[own.length - 1];
