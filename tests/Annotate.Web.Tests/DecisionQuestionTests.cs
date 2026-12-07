@@ -178,15 +178,12 @@ public sealed class DecisionQuestionTests
         Assert.Equal("because", page.Find("[data-prompt='note'] [data-answer]").TextContent);
 
         await page.Find("[data-review]").KeyDownAsync("d");
-        Assert.Equal("true", page.Find("[data-countdown]").GetAttribute("data-running"));
         int saved = reviews.SavedAnswers.Count;
         await page.Find("[data-prompt='note']").ClickAsync();
         Assert.Equal("because", page.Find("[data-answer-text]").GetAttribute("value") ?? page.Find("[data-answer-text]").TextContent);
         await page.Find("[data-dialog]").KeyDownAsync(Key.Escape);
         Assert.Empty(page.FindAll("[data-dialog]"));
         Assert.Equal(saved, reviews.SavedAnswers.Count);
-        Assert.Equal("true", page.Find("[data-countdown]").GetAttribute("data-running"));
-        Assert.Equal("5", page.Find("[data-countdown]").TextContent);
     }
 
     [Fact]

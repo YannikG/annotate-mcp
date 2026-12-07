@@ -25,7 +25,6 @@
             <button type="button" class="backdrop" data-actions-dismiss aria-label="Close review actions" tabindex="-1" @onclick="CloseActions"></button>
         }
         <div class="nav-right @(actionsOpen ? "is-open" : null)" id="@actionsId" role="group" aria-label="Review actions">
-            <p class="countdown" hidden="@(!Model.CountdownRunning)">Submitting in <span data-countdown data-running="@(Model.CountdownRunning ? "true" : "false")">@Model.Countdown</span></p>
             @if (Model.AllowApprove)
             {
             <label class="check">

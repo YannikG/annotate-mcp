@@ -39,8 +39,6 @@ else if (model is not null)
 
     private readonly ReviewPrompts prompts = new();
 
-    private readonly SubmitCountdown countdown = new();
-
     private bool pending;
 
     private bool autoClose;
@@ -87,7 +85,6 @@ else if (model is not null)
         drafts.Clear();
         threads.Clear();
         prompts.Load([], []);
-        countdown.Cancel();
         notFound = false;
         failed = false;
         notice = null;
@@ -205,7 +202,6 @@ else if (model is not null)
         {
             notePrompt = null;
             toolbar = null;
-            countdown.Cancel();
             Publish();
             return;
         }
@@ -288,7 +284,6 @@ else if (model is not null)
             chosen.Start,
             chosen.End,
             DateTimeOffset.UtcNow.ToString("u")));
-        countdown.Start();
         await PersistDrafts();
     }
 
@@ -396,7 +391,6 @@ else if (model is not null)
 
     private async Task Finish(DecideOutcome outcome, ReviewStatus decidedStatus)
     {
-        countdown.Cancel();
         if (outcome is DecideOutcome.Done)
         {
             status = decidedStatus;
@@ -444,8 +438,6 @@ else if (model is not null)
             revision.AcceptanceCriteria,
             revision.Markdown,
             drafts.Concat(threads).ToArray(),
-            countdown.Count,
-            countdown.Running,
             prompts.Rows(),
             prompts.Dialog(),
             notice,

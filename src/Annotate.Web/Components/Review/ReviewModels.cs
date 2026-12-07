@@ -13,8 +13,6 @@ public sealed record ReviewViewModel(
     string? AcceptanceCriteria,
     string Markdown,
     IReadOnlyList<Annotation> Annotations,
-    int Countdown,
-    bool CountdownRunning,
     IReadOnlyList<PromptRow> Prompts,
     DecisionDialogModel? Dialog,
     string? Notice,

@@ -86,7 +86,7 @@ public sealed class InterfaceStructureTests
     {
         using BunitContext context = new();
         IRenderedComponent<ReviewView> view = context.Render<ReviewView>(parameters =>
-            parameters.Add(component => component.Model, Sample(reportFailure: null, countdownRunning: false)));
+            parameters.Add(component => component.Model, Sample(reportFailure: null)));
 
         IElement toolbar = Assert.Single(view.FindAll("[data-editor-toolbar]"));
         IElement actions = toolbar.QuerySelector("[data-actions]")!;
@@ -110,9 +110,6 @@ public sealed class InterfaceStructureTests
         Assert.NotNull(annotationsPanel.QuerySelector("[data-annotations]"));
         Assert.NotNull(view.Find(".editor-toolbar-leading [data-panel-trigger='contents']"));
         Assert.NotNull(view.Find(".editor-toolbar-trailing [data-panel-trigger='annotations']"));
-
-        Assert.True(view.Find(".countdown").HasAttribute("hidden"));
-        Assert.Equal("5", view.Find("[data-countdown]").TextContent);
 
         IElement annotation = view.Find("[data-annotations] li");
         Assert.Equal("Deletion", annotation.QuerySelector(".kind")!.TextContent);
@@ -177,24 +174,11 @@ public sealed class InterfaceStructureTests
     }
 
     [Fact]
-    public void RunningCountdownIsLabelled()
-    {
-        using BunitContext context = new();
-        IRenderedComponent<ReviewView> view = context.Render<ReviewView>(parameters =>
-            parameters.Add(component => component.Model, Sample(reportFailure: null, countdownRunning: true)));
-
-        Assert.False(view.Find(".countdown").HasAttribute("hidden"));
-        Assert.Contains("Submitting in", view.Find(".countdown").TextContent, StringComparison.Ordinal);
-        Assert.Equal("5", view.Find("[data-countdown]").TextContent);
-        Assert.Equal("true", view.Find("[data-countdown]").GetAttribute("data-running"));
-    }
-
-    [Fact]
     public void ReportFailureIsAnAlert()
     {
         using BunitContext context = new();
         IRenderedComponent<ReviewView> view = context.Render<ReviewView>(parameters =>
-            parameters.Add(component => component.Model, Sample(reportFailure: "disk full", countdownRunning: false)));
+            parameters.Add(component => component.Model, Sample(reportFailure: "disk full")));
 
         IElement alert = view.Find("[role='alert']");
         Assert.Equal("Report was not downloaded", alert.QuerySelector("[data-report-failure]")!.TextContent);
@@ -245,7 +229,7 @@ public sealed class InterfaceStructureTests
         using BunitContext context = new();
         int requests = 0;
         var view = context.Render<ReviewView>(parameters => parameters
-            .Add(component => component.Model, Sample(null, false))
+            .Add(component => component.Model, Sample(null))
             .Add(component => component.RequestChanges, () => requests++));
         Assert.Equal("false", view.Find("[data-review-actions-trigger]").GetAttribute("aria-expanded"));
         await view.Find("[data-review-actions-trigger]").ClickAsync();
@@ -265,7 +249,7 @@ public sealed class InterfaceStructureTests
     {
         using BunitContext context = new();
         string? command = null;
-        ReviewViewModel model = Sample(null, false);
+        ReviewViewModel model = Sample(null);
         var view = context.Render<ReviewView>(p => p
             .Add(c => c.Model, model)
             .Add(c => c.Annotate, key => command = key));
@@ -279,7 +263,7 @@ public sealed class InterfaceStructureTests
         Assert.Equal("c", command);
     }
 
-    private static ReviewViewModel Sample(string? reportFailure, bool countdownRunning) =>
+    private static ReviewViewModel Sample(string? reportFailure) =>
         new(
             "Pending",
             true,
@@ -300,8 +284,6 @@ public sealed class InterfaceStructureTests
                     9,
                     "2026-10-01 08:00:00Z"),
             ],
-            5,
-            countdownRunning,
             [new PromptRow("storage", "Which store?", "(unanswered)")],
             null,
             null,
