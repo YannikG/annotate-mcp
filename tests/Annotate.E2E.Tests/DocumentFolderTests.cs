@@ -46,6 +46,38 @@ public sealed class DocumentFolderTests(AnnotateSite site)
         await Expect(filed).ToBeVisibleAsync();
     }
 
+    [Fact]
+    public async Task TheFolderListInTheMoveDialogIsNotClippedByTheDialog()
+    {
+        Submitted document = await site.Mcp.SubmitDocumentAsync("# Intake notes\n\nFile me somewhere.\n", "Intake notes");
+        IPage documentPage = await site.OpenAsync("/documents/" + document.OwnerId);
+        string project = (await documentPage.Locator("[data-page-header] .breadcrumb a").Nth(1).GetAttributeAsync("href"))!;
+
+        IPage library = await site.OpenAsync(project + "/documents");
+        await CreateFolderAsync(library, "Intake");
+        await CreateFolderAsync(library, "Fixtures");
+        await CreateFolderAsync(library, "Outbox");
+
+        await documentPage.Locator("[data-page-header] [data-overflow-trigger]").ClickAsync();
+        await documentPage.Locator("[data-move-document]").ClickAsync();
+        await documentPage.Locator("[data-folder-target] [data-select-trigger]").ClickAsync();
+        await Expect(documentPage.GetByRole(AriaRole.Option, new() { Name = "Documents / Outbox", Exact = true })).ToBeVisibleAsync();
+
+        // Every option the list shows must be the topmost element at its centre, without scrolling the dialog.
+        bool reachable = await documentPage.Locator("[data-folder-picker] [role='listbox']").EvaluateAsync<bool>("""
+            list => {
+                const dialog = list.closest('[data-dialog]');
+                const box = list.getBoundingClientRect();
+                return dialog.scrollTop === 0 && [...list.querySelectorAll('[role="option"]')].every(option => {
+                    const r = option.getBoundingClientRect();
+                    const y = r.top + r.height / 2;
+                    return y > box.bottom || option.contains(document.elementFromPoint(r.left + r.width / 2, y));
+                });
+            }
+            """);
+        Assert.True(reachable);
+    }
+
     private static async Task CreateFolderAsync(IPage page, string name)
     {
         await page.Locator("[data-new-folder]").ClickAsync();
