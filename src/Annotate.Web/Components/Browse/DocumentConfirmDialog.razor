@@ -1,0 +1,28 @@
+@* Archive, Restore, and Delete ask the same question on the document page and on a document card. *@
+@switch (Action)
+{
+    case DocumentAction.Archive:
+        <ConfirmDialog Title="@($"Archive {Subject}?")" Body="You can restore it later. It leaves the active document list until then."
+            ConfirmLabel="Archive" Error="@Error" Confirm="Confirm" Cancel="Cancel" />
+        break;
+    case DocumentAction.Restore:
+        <ConfirmDialog Title="@($"Restore {Subject}?")" Body="It returns to the active document list."
+            ConfirmLabel="Restore" Error="@Error" Confirm="Confirm" Cancel="Cancel" />
+        break;
+    case DocumentAction.Delete:
+        <ConfirmDialog Title="@($"Delete {Subject} permanently?")" Body="This cannot be undone. The document and its reviews are removed."
+            ConfirmLabel="Delete permanently" ConfirmVariant="ButtonVariant.Destructive" Error="@Error" Confirm="Confirm" Cancel="Cancel" />
+        break;
+}
+
+@code {
+    [Parameter, EditorRequired] public DocumentAction Action { get; set; }
+
+    /// <summary>Names the document in the title; without it the title reads "this document".</summary>
+    [Parameter] public string? Title { get; set; }
+    [Parameter] public string? Error { get; set; }
+    [Parameter] public EventCallback Confirm { get; set; }
+    [Parameter] public EventCallback Cancel { get; set; }
+
+    private string Subject => Title is null ? "this document" : $"“{Title}”";
+}

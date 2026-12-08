@@ -9,6 +9,7 @@
                 <DocumentStateBadges ReviewOpen="@ReviewOpen" ReadOnly="@ReadOnly" Archived="@Archived" />
             </span>
         }
+        <OverflowMenu Items="Items" Selected="Choose" Label="@($"Actions for document {Title}")" />
     </div>
     <div class="card-meta">
         <span>v@(RevisionNumber)</span>
@@ -24,4 +25,23 @@
     [Parameter] public bool ReviewOpen { get; set; }
     [Parameter] public bool ReadOnly { get; set; }
     [Parameter] public bool Archived { get; set; }
+    [Parameter] public EventCallback<DocumentRequest> Requested { get; set; }
+
+    private MenuItem[] Items =>
+    [
+        new("move-document", "Move"),
+        Archived ? new("restore-document", "Restore") : new("archive-document", "Archive"),
+        new("delete-document", "Delete", Destructive: true),
+    ];
+
+    private Task Choose(string key) => Requested.InvokeAsync(new DocumentRequest(
+        key switch
+        {
+            "move-document" => DocumentAction.Move,
+            "archive-document" => DocumentAction.Archive,
+            "restore-document" => DocumentAction.Restore,
+            _ => DocumentAction.Delete,
+        },
+        DocumentId,
+        Title));
 }

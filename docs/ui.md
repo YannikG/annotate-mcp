@@ -4,7 +4,7 @@ The design language for Annotate. Read this before touching `Components/` or `ww
 
 ## Principles
 
-**One action, one place.** Each action exists in exactly one control. Annotating happens only in the selection popup. Review submission happens only in the review actions (desktop panel or Actions flyout). If an action seems missing somewhere, that is the design, not a gap.
+**One action, one place.** Each action exists in exactly one control. Annotating happens only in the selection popup. Review submission happens only in the review actions (desktop panel or Actions flyout). If an action seems missing somewhere, that is the design, not a gap. The one exception: a document card in the Documents list repeats Move, Archive or Restore, and Delete from the document page, so a library can be tidied without opening each document.
 
 **Tokens, not literals.** Colours, shadows, z-index, spacing, radii, and type sizes come from `tokens.css`. A stylesheet that needs a value the tokens do not have gets a new token, not a literal.
 
@@ -107,7 +107,7 @@ All live in `src/Annotate.Web/Components/Ui/` and are in scope via `_Imports.raz
 
 **`<AnnotateToolbar>`** (`Components/Review/`) — the selection popup, the only place annotation commands exist. Its four commands are one data table; the keyboard shortcuts in the footer mirror it.
 
-**`<FolderCard>`**, **`<FolderTrail>`** (`Components/Folders/`) — a folder in the document list, and where the list is. The card opens the folder and carries its More actions menu (Rename, Move, Delete, hooks `data-rename-folder`, `data-move-folder`, `data-delete-folder`). The trail is a breadcrumb inside the list area, not in the page header; the document page header's breadcrumb carries the same folder path. `FolderNameDialog`, `FolderPickerDialog`, and `FolderDeleteDialog` are the folder dialogs; the picker is a `<Select>` of folder paths from `FolderPaths`, which leaves out a folder and everything inside it when that folder is the one moving or being deleted.
+**`<FolderCard>`**, **`<FolderTrail>`** (`Components/Folders/`) — a folder in the document list, and where the list is. The card opens the folder and carries its More actions menu (Rename, Move, Delete, hooks `data-rename-folder`, `data-move-folder`, `data-delete-folder`). The trail is a breadcrumb inside the list area, not in the page header; the document page header's breadcrumb carries the same folder path. A document card carries its own More actions menu (Move, Archive or Restore, Delete, hooks `data-move-document`, `data-archive-document`, `data-restore-document`, `data-delete-document`); `DocumentConfirmDialog` asks the same archive, restore, and delete questions there as on the document page. `FolderNameDialog`, `FolderPickerDialog`, and `FolderDeleteDialog` are the folder dialogs; the picker is a `<Select>` of folder paths from `FolderPaths`, which leaves out a folder and everything inside it when that folder is the one moving or being deleted.
 
 **`<DocumentStateBadges>`** (`Components/Browse/`) — the document states: Review open, Read-only, and Archived. The document title and the document list card both use it. Plans use `<PlanBadges>` in their title (Review open, Archived, and the agent/model count) and only Review open on their card. A document has no approval, so a revision's review status shows only in the revision dropdown. Accepting the newest revision closes its review, so Review open goes away.
 
@@ -145,7 +145,7 @@ Reports are standalone HTML and cannot link `tokens.css`, so `PlanReportStyles` 
 | Continue a pending review | The plan page header (Continue review) |
 | Continue a pending document review | The document page header (Continue review) |
 | Make a document read-only, or lift it | The document page header's overflow menu (Make read-only, Make editable) |
-| Archive, restore, or delete a plan or document | That page header's overflow menu, after confirmation |
+| Archive, restore, or delete a plan or document | That page header's overflow menu, after confirmation. For a document, also the More actions menu on its card in the Documents list, with the same confirmations |
 | Lock or unlock a heading and the text under it | The end of that heading in the document review. Hover or keyboard focus reveals it on a fine pointer; it stays visible on touch. A locked heading keeps an orange lock and a Locked chip visible. The text stays locked until the next heading |
 | Exit review mode | The right of the review page header, in the same place as Continue review on the document page. It opens the plan or the document |
 | Compare two revisions | Changes since v{parent}, a link at the end of the meta line in the plan, document, and review page headers when the revision has a parent. From and To in the changes page header choose another pair; Back to plan or Back to document returns |
@@ -161,7 +161,7 @@ Reports are standalone HTML and cannot link `tokens.css`, so `PlanReportStyles` 
 | Create a folder | New folder, a secondary button after the title filter in the Documents controls line. It adds to the folder on screen, then shows All on the first page with the title filter cleared so the new folder is in view. It is absent under Archived |
 | Open a folder | Its card in the Documents list, a step of the folder trail, or a folder step in a document page's breadcrumb |
 | Rename, move, or delete a folder | The More actions menu on that folder's card. An empty folder is deleted at once; a folder with contents asks whether to move or delete them |
-| Move a document to a folder or the top | The document page header's overflow menu (Move) |
+| Move a document to a folder or the top | The document page header's overflow menu (Move), or the More actions menu on its card in the Documents list |
 | Filter a project list by status or title | The status chips and the search field on the line under the project's Plans and Documents row |
 | Theme switch | The shared navigation |
 | Copy a plan or review id | The plan page header's overflow menu (Copy plan ID, Copy review ID); the copy icon in the review and revision page headers, which have no overflow menu |

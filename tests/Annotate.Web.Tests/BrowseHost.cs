@@ -16,7 +16,8 @@ internal static class BrowseHost
         IReviews reviews,
         IProjectPlanPages? pages = null,
         IProjectDocumentPages? documentPages = null,
-        IFolders? folders = null)
+        IFolders? folders = null,
+        IDocuments? documents = null)
     {
         BunitContext context = new();
         context.Services.AddSingleton(context.AddBunitPersistentComponentState());
@@ -25,6 +26,7 @@ internal static class BrowseHost
         context.Services.AddSingleton(pages ?? new FakeProjectPlanPages());
         context.Services.AddSingleton(documentPages ?? new FakeProjectDocumentPages());
         context.Services.AddSingleton(folders ?? new FakeFolders());
+        context.Services.AddSingleton(documents ?? new FakeDocuments());
         context.Services.AddSingleton<IToast>(new ToastHub(TimeSpan.FromHours(1)));
         MemoryAutoClose preference = new();
         context.Services.AddSingleton<IAutoClosePreference>(preference);

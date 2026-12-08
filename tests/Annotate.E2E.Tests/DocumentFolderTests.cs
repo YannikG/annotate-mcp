@@ -78,6 +78,35 @@ public sealed class DocumentFolderTests(AnnotateSite site)
         Assert.True(reachable);
     }
 
+    [Fact]
+    public async Task ADocumentIsMovedAndArchivedFromItsCardInTheList()
+    {
+        Submitted document = await site.Mcp.SubmitDocumentAsync("# Card actions\n\nHandled from the list.\n", "Card actions");
+        IPage documentPage = await site.OpenAsync("/documents/" + document.OwnerId);
+        string project = (await documentPage.Locator("[data-page-header] .breadcrumb a").Nth(1).GetAttributeAsync("href"))!;
+
+        IPage library = await site.OpenAsync(project + "/documents");
+        await CreateFolderAsync(library, "Handled");
+        ILocator card = library.Locator("[data-document-card]", new() { HasText = "Card actions" });
+
+        await card.Locator("[data-overflow-trigger]").ClickAsync();
+        await card.Locator("[data-move-document]").ClickAsync();
+        await library.Locator("[data-folder-target] [data-select-trigger]").ClickAsync();
+        await library.GetByRole(AriaRole.Option, new() { Name = "Documents / Handled", Exact = true }).ClickAsync();
+        await library.Locator("[data-folder-picker] [data-confirm]").ClickAsync();
+        await Expect(library.Locator("[data-toast]")).ToHaveTextAsync("Moved to Documents / Handled.");
+        await Expect(card).ToHaveCountAsync(0);
+
+        await OpenFolderAsync(library, "Handled");
+        await card.Locator("[data-overflow-trigger]").ClickAsync();
+        await card.Locator("[data-archive-document]").ClickAsync();
+        await library.Locator("[data-dialog] [data-confirm]").ClickAsync();
+        await Expect(card).ToHaveCountAsync(0);
+
+        await library.Locator("[data-filter='archived']").ClickAsync();
+        await Expect(card).ToBeVisibleAsync();
+    }
+
     private static async Task CreateFolderAsync(IPage page, string name)
     {
         await page.Locator("[data-new-folder]").ClickAsync();
