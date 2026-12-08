@@ -33,6 +33,7 @@ builder.Services.AddPlans(new PlansSettings(connectionString, trustedStoryDomain
 builder.Services.AddReviews(new ReviewsSettings(connectionString));
 builder.Services.AddSingleton<IProjectPlanPages>(new SqliteProjectPlanPages(connectionString));
 builder.Services.AddSingleton<IProjectDocumentPages>(new SqliteProjectDocumentPages(connectionString));
+builder.Services.AddSingleton<IGlobalSearch>(new SqliteGlobalSearch(connectionString));
 builder.Services.AddSingleton<IBrowserProcess, ShellBrowserProcess>();
 builder.Services.AddSingleton<IReviewBrowser>(provider => new ReviewBrowser(
     ReviewBrowser.CurrentPlatform(),
