@@ -31,12 +31,13 @@ The [installation guide](../installation/README.md) covers Compose, updates, sto
 ## Guides
 
 - [Review a plan](review-a-plan.md): annotate, answer decisions, request changes or approve.
-- [Review a document](review-a-document.md): accept, lock sections, make it read-only, use folders.
+- [Review a document](review-a-document.md): accept, lock sections, make it read-only, use folders and drag documents into them.
 - [Images and diagrams](images-and-diagrams.md): stored pictures and Mermaid diagrams.
 - [References, figures, and tables](references-figures-and-tables.md): numbered sources and captions.
 - [Compare revisions](compare-revisions.md): what changed since the last round.
 - [Export](export.md): the HTML report and the Markdown download.
 - [Dashboard and projects](dashboard.md): the start page and the project pages.
+- [Search](search.md): jump to any project, plan, or document with Cmd+K or Ctrl+K.
 - [Agent skills](agent-skills.md): teach the agent to write for Annotate.
 - [MCP tools](mcp-tools.md): what each tool does.
 - [Troubleshooting](troubleshooting.md): common errors and what to do.
