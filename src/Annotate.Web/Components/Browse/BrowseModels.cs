@@ -16,7 +16,7 @@ public sealed record ProjectViewModel(
     string? Error,
     ProjectPlanListing Listing,
     bool Archived = false,
-    ProjectPlanTab Tab = ProjectPlanTab.All,
+    ProjectPlanTab Tab = ProjectPlanTab.Pending,
     int Page = 1);
 
 public sealed record PlanViewModel(

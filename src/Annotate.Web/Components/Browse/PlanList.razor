@@ -40,10 +40,11 @@
 </section>
 
 @code {
+    // Review open comes first and is chosen when the page opens: it is what waits on someone.
     private static readonly (ProjectPlanTab Tab, string Key, string Label, string Empty)[] Filters =
     [
-        (ProjectPlanTab.All, "all", "All", "No active plans."),
         (ProjectPlanTab.Pending, "review-open", "Review open", "No reviews are open."),
+        (ProjectPlanTab.All, "all", "All", "No active plans."),
         (ProjectPlanTab.Changes, "changes", "Changes requested", "No changes requested."),
         (ProjectPlanTab.Approved, "approved", "Approved", "No approved plans."),
         (ProjectPlanTab.Archived, "archived", "Archived", "No archived plans."),
