@@ -31,7 +31,7 @@ More actions → Make read-only freezes the document, including a review that is
 
 The title and the document list show the document's state: Review open, Read-only, or Archived. The status of each revision's review shows in the revision dropdown.
 
-More actions on the document page, in order: Download report, Download Markdown ([export](export.md)), Make read-only or Make editable, Move, Archive or Restore, and Delete. Archive, Restore, and Delete ask first. Delete also removes pictures that no other plan or document uses.
+More actions on the document page, in order: Download report, Download Markdown ([export](export.md)), Make read-only or Make editable, Move, Archive or Restore, and Delete. Archive, Restore, and Delete ask first. A document's card in the list has its own More actions menu with Move, Archive or Restore, and Delete. Delete also removes pictures that no other plan or document uses.
 
 ## Folders
 
@@ -42,7 +42,8 @@ Documents can sit in folders; plans cannot. On a project's Documents tab:
 - New folder, next to the search field, adds a folder where you are.
 - A folder card opens the folder. Its More actions menu renames, moves, or deletes it.
 - Inside a folder, a trail above the list (Documents / Audits / 2026) shows where you are. Each step takes you back up. The address names the folder, so a shared link opens the same place.
-- To file a document, open it and choose More actions → Move. Its breadcrumb then shows its folders.
+- To file a document, choose More actions → Move on its card, or open it and choose More actions → Move. Its breadcrumb then shows its folders.
+- With a mouse, drag a document or folder card onto a folder card to move it there, or onto a step of the trail to move it up.
 
 The status chips, the counts, and Filter by title apply to the folder on screen; the filter does not look inside child folders. Archived lists every archived document in the project, without folders. A restored document goes back to its folder.
 

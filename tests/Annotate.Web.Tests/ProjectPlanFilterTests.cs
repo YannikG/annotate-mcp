@@ -34,18 +34,22 @@ public sealed class ProjectPlanFilterTests
             Assert.Empty(page.FindAll("[role='tab'], [role='tablist']"));
             AngleSharp.Dom.IElement group = page.Find("[data-list-controls] [data-status-filter]");
             Assert.Equal("group", group.GetAttribute("role"));
-            Assert.Equal(["All", "Review open", "Changes requested", "Approved", "Archived"],
+            Assert.Equal(["Review open", "All", "Changes requested", "Approved", "Archived"],
                 group.QuerySelectorAll("[data-filter] .filter-label").Select(node => node.TextContent));
-            Assert.Equal(["4", "1", "1", "1", "0"], group.QuerySelectorAll(".filter-count").Select(node => node.TextContent));
-            Assert.Equal("true", page.Find("[data-filter='all']").GetAttribute("aria-pressed"));
+            Assert.Equal(["1", "4", "1", "1", "0"], group.QuerySelectorAll(".filter-count").Select(node => node.TextContent));
+            Assert.Equal("true", page.Find("[data-filter='review-open']").GetAttribute("aria-pressed"));
             Assert.NotNull(page.Find("[data-list-controls] [data-title-filter]"));
-            Assert.Equal(["Review open", "Changes requested", "Approved"],
-                page.FindAll("[data-plan-card] .badge").Select(badge => badge.TextContent.Trim()));
-            Assert.Equal((ProjectPlanTab.All, 1), (pages.Calls[^1].Tab, pages.Calls[^1].Page));
+            Assert.Equal(["Review open"], page.FindAll("[data-plan-card] .badge").Select(badge => badge.TextContent.Trim()));
+            Assert.Equal((ProjectPlanTab.Pending, 1), (pages.Calls[^1].Tab, pages.Calls[^1].Page));
             Assert.NotNull(page.Find("a[href='/plans/plan-pending']"));
             Assert.Empty(page.FindAll("a[href='/review/review-pending']"));
             Assert.Empty(page.FindAll("[data-page-next]"));
         });
+
+        await page.Find("[data-filter='all']").ClickAsync();
+        page.WaitForAssertion(() => Assert.Equal(["Review open", "Changes requested", "Approved"],
+            page.FindAll("[data-plan-card] .badge").Select(badge => badge.TextContent.Trim())));
+        Assert.Equal((ProjectPlanTab.All, 1), (pages.Calls[^1].Tab, pages.Calls[^1].Page));
 
         await page.Find("[data-filter='approved']").ClickAsync();
         Assert.Equal("No approved plans.", page.Find(".empty-state h2").TextContent);

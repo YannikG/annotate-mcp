@@ -49,7 +49,9 @@
     outline-offset: 3px;
 }
 
-.plan-card .project-link {
+/* Links and menus inside a card sit above the card link. */
+.plan-card .project-link,
+.plan-card .overflow-menu > .btn-icon {
     position: relative;
     z-index: var(--z-raised);
 }
@@ -112,7 +114,7 @@
     }
 }
 
-/* Folders in the document list. The folder card opens the folder; its menu sits above the card link. */
+/* Folders in the document list. The folder card opens the folder. */
 
 .folder-title {
     display: inline-flex;
@@ -131,9 +133,18 @@
     align-items: center;
 }
 
-.folder-card .overflow-menu > .btn-icon {
-    position: relative;
-    z-index: var(--z-raised);
+/* Drag a document or folder card onto a folder card or a trail step to move it there.
+   During a drag a folder card's children ignore the pointer, so entering them does not leave the card. */
+
+[data-document-list][data-dragging] .folder-card * {
+    pointer-events: none;
+}
+
+.folder-card[data-drop-target],
+.folder-trail a[data-drop-target] {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+    background: var(--accent-soft);
 }
 
 .list-tools {

@@ -107,6 +107,38 @@ public sealed class ProjectPlanPageQueryTests
         Assert.Equal(("Übersicht", 1), (Assert.Single(found.Rows).Title, found.ActivePlans));
     }
 
+    [Fact]
+    public async Task AnArchivedPlanWithAnOpenReviewIsOnlyUnderArchived()
+    {
+        string connectionString = $"Data Source=file:plan-shelf-{Guid.NewGuid():N}?mode=memory&cache=shared";
+        await using SqliteConnection connection = new(connectionString);
+        await connection.OpenAsync();
+        ServiceCollection services = new();
+        services.AddPlans(new PlansSettings(connectionString, []));
+        services.AddReviews(new ReviewsSettings(connectionString));
+        await using ServiceProvider host = services.BuildServiceProvider();
+        IPlans plans = host.GetRequiredService<IPlans>();
+        IReviews reviews = host.GetRequiredService<IReviews>();
+        string folder = Path.Combine(Path.GetTempPath(), "annotate-plan-shelf-" + Guid.NewGuid().ToString("N"));
+        SubmitOutcome.Created waiting = await Submit(plans, folder, "Waiting", null);
+        SubmitOutcome.Created shelved = await Submit(plans, folder, "Shelved", null);
+        foreach (SubmitOutcome.Created plan in new[] { waiting, shelved })
+        {
+            Assert.IsType<OpenOutcome.Opened>(await reviews.OpenAsync(new ReviewRevisionId(plan.Revision.Value), "# Plan\n", CancellationToken.None));
+        }
+
+        Assert.IsType<PlanChange.Done>(await plans.ArchivePlanAsync(shelved.Plan, CancellationToken.None));
+        SqliteProjectPlanPages pages = new(connectionString);
+
+        ProjectPlanListing open = await pages.PageAsync(waiting.Project, ProjectPlanTab.Pending, 1, null, CancellationToken.None);
+        ProjectPlanListing all = await pages.PageAsync(waiting.Project, ProjectPlanTab.All, 1, null, CancellationToken.None);
+        ProjectPlanListing archived = await pages.PageAsync(waiting.Project, ProjectPlanTab.Archived, 1, null, CancellationToken.None);
+
+        Assert.Equal(("Waiting", 1), (Assert.Single(open.Rows).Title, open.Pending));
+        Assert.Equal(("Waiting", 1), (Assert.Single(all.Rows).Title, all.ActivePlans));
+        Assert.Equal(("Shelved", 1), (Assert.Single(archived.Rows).Title, archived.Archived));
+    }
+
     private static async Task<ProjectId> Approve(
         IPlans plans, IReviews reviews, Clock clock, string folder, string title, string? parent)
     {
