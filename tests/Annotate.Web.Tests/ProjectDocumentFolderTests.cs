@@ -270,6 +270,56 @@ public sealed class ProjectDocumentFolderTests
         Assert.Equal(1, pages.Calls[^1].Page);
     }
 
+    [Fact]
+    public async Task ADocumentDroppedOnAFolderCardIsFiledThere()
+    {
+        (FakePlans plans, FakeFolders folders, FakeProjectDocumentPages pages) = Library();
+        using BunitContext context = BrowseHost.Open(plans, new FakeReviews(), documentPages: pages, folders: folders);
+        IRenderedComponent<ProjectDocumentsPage> page = RenderAt(context, "f-audits");
+        page.WaitForAssertion(() => Assert.Equal(2, page.FindAll("[data-folder-card]").Count));
+
+        await page.Find("[data-document-card]").DragStartAsync();
+        await Card(page, "f-2026").DragEnterAsync();
+        Assert.True(Card(page, "f-2026").HasAttribute("data-drop-target"));
+        await Card(page, "f-2026").DropAsync();
+
+        page.WaitForAssertion(() => Assert.Equal("file doc-1 f-2026", folders.Calls[^1]));
+        Assert.Equal("Moved to Documents / Audits / 2026.", context.Services.GetRequiredService<IToast>().Message);
+        Assert.Empty(page.FindAll("[data-drop-target]"));
+    }
+
+    [Fact]
+    public async Task AFolderDroppedOnATrailStepMovesUpAndNotIntoItself()
+    {
+        (FakePlans plans, FakeFolders folders, FakeProjectDocumentPages pages) = Library();
+        using BunitContext context = BrowseHost.Open(plans, new FakeReviews(), documentPages: pages, folders: folders);
+        IRenderedComponent<ProjectDocumentsPage> page = RenderAt(context, "f-audits");
+        page.WaitForAssertion(() => Assert.Equal(2, page.FindAll("[data-folder-card]").Count));
+
+        await Card(page, "f-2026").DragStartAsync();
+        await Card(page, "f-2026").DropAsync();
+        Assert.Empty(folders.Calls);
+
+        await Card(page, "f-2026").DragStartAsync();
+        await page.Find("[data-folder-trail] a").DropAsync();
+        page.WaitForAssertion(() => Assert.Equal("move f-2026 top", folders.Calls[^1]));
+    }
+
+    [Fact]
+    public async Task ARefusedDropShowsWhy()
+    {
+        (FakePlans plans, FakeFolders folders, FakeProjectDocumentPages pages) = Library();
+        folders.MoveDocument = (_, _) => new FolderChange.Refused("That folder is gone.");
+        using BunitContext context = BrowseHost.Open(plans, new FakeReviews(), documentPages: pages, folders: folders);
+        IRenderedComponent<ProjectDocumentsPage> page = RenderAt(context, "f-audits");
+        page.WaitForAssertion(() => Assert.Equal(2, page.FindAll("[data-folder-card]").Count));
+
+        await page.Find("[data-document-card]").DragStartAsync();
+        await Card(page, "f-old").DropAsync();
+
+        page.WaitForAssertion(() => Assert.Equal("That folder is gone.", page.Find("[data-folder-error]").TextContent));
+    }
+
     private static ProjectDocumentRow Row(string id) => new(id, id + " title", 1, DateTimeOffset.UnixEpoch, false, false, false);
 
     [Fact]

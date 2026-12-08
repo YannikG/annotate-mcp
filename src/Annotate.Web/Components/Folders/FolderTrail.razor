@@ -1,6 +1,6 @@
 @* Where the list is, inside the Documents view. It is location, not a second navigation level. *@
 <nav class="breadcrumb folder-trail" aria-label="Folder" data-folder-trail>
-    <a href="@FolderPaths.Href(ProjectId, null)">@FolderPaths.TopLabel</a>
+    @Step(FolderPaths.Top, FolderPaths.TopLabel)
     @for (int i = 0; i < Trail.Count; i++)
     {
         FolderSummary step = Trail[i];
@@ -11,7 +11,7 @@
         }
         else
         {
-            <a href="@FolderPaths.Href(ProjectId, step.FolderId.Value)">@step.Name</a>
+            @Step(step.FolderId.Value, step.Name)
         }
     }
 </nav>
@@ -19,4 +19,16 @@
 @code {
     [Parameter, EditorRequired] public string ProjectId { get; set; } = "";
     [Parameter, EditorRequired] public IReadOnlyList<FolderSummary> Trail { get; set; } = [];
+
+    /// <summary>The step a dragged card is over: a folder id, empty for the top, or null.</summary>
+    [Parameter] public string? DropTarget { get; set; }
+
+    /// <summary>A drag entered (true) or left (false) the step with that folder id.</summary>
+    [Parameter] public EventCallback<(string Folder, bool Entered)> Hovered { get; set; }
+    [Parameter] public EventCallback<string> Dropped { get; set; }
+
+    private RenderFragment Step(string folder, string name) =>
+        @<a href="@FolderPaths.Href(ProjectId, folder)" data-drop-target="@(DropTarget == folder ? "true" : null)"
+            @ondragenter="() => Hovered.InvokeAsync((folder, true))" @ondragleave="() => Hovered.InvokeAsync((folder, false))"
+            @ondragover:preventDefault @ondrop="() => Dropped.InvokeAsync(folder)" @ondrop:preventDefault>@name</a>;
 }

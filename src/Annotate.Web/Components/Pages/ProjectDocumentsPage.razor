@@ -18,7 +18,7 @@ else if (project is not null && listing is not null)
         Archived="@project.Archived" Current="documents" PlanCount="@project.PlanCount" Changed="Load">
         <DocumentList Listing="listing" Tab="tab" Page="pageNumber" Filter="@filter" FilterChanged="SelectFilter" TabSelected="SelectTab" PageSelected="SelectPage"
             ProjectId="@Id" Folders="FolderPaths.Children(folders, Folder)" Trail="FolderPaths.Trail(folders, Folder)" FolderRequested="Open"
-            DocumentRequested="OpenDocument" />
+            DocumentRequested="OpenDocument" Dropped="Drop" />
         @if (error is not null && request is null && documentRequest is null)
         {
             <p class="alert" role="alert" data-folder-error>@error</p>
@@ -171,12 +171,17 @@ else if (project is not null && listing is not null)
         documentRequest = next;
     }
 
-    private async Task MoveDocument(string target)
+    private Task MoveDocument(string target) => Drop(new CardDrop(target, DocumentId: documentRequest!.DocumentId));
+
+    private async Task Drop(CardDrop drop)
     {
-        FolderChange outcome = await FolderCatalog.MoveDocumentAsync(new DocumentId(documentRequest!.DocumentId), FolderPaths.Id(target), CancellationToken.None);
+        FolderId? target = FolderPaths.Id(drop.Target);
+        FolderChange outcome = drop.Folder is { } folder
+            ? await FolderCatalog.MoveAsync(folder.FolderId, target, CancellationToken.None)
+            : await FolderCatalog.MoveDocumentAsync(new DocumentId(drop.DocumentId!), target, CancellationToken.None);
         if (outcome is not FolderChange.Refused)
         {
-            Toast.Show("Moved to " + FolderPaths.Label(folders, target) + ".");
+            Toast.Show("Moved to " + FolderPaths.Label(folders, drop.Target) + ".");
         }
 
         await Finish(outcome);

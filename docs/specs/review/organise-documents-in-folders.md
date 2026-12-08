@@ -19,6 +19,7 @@ sources:
 - Keep the count beside the Documents tab for the whole project.
 - Create a folder in the folder on screen with New folder, a secondary button in the controls line. Rename, move, and delete a folder from the More actions menu on its card. Move a document from the More actions menu in the document page header or on its card in the list.
 - Offer Move, Archive or Restore, and Delete on each document card's More actions menu, with the same confirmations as the document page. The move picker opens on the folder the document sits in.
+- Move a document or folder card by dragging it onto a folder card, or onto a step of the trail that is not the folder on screen. Mark the target while a card is over it. A refused drop says why under the list. Keep the Move menus for keyboard and touch.
 - Refuse an empty folder name, a name longer than 100 characters, a name with `/`, and a name already used by a sibling folder, ignoring case.
 - Keep one folder when two requests add the same sibling name at once; the later one files into the folder the first added.
 - Delete a folder with its contents, or a document, completely or not at all.
@@ -37,6 +38,7 @@ sources:
 - Delete an archived document because its folder was deleted.
 - Move a document because a later revision named another `folder`.
 - Move a folder's contents into the folder being deleted or a folder inside it.
+- Move a folder dropped on its own card, or follow a dropped card's link.
 
 ## Flow
 
@@ -46,4 +48,4 @@ Delete on a folder card → empty: gone → not empty: dialog → move contents 
 
 ## Verification
 
-Create Audits and Audits/2026, move a document into 2026 from its page, open 2026 from the document page breadcrumb, open 2026 from its card and see the document, then open Audits from the trail and use back to return. Try to move Audits under 2026 and see it refused. Delete an empty folder and see no dialog. Delete a folder with a document and choose delete contents: the document and its reviews are gone. Archive a document in a folder and find it under Archived. Move and archive a document from its card in the list. `tests/Annotate.Plans.Tests/FolderTests.cs`, `tests/Annotate.Web.Tests/ProjectDocumentFolderTests.cs`, and `tests/Annotate.E2E.Tests/DocumentFolderTests.cs` cover these.
+Create Audits and Audits/2026, move a document into 2026 from its page, open 2026 from the document page breadcrumb, open 2026 from its card and see the document, then open Audits from the trail and use back to return. Try to move Audits under 2026 and see it refused. Delete an empty folder and see no dialog. Delete a folder with a document and choose delete contents: the document and its reviews are gone. Archive a document in a folder and find it under Archived. Move and archive a document from its card in the list. Drag a document onto a folder card, then from inside that folder onto the Documents step of the trail. `tests/Annotate.Plans.Tests/FolderTests.cs`, `tests/Annotate.Web.Tests/ProjectDocumentFolderTests.cs`, and `tests/Annotate.E2E.Tests/DocumentFolderTests.cs` cover these.

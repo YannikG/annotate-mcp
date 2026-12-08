@@ -1,6 +1,6 @@
 @if (InFolderView && Trail.Count > 0)
 {
-    <FolderTrail ProjectId="@ProjectId" Trail="Trail" />
+    <FolderTrail ProjectId="@ProjectId" Trail="Trail" DropTarget="@over" Hovered="step => Hover(step.Folder, step.Entered)" Dropped="Drop" />
 }
 <div class="list-controls" data-list-controls>
     <FilterChips Items="Chips" Selected="@Key(Tab)" SelectedChanged="Choose" />
@@ -18,16 +18,18 @@
 }
 else
 {
-    <ul class="stack plan-list" data-document-list>
+    <ul class="stack plan-list" data-document-list data-dragging="@(Dragging ? "true" : null)">
         @foreach (FolderSummary folder in ShownFolders)
         {
-            <FolderCard @key="folder.FolderId.Value" ProjectId="@ProjectId" Folder="folder" Requested="FolderRequested" />
+            <FolderCard @key="folder.FolderId.Value" ProjectId="@ProjectId" Folder="folder" Requested="FolderRequested"
+                DropTarget="@(over == folder.FolderId.Value)" Dragged="() => draggedFolder = folder" DragEnded="EndDrag"
+                Hovered="entered => Hover(folder.FolderId.Value, entered)" Dropped="() => Drop(folder.FolderId.Value)" />
         }
         @foreach (ProjectDocumentRow row in Listing.Rows)
         {
             <DocumentListItem @key="row.DocumentId" DocumentId="@row.DocumentId" Title="@row.Title" RevisionNumber="@row.RevisionNumber"
                 UpdatedAt="@row.UpdatedAt" ReviewOpen="@row.ReviewOpen" ReadOnly="@row.ReadOnly" Archived="@row.Archived"
-                Requested="DocumentRequested" />
+                Requested="DocumentRequested" Dragged="() => draggedDocument = row.DocumentId" DragEnded="EndDrag" />
         }
     </ul>
 }
@@ -66,6 +68,16 @@ else
     [Parameter] public EventCallback<FolderRequest> FolderRequested { get; set; }
     [Parameter] public EventCallback<DocumentRequest> DocumentRequested { get; set; }
 
+    /// <summary>A document or folder card dropped on a folder card or a trail step.</summary>
+    [Parameter] public EventCallback<CardDrop> Dropped { get; set; }
+
+    // One card is dragged at a time; over is the folder card or trail step it is over.
+    private string? draggedDocument;
+    private FolderSummary? draggedFolder;
+    private string? over;
+
+    private bool Dragging => draggedDocument is not null || draggedFolder is not null;
+
     // Archived lists the whole project without folders.
     private bool InFolderView => Tab != ProjectDocumentTab.Archived;
 
@@ -100,6 +112,37 @@ else
     private Task Choose(string key) => TabSelected.InvokeAsync(Filters.First(filter => filter.Key == key).Tab);
 
     private Task NewFolder() => FolderRequested.InvokeAsync(new FolderRequest(FolderAction.Create, null));
+
+    private void Hover(string folder, bool entered)
+    {
+        if (entered && Dragging && draggedFolder?.FolderId.Value != folder)
+        {
+            over = folder;
+        }
+        else if (!entered && over == folder)
+        {
+            over = null;
+        }
+    }
+
+    private async Task Drop(string folder)
+    {
+        CardDrop? drop = draggedFolder is { } moved
+            ? (moved.FolderId.Value == folder ? null : new CardDrop(folder, Folder: moved))
+            : draggedDocument is { } document ? new CardDrop(folder, DocumentId: document) : null;
+        EndDrag();
+        if (drop is not null)
+        {
+            await Dropped.InvokeAsync(drop);
+        }
+    }
+
+    private void EndDrag()
+    {
+        draggedDocument = null;
+        draggedFolder = null;
+        over = null;
+    }
 
     private Task Previous() => PageSelected.InvokeAsync(Page - 1);
 
