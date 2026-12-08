@@ -30,3 +30,12 @@ The project page shows the folder path under the name and two tabs, Plans and Do
 While a project, a plan, or a document is archived, the agent cannot add revisions to it and is told to ask you. Restore it, or let the agent start a new one.
 
 Documents can also sit in folders: see [Review a document](review-a-document.md#folders).
+
+## Search
+
+Press Cmd+K (Ctrl+K on Windows and Linux) on any page, or choose Search in the top navigation, to jump to a project, a plan, or a document.
+
+- Type a few letters of a name or title. The letters must appear in that order but need not touch: `qtrbud` finds Quarterly budget review. Case does not matter, and `übersicht` finds Übersicht.
+- Results are grouped as Projects, Plans, and Documents, up to five in each, best match first. A plan or document shows its project.
+- Arrow Down and Arrow Up move through the results, Enter opens the active one, and Escape closes the dialog.
+- Only names and titles are searched, not the text inside. Archived projects, plans, and documents, and everything in an archived project, are left out.

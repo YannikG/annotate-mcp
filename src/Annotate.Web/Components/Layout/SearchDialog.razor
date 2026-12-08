@@ -1,0 +1,127 @@
+@inject IGlobalSearch Search
+@inject NavigationManager Navigation
+
+<div data-search-dialog>
+    <Dialog LabelledBy="@titleId" Close="Close">
+        <h2 id="@titleId" class="visually-hidden">Search</h2>
+        <input @ref="input" type="text" class="search-input" data-search-input role="combobox" aria-label="Search projects, plans, and documents"
+               placeholder="Search projects, plans, and documents" autocomplete="off" spellcheck="false"
+               aria-expanded="@(flat.Count > 0 ? "true" : "false")" aria-controls="@listId" aria-autocomplete="list"
+               aria-activedescendant="@(flat.Count > 0 ? ResultId(active) : null)"
+               @oninput="OnInput" @onkeydown="OnKey" />
+        <div id="@listId" class="search-results" role="listbox" aria-label="Results" data-search-results>
+            @if (string.IsNullOrWhiteSpace(query))
+            {
+                <p class="search-note" data-search-hint>Type to search by name or title. Matches need not be next to each other.</p>
+            }
+            else if (settled && flat.Count == 0)
+            {
+                <p class="search-note" data-search-none>Nothing matches "@query".</p>
+            }
+            @foreach ((string label, IReadOnlyList<SearchHit> hits, int offset) in Groups())
+            {
+                if (hits.Count == 0)
+                {
+                    continue;
+                }
+
+                <div class="search-group" role="group" aria-labelledby="@GroupId(label)" data-search-group="@label.ToLowerInvariant()">
+                    <h3 id="@GroupId(label)" class="search-group-title">@label</h3>
+                    @for (int index = 0; index < hits.Count; index++)
+                    {
+                        int position = offset + index;
+                        SearchHit hit = hits[index];
+                        <a id="@ResultId(position)" class="search-result" href="@hit.Href" role="option" data-search-result
+                           aria-selected="@(position == active ? "true" : "false")" data-active="@(position == active ? "" : null)"
+                           @onclick="Close">
+                            <span class="search-result-title">@hit.Title</span>
+                            @if (hit.ProjectName is not null)
+                            {
+                                <span class="search-result-project" data-search-project>@hit.ProjectName</span>
+                            }
+                        </a>
+                    }
+                </div>
+            }
+        </div>
+    </Dialog>
+</div>
+
+@code {
+    private readonly string titleId = "search-title-" + Guid.NewGuid().ToString("N");
+    private readonly string listId = "search-list-" + Guid.NewGuid().ToString("N");
+    private ElementReference input;
+    private SearchResults results = SearchResults.Empty;
+    private List<SearchHit> flat = [];
+    private string query = "";
+    private bool settled;
+    private int active;
+
+    // Typing fires a query per key; only the newest query may replace the results.
+    private int searches;
+
+    [Parameter] public EventCallback Closed { get; set; }
+
+    private Task Close() => Closed.InvokeAsync();
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            await input.FocusAsync();
+        }
+    }
+
+    private async Task OnInput(ChangeEventArgs change)
+    {
+        query = change.Value?.ToString() ?? "";
+        int search = ++searches;
+        if (string.IsNullOrWhiteSpace(query))
+        {
+            Show(SearchResults.Empty, settled: false);
+            return;
+        }
+
+        SearchResults found = await Search.SearchAsync(query, CancellationToken.None);
+        if (search == searches)
+        {
+            Show(found, settled: true);
+        }
+    }
+
+    private void Show(SearchResults next, bool settled)
+    {
+        results = next;
+        flat = [.. next.Projects, .. next.Plans, .. next.Documents];
+        this.settled = settled;
+        active = 0;
+    }
+
+    private async Task OnKey(KeyboardEventArgs args)
+    {
+        switch (args.Key)
+        {
+            case "ArrowDown" when flat.Count > 0:
+                active = (active + 1) % flat.Count;
+                break;
+            case "ArrowUp" when flat.Count > 0:
+                active = (active - 1 + flat.Count) % flat.Count;
+                break;
+            case "Enter" when flat.Count > 0:
+                Navigation.NavigateTo(flat[active].Href);
+                await Close();
+                break;
+        }
+    }
+
+    private IEnumerable<(string Label, IReadOnlyList<SearchHit> Hits, int Offset)> Groups()
+    {
+        yield return ("Projects", results.Projects, 0);
+        yield return ("Plans", results.Plans, results.Projects.Count);
+        yield return ("Documents", results.Documents, results.Projects.Count + results.Plans.Count);
+    }
+
+    private string ResultId(int position) => $"{listId}-{position}";
+
+    private string GroupId(string label) => $"{listId}-{label}";
+}

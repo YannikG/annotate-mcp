@@ -75,7 +75,7 @@ public sealed class ShellTests
         Assert.Equal("d delete, r replace, s insert, c comment", layout.Find("footer").TextContent.Trim());
         Assert.Contains("light", layout.Find(".shell").ClassName);
         context.JSInterop.SetupVoid("annotateTheme.setDark", _ => true);
-        layout.Find("header button").Click();
+        layout.Find("header button[aria-label='Dark']").Click();
         Assert.Contains("dark", layout.Find(".shell").ClassName);
     }
 
@@ -98,7 +98,7 @@ public sealed class ShellTests
         context.JSInterop.SetupVoid("annotateTheme.setDark", _ => true);
         IRenderedComponent<MainLayout> layout = context.Render<MainLayout>();
 
-        layout.Find("header button").Click();
+        layout.Find("header button[aria-label='Dark']").Click();
 
         Assert.Contains("dark", layout.Find(".shell").ClassName);
         var invocation = context.JSInterop.VerifyInvoke("annotateTheme.setDark");
