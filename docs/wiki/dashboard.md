@@ -21,7 +21,7 @@ A project groups plans and documents by the working directory the agent sent (`c
 
 The project page shows the folder path under the name and two tabs, Plans and Documents, each with the number of items that are not archived.
 
-- Status chips filter the list. Plans: All, Review open, Changes requested, Approved, Archived. Documents: All, Review open, Read-only, Archived.
+- Status chips filter the list. Plans: Review open (chosen when the page opens), All, Changes requested, Approved, Archived. All never includes archived plans or documents. Documents: All, Review open, Read-only, Archived.
 - Filter by title narrows the list.
 - A plan shows once, by the review of its newest revision. Lists show 20 items a page.
 - Edit renames the project. The display name changes; the folder path does not.

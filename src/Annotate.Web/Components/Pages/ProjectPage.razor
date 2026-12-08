@@ -28,7 +28,7 @@ else if (model is not null)
 
     private bool missing;
 
-    private ProjectPlanTab tab = ProjectPlanTab.All;
+    private ProjectPlanTab tab = ProjectPlanTab.Pending;
 
     private int pageNumber = 1;
 
@@ -47,7 +47,7 @@ else if (model is not null)
         }
 
         loadedId = Id;
-        tab = ProjectPlanTab.All;
+        tab = ProjectPlanTab.Pending;
         pageNumber = 1;
         filter = "";
         await Load();
