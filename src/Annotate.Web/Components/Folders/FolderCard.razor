@@ -1,4 +1,6 @@
-<li class="plan-card folder-card" data-folder-card data-folder-id="@Folder.FolderId.Value">
+<li class="plan-card folder-card" data-folder-card data-folder-id="@Folder.FolderId.Value" data-drop-target="@(DropTarget ? "true" : null)"
+    @ondragstart="Dragged" @ondragend="DragEnded" @ondragenter="() => Hovered.InvokeAsync(true)" @ondragleave="() => Hovered.InvokeAsync(false)"
+    @ondragover:preventDefault @ondrop="Dropped" @ondrop:preventDefault>
     <div class="card-heading">
         <a class="card-title folder-title" href="@FolderPaths.Href(ProjectId, Folder.FolderId.Value)">
             <svg class="folder-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h4.6l2 2h8.4A1.5 1.5 0 0 1 21 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"></path></svg>
@@ -19,6 +21,15 @@
     [Parameter, EditorRequired] public string ProjectId { get; set; } = "";
     [Parameter, EditorRequired] public FolderSummary Folder { get; set; } = default!;
     [Parameter] public EventCallback<FolderRequest> Requested { get; set; }
+
+    /// <summary>Marks the card while a dragged card is over it.</summary>
+    [Parameter] public bool DropTarget { get; set; }
+    [Parameter] public EventCallback Dragged { get; set; }
+    [Parameter] public EventCallback DragEnded { get; set; }
+
+    /// <summary>True when a drag enters the card, false when it leaves.</summary>
+    [Parameter] public EventCallback<bool> Hovered { get; set; }
+    [Parameter] public EventCallback Dropped { get; set; }
 
     private Task Choose(string key) => Requested.InvokeAsync(new FolderRequest(
         key switch

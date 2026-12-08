@@ -107,6 +107,41 @@ public sealed class DocumentFolderTests(AnnotateSite site)
         await Expect(card).ToBeVisibleAsync();
     }
 
+    [Fact]
+    public async Task ACardDraggedOntoAFolderOrATrailStepMovesThere()
+    {
+        Submitted document = await site.Mcp.SubmitDocumentAsync("# Dragged notes\n\nDrop me in a folder.\n", "Dragged notes");
+        IPage documentPage = await site.OpenAsync("/documents/" + document.OwnerId);
+        string project = (await documentPage.Locator("[data-page-header] .breadcrumb a").Nth(1).GetAttributeAsync("href"))!;
+
+        IPage library = await site.OpenAsync(project + "/documents");
+        await CreateFolderAsync(library, "Dropbox");
+        ILocator card = library.Locator("[data-document-card]", new() { HasText = "Dragged notes" });
+        ILocator folder = library.Locator("[data-folder-card]", new() { HasText = "Dropbox" });
+
+        await DragAsync(library, card, folder);
+        await Expect(library.Locator("[data-toast]")).ToHaveTextAsync("Moved to Documents / Dropbox.");
+        await Expect(card).ToHaveCountAsync(0);
+        await Expect(library).ToHaveURLAsync(new Regex(@"/documents$"));
+
+        await OpenFolderAsync(library, "Dropbox");
+        await DragAsync(library, card, library.Locator("[data-folder-trail] a", new() { HasText = "Documents" }));
+        await Expect(card).ToHaveCountAsync(0);
+        await library.Locator("[data-folder-trail] a", new() { HasText = "Documents" }).ClickAsync();
+        await Expect(card).ToBeVisibleAsync();
+    }
+
+    // A person's drag moves the pointer over the target; one jump fires no dragover, so the drop would not happen.
+    private static async Task DragAsync(IPage page, ILocator source, ILocator target)
+    {
+        await source.HoverAsync();
+        await page.Mouse.DownAsync();
+        LocatorBoundingBoxResult box = (await target.BoundingBoxAsync())!;
+        await page.Mouse.MoveAsync(box.X + box.Width / 2, box.Y + box.Height / 2, new() { Steps = 10 });
+        await page.Mouse.MoveAsync(box.X + box.Width / 2 + 4, box.Y + box.Height / 2, new() { Steps = 2 });
+        await page.Mouse.UpAsync();
+    }
+
     private static async Task CreateFolderAsync(IPage page, string name)
     {
         await page.Locator("[data-new-folder]").ClickAsync();

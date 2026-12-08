@@ -1,6 +1,6 @@
 @using System.Globalization
 
-<li class="plan-card" data-document-card>
+<li class="plan-card" data-document-card @ondragstart="Dragged" @ondragend="DragEnded">
     <div class="card-heading">
         <a class="card-title" href="/documents/@DocumentId">@Title</a>
         @if (ReviewOpen || ReadOnly || Archived)
@@ -26,6 +26,8 @@
     [Parameter] public bool ReadOnly { get; set; }
     [Parameter] public bool Archived { get; set; }
     [Parameter] public EventCallback<DocumentRequest> Requested { get; set; }
+    [Parameter] public EventCallback Dragged { get; set; }
+    [Parameter] public EventCallback DragEnded { get; set; }
 
     private MenuItem[] Items =>
     [
