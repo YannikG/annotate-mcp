@@ -16,6 +16,9 @@ internal sealed class FakeDocuments : IDocuments
 
     public List<string> Deleted { get; } = [];
 
+    /// <summary>The revisions a delete reports as gone, so the caller removes their reviews.</summary>
+    public IReadOnlyList<string> DeletedRevisions { get; set; } = [];
+
     public Task<DocumentSubmitOutcome> SubmitAsync(SubmitDocument request, CancellationToken cancellationToken) =>
         throw new NotImplementedException();
 
@@ -40,7 +43,7 @@ internal sealed class FakeDocuments : IDocuments
     public Task<DocumentChange> DeleteAsync(DocumentId id, CancellationToken cancellationToken)
     {
         Deleted.Add(id.Value);
-        return Task.FromResult<DocumentChange>(new DocumentChange.Done([]));
+        return Task.FromResult<DocumentChange>(new DocumentChange.Done(DeletedRevisions));
     }
 
     public Task<DocumentChange> SetReadOnlyAsync(DocumentId id, bool makeReadOnly, CancellationToken cancellationToken) =>

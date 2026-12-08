@@ -26,7 +26,8 @@ else
         @foreach (ProjectDocumentRow row in Listing.Rows)
         {
             <DocumentListItem @key="row.DocumentId" DocumentId="@row.DocumentId" Title="@row.Title" RevisionNumber="@row.RevisionNumber"
-                UpdatedAt="@row.UpdatedAt" ReviewOpen="@row.ReviewOpen" ReadOnly="@row.ReadOnly" Archived="@row.Archived" />
+                UpdatedAt="@row.UpdatedAt" ReviewOpen="@row.ReviewOpen" ReadOnly="@row.ReadOnly" Archived="@row.Archived"
+                Requested="DocumentRequested" />
         }
     </ul>
 }
@@ -63,6 +64,7 @@ else
     /// <summary>The folders from the top down to the folder on screen; empty at the top of the library.</summary>
     [Parameter] public IReadOnlyList<FolderSummary> Trail { get; set; } = [];
     [Parameter] public EventCallback<FolderRequest> FolderRequested { get; set; }
+    [Parameter] public EventCallback<DocumentRequest> DocumentRequested { get; set; }
 
     // Archived lists the whole project without folders.
     private bool InFolderView => Tab != ProjectDocumentTab.Archived;

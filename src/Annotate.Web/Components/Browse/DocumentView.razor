@@ -23,25 +23,12 @@
         <p class="alert" role="alert">@Model.Error</p>
     }
 </div>
-@if (mode == Mode.Archive)
+@if (mode is DocumentAction action)
 {
-    <ConfirmDialog Title="Archive this document?" Body="You can restore it later. It leaves the active document list until then."
-        ConfirmLabel="Archive" Error="@Model.Error" Confirm="Archive" Cancel="Close" />
-}
-else if (mode == Mode.Restore)
-{
-    <ConfirmDialog Title="Restore this document?" Body="It returns to the active document list."
-        ConfirmLabel="Restore" Error="@Model.Error" Confirm="Restore" Cancel="Close" />
-}
-else if (mode == Mode.Delete)
-{
-    <ConfirmDialog Title="Delete this document permanently?" Body="This cannot be undone. The document and its reviews are removed."
-        ConfirmLabel="Delete permanently" ConfirmVariant="ButtonVariant.Destructive" Error="@Model.Error" Confirm="Delete" Cancel="Close" />
+    <DocumentConfirmDialog Action="action" Error="@Model.Error" Confirm="() => Confirmed(action)" Cancel="Close" />
 }
 
 @code {
-    private enum Mode { None, Archive, Restore, Delete }
-
     [Parameter, EditorRequired] public DocumentViewModel Model { get; set; } = default!;
     [Parameter] public EventCallback Archive { get; set; }
     [Parameter] public EventCallback Restore { get; set; }
@@ -53,16 +40,16 @@ else if (mode == Mode.Delete)
     [Parameter] public EventCallback DownloadMarkdown { get; set; }
     [Parameter] public EventCallback<string> RevisionChanged { get; set; }
 
-    private Mode mode;
+    private DocumentAction? mode;
 
     private bool? wasArchived;
 
     protected override void OnParametersSet()
     {
-        if ((wasArchived == false && Model.Archived && mode == Mode.Archive)
-            || (wasArchived == true && !Model.Archived && mode == Mode.Restore))
+        if ((wasArchived == false && Model.Archived && mode == DocumentAction.Archive)
+            || (wasArchived == true && !Model.Archived && mode == DocumentAction.Restore))
         {
-            mode = Mode.None;
+            mode = null;
         }
 
         wasArchived = Model.Archived;
@@ -84,10 +71,10 @@ else if (mode == Mode.Delete)
     {
         mode = key switch
         {
-            "archive" => Mode.Archive,
-            "restore" => Mode.Restore,
-            "delete" => Mode.Delete,
-            _ => Mode.None,
+            "archive" => DocumentAction.Archive,
+            "restore" => DocumentAction.Restore,
+            "delete" => DocumentAction.Delete,
+            _ => null,
         };
         return key switch
         {
@@ -100,5 +87,12 @@ else if (mode == Mode.Delete)
         };
     }
 
-    private void Close() => mode = Mode.None;
+    private Task Confirmed(DocumentAction action) => action switch
+    {
+        DocumentAction.Archive => Archive.InvokeAsync(),
+        DocumentAction.Restore => Restore.InvokeAsync(),
+        _ => Delete.InvokeAsync(),
+    };
+
+    private void Close() => mode = null;
 }

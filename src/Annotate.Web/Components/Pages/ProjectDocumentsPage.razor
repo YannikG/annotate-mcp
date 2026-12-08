@@ -3,6 +3,8 @@
 @inject IProjectDocumentPages Pages
 @inject IFolders FolderCatalog
 @inject IReviews Reviews
+@inject IDocuments Documents
+@inject IToast Toast
 
 <PageTitle>@(project?.DisplayName ?? "Documents") · Annotate</PageTitle>
 
@@ -15,8 +17,9 @@ else if (project is not null && listing is not null)
     <ProjectBrowse ProjectId="@Id" DisplayName="@project.DisplayName" FolderPath="@project.FolderPath"
         Archived="@project.Archived" Current="documents" PlanCount="@project.PlanCount" Changed="Load">
         <DocumentList Listing="listing" Tab="tab" Page="pageNumber" Filter="@filter" FilterChanged="SelectFilter" TabSelected="SelectTab" PageSelected="SelectPage"
-            ProjectId="@Id" Folders="FolderPaths.Children(folders, Folder)" Trail="FolderPaths.Trail(folders, Folder)" FolderRequested="Open" />
-        @if (error is not null && request is null)
+            ProjectId="@Id" Folders="FolderPaths.Children(folders, Folder)" Trail="FolderPaths.Trail(folders, Folder)" FolderRequested="Open"
+            DocumentRequested="OpenDocument" />
+        @if (error is not null && request is null && documentRequest is null)
         {
             <p class="alert" role="alert" data-folder-error>@error</p>
         }
@@ -35,6 +38,16 @@ else if (project is not null && listing is not null)
             case { Action: FolderAction.Delete, Folder: FolderSummary deleted }:
                 <FolderDeleteDialog Name="@deleted.Name" Options="FolderPaths.Options(folders, deleted.FolderId.Value)"
                     Value="@(deleted.ParentId?.Value ?? FolderPaths.Top)" Error="@error" Confirm="Delete" Cancel="Close" />
+                break;
+        }
+        @switch (documentRequest)
+        {
+            case { Action: DocumentAction.Move } moving:
+                <FolderPickerDialog Title="@($"Move “{moving.Title}”")" Options="FolderPaths.Options(folders)" Value="@documentFolder"
+                    Error="@error" Confirm="MoveDocument" Cancel="Close" />
+                break;
+            case DocumentRequest changing:
+                <DocumentConfirmDialog Action="changing.Action" Title="@changing.Title" Error="@error" Confirm="ChangeDocument" Cancel="Close" />
                 break;
         }
     </ProjectBrowse>
@@ -57,6 +70,10 @@ else if (project is not null && listing is not null)
     private int pageNumber = 1;
     private string filter = "";
     private FolderRequest? request;
+    private DocumentRequest? documentRequest;
+
+    // Where the document being moved sits now; the picker opens on it.
+    private string documentFolder = FolderPaths.Top;
     private string? error;
 
     // Typing fires a load per key; only the newest load may replace the list.
@@ -74,6 +91,7 @@ else if (project is not null && listing is not null)
         pageNumber = 1;
         filter = "";
         request = null;
+        documentRequest = null;
         error = null;
         await Load();
     }
@@ -141,6 +159,53 @@ else if (project is not null && listing is not null)
     private async Task Delete(FolderDeletion deletion) =>
         await Finish(await FolderCatalog.DeleteAsync(request!.Folder!.FolderId, deletion, CancellationToken.None));
 
+    private async Task OpenDocument(DocumentRequest next)
+    {
+        error = null;
+        if (next.Action == DocumentAction.Move)
+        {
+            DocumentDetail? document = await Documents.DocumentAsync(new DocumentId(next.DocumentId), CancellationToken.None);
+            documentFolder = document?.FolderId?.Value ?? FolderPaths.Top;
+        }
+
+        documentRequest = next;
+    }
+
+    private async Task MoveDocument(string target)
+    {
+        FolderChange outcome = await FolderCatalog.MoveDocumentAsync(new DocumentId(documentRequest!.DocumentId), FolderPaths.Id(target), CancellationToken.None);
+        if (outcome is not FolderChange.Refused)
+        {
+            Toast.Show("Moved to " + FolderPaths.Label(folders, target) + ".");
+        }
+
+        await Finish(outcome);
+    }
+
+    private async Task ChangeDocument()
+    {
+        DocumentId id = new(documentRequest!.DocumentId);
+        DocumentChange outcome = documentRequest.Action switch
+        {
+            DocumentAction.Archive => await Documents.ArchiveAsync(id, CancellationToken.None),
+            DocumentAction.Restore => await Documents.RestoreAsync(id, CancellationToken.None),
+            _ => await Documents.DeleteAsync(id, CancellationToken.None),
+        };
+        if (outcome is DocumentChange.Refused refused)
+        {
+            error = refused.Error;
+            return;
+        }
+
+        if (outcome is DocumentChange.Done { RevisionIds.Count: > 0 } done)
+        {
+            await Reviews.RemoveRevisionsAsync(done.RevisionIds, CancellationToken.None);
+        }
+
+        documentRequest = null;
+        await Load();
+    }
+
     private async Task Finish(FolderChange outcome)
     {
         if (outcome is FolderChange.Refused refused)
@@ -155,6 +220,7 @@ else if (project is not null && listing is not null)
         }
 
         request = null;
+        documentRequest = null;
         error = null;
         await Load();
     }
@@ -162,6 +228,7 @@ else if (project is not null && listing is not null)
     private void Close()
     {
         request = null;
+        documentRequest = null;
         error = null;
     }
 
@@ -181,6 +248,14 @@ else if (project is not null && listing is not null)
         }
 
         ProjectDocumentListing next = await Pages.PageAsync(found.ProjectId, tab, pageNumber, filter, Folder, CancellationToken.None);
+
+        // Moving, archiving, or deleting the last document on the last page empties it; show the page before.
+        if (next.Rows.Count == 0 && pageNumber > 1)
+        {
+            pageNumber--;
+            next = await Pages.PageAsync(found.ProjectId, tab, pageNumber, filter, Folder, CancellationToken.None);
+        }
+
         if (load != loads)
         {
             return;
