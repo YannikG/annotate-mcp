@@ -44,6 +44,11 @@
     overflow-wrap: anywhere;
 }
 
+/* An open <Select> list hangs below the dialog instead of being clipped by it. */
+.dialog:has(.select-list) {
+    overflow: visible;
+}
+
 .dialog h2 {
     margin: 0;
     font-size: var(--text-lg);
