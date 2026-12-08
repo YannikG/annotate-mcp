@@ -24,6 +24,7 @@ pages = {
     "docs/wiki/compare-revisions.md": "Compare-revisions",
     "docs/wiki/export.md": "Export",
     "docs/wiki/dashboard.md": "Dashboard",
+    "docs/wiki/search.md": "Search",
     "docs/wiki/agent-skills.md": "Agent-skills",
     "docs/wiki/mcp-tools.md": "MCP-tools",
     "docs/wiki/troubleshooting.md": "Troubleshooting",
@@ -52,6 +53,7 @@ sidebar = """\
 * [Compare revisions](Compare-revisions)
 * [Export](Export)
 * [Dashboard and projects](Dashboard)
+* [Search](Search)
 * [Agent skills](Agent-skills)
 * [MCP tools](MCP-tools)
 * [Troubleshooting](Troubleshooting)
