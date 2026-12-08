@@ -2,7 +2,7 @@
 
 ## `docker pull` says `denied` or `not found`
 
-No release has been tagged yet, so there is no published image. [Build from source](../development/README.md#build-from-source) instead.
+The tag you asked for does not exist. Pick one from the [releases page](https://github.com/YannikG/annotate-mcp/releases), use `latest`, or [build from source](../development/README.md#build-from-source).
 
 ## Port 24173 is already in use
 

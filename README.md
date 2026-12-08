@@ -15,7 +15,7 @@ docker run -d --name annotate --restart unless-stopped --read-only --tmpfs /tmp 
   ghcr.io/yannikg/annotate-mcp:latest
 ```
 
-The site is at http://127.0.0.1:24173 and MCP at http://127.0.0.1:24173/mcp. The data lives on the `annotate-data` volume. If `docker pull` fails with `denied` or `not found`, no release has been tagged yet; [build from source](docs/development/README.md#build-from-source) instead. Compose, versions, updates, and story hosts are in the [installation guide](docs/installation/README.md).
+The site is at http://127.0.0.1:24173 and MCP at http://127.0.0.1:24173/mcp. The data lives on the `annotate-data` volume. If `docker pull` fails with `not found`, check the tag against the [releases](https://github.com/YannikG/annotate-mcp/releases), or [build from source](docs/development/README.md#build-from-source). Compose, versions, updates, and story hosts are in the [installation guide](docs/installation/README.md).
 
 ## Connect an agent
 
