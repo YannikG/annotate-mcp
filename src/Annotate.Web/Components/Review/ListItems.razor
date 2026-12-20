@@ -5,23 +5,23 @@
         {
             <input type="checkbox" checked="@done" disabled />
         }
-        <InlineView Source="@Source" Inlines="item.Inlines" Ordinal="Ordinal" />
+        <InlineView Inlines="item.Inlines" Ordinal="Ordinal" />
         @if (item.Items.Count > 0)
         {
             @if (ListMarkers.Ordered(item.Items))
             {
-                <ol><ListItems Source="@Source" Items="item.Items" Ordinal="Ordinal" /></ol>
+                <ol><ListItems Items="item.Items" Ordinal="Ordinal" /></ol>
             }
             else
             {
-                <ul><ListItems Source="@Source" Items="item.Items" Ordinal="Ordinal" /></ul>
+                <ul><ListItems Items="item.Items" Ordinal="Ordinal" /></ul>
             }
         }
     </li>
 }
 
 @code {
-    [Parameter, EditorRequired]
+    [CascadingParameter(Name = "Source")]
     public string Source { get; set; } = "";
 
     [Parameter, EditorRequired]

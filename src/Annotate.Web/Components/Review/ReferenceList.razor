@@ -10,7 +10,7 @@
                 int ordinal = OrdinalOf(entry.Start);
                 <li class="reference" id="@(entry.Number is int number ? NumberAnchors.Reference(number) : null)" data-reference="@entry.Key">
                     <NumberMark Ordinal="ordinal" Start="entry.Start" End="entry.TextStart"><span class="reference-label" data-reference-label data-annotation-extra>@(entry.Number is int shown ? $"[{shown}]" : "Not cited")</span></NumberMark>
-                    <span class="reference-text"><span data-block-index="@ordinal" data-seg-start="@entry.Start" data-seg-end="@entry.TextStart"><AnnotationText Source="@Source" Ordinal="ordinal" Start="entry.Start" End="entry.TextStart" Hidden="true" /></span><InlineView Source="@Source" Inlines="entry.Inlines" Ordinal="ordinal" /></span>
+                    <span class="reference-text"><span data-block-index="@ordinal" data-seg-start="@entry.Start" data-seg-end="@entry.TextStart"><AnnotationText Ordinal="ordinal" Start="entry.Start" End="entry.TextStart" Hidden="true" /></span><InlineView Inlines="entry.Inlines" Ordinal="ordinal" /></span>
                 </li>
             }
         </ol>
@@ -18,7 +18,7 @@
 }
 
 @code {
-    [Parameter, EditorRequired]
+    [CascadingParameter(Name = "Source")]
     public string Source { get; set; } = "";
 
     [Parameter, EditorRequired]

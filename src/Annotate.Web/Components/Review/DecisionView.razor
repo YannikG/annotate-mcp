@@ -5,13 +5,13 @@
             <span class="kind">Decision</span>
             <Badge>@(decision.Kind == DecisionKind.Choice ? "Choice" : "Written answer")</Badge>
         </div>
-        <p class="decision-question" data-decision-question><span @attributes="Attributes(question)"><AnnotationText Source="@Source" Ordinal="Ordinal" Start="question.Start" End="@(question.Start + question.Text.Length)" /></span></p>
+        <p class="decision-question" data-decision-question><span @attributes="Attributes(question)"><AnnotationText Ordinal="Ordinal" Start="question.Start" End="@(question.Start + question.Text.Length)" /></span></p>
         @if (decision.Kind == DecisionKind.Choice)
         {
             <ul class="decision-options">
                 @foreach (Segment option in options)
                 {
-                    <li data-decision-option><span @attributes="Attributes(option)"><AnnotationText Source="@Source" Ordinal="Ordinal" Start="option.Start" End="@(option.Start + option.Text.Length)" /></span></li>
+                    <li data-decision-option><span @attributes="Attributes(option)"><AnnotationText Ordinal="Ordinal" Start="option.Start" End="@(option.Start + option.Text.Length)" /></span></li>
                 }
                 <li data-decision-option>Other</li>
             </ul>
@@ -34,7 +34,7 @@
 }
 
 @code {
-    [Parameter, EditorRequired] public string Source { get; set; } = "";
+    [CascadingParameter(Name = "Source")] public string Source { get; set; } = "";
     [Parameter, EditorRequired] public CodeBlock Fence { get; set; } = default!;
     [Parameter, EditorRequired] public int Ordinal { get; set; }
     [CascadingParameter] public IReadOnlyList<DecisionPrompt>? Decisions { get; set; }
