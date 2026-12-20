@@ -1,7 +1,7 @@
 @if (Block is HeadingBlock heading)
 {
     <HeadingView Level="heading.Level" Ordinal="Ordinal" ReviewId="@ReviewId" BlockKey="@BlockKey">
-        <InlineView Source="@Source" Inlines="heading.Inlines" Ordinal="Ordinal" />
+        <InlineView Inlines="heading.Inlines" Ordinal="Ordinal" />
     </HeadingView>
 }
 else if (Block is ParagraphBlock definitions && Links?.Numbers.Defines(definitions.Start) == true)
@@ -10,21 +10,21 @@ else if (Block is ParagraphBlock definitions && Links?.Numbers.Defines(definitio
 }
 else if (Block is ParagraphBlock captioned && Links?.Numbers.CaptionAt(captioned.Start) is Caption caption)
 {
-    <CaptionView Source="@Source" Caption="caption" Ordinal="Ordinal" />
+    <CaptionView Caption="caption" Ordinal="Ordinal" />
 }
 else if (Block is ParagraphBlock paragraph)
 {
-    <p id="@FigureId(paragraph)"><InlineView Source="@Source" Inlines="paragraph.Inlines" Ordinal="Ordinal" /></p>
+    <p id="@FigureId(paragraph)"><InlineView Inlines="paragraph.Inlines" Ordinal="Ordinal" /></p>
 }
 else if (Block is ListBlock list)
 {
     @if (ListMarkers.Ordered(list.Items))
     {
-        <ol><ListItems Source="@Source" Items="list.Items" Ordinal="Ordinal" /></ol>
+        <ol><ListItems Items="list.Items" Ordinal="Ordinal" /></ol>
     }
     else
     {
-        <ul><ListItems Source="@Source" Items="list.Items" Ordinal="Ordinal" /></ul>
+        <ul><ListItems Items="list.Items" Ordinal="Ordinal" /></ul>
     }
 }
 else if (Block is CodeBlock mermaid && mermaid.Language.Equals("mermaid", StringComparison.OrdinalIgnoreCase))
@@ -37,7 +37,7 @@ else if (Block is CodeBlock mermaid && mermaid.Language.Equals("mermaid", String
         <p class="mermaid-error" data-mermaid-error hidden></p>
         <details class="mermaid-source">
             <summary>Mermaid source</summary>
-            <pre><code data-block-index="@Ordinal" data-seg-start="@mermaid.Start" data-seg-end="@mermaid.End"><AnnotationText Source="@Source" Ordinal="Ordinal" Start="mermaid.Start" End="mermaid.End" /></code></pre>
+            <pre><code data-block-index="@Ordinal" data-seg-start="@mermaid.Start" data-seg-end="@mermaid.End"><AnnotationText Ordinal="Ordinal" Start="mermaid.Start" End="mermaid.End" /></code></pre>
         </details>
         <pre class="visually-hidden" data-mermaid-body>@mermaid.Body</pre>
     </div>
@@ -45,22 +45,22 @@ else if (Block is CodeBlock mermaid && mermaid.Language.Equals("mermaid", String
 else if (Block is CodeBlock diff && (diff.Language.Equals("diff", StringComparison.OrdinalIgnoreCase)
     || diff.Language.Equals("patch", StringComparison.OrdinalIgnoreCase)))
 {
-    <DiffView Source="@Source" Fence="diff" Ordinal="Ordinal" />
+    <DiffView Fence="diff" Ordinal="Ordinal" />
 }
 else if (Block is CodeBlock decision && decision.Language.Equals("decision", StringComparison.OrdinalIgnoreCase))
 {
-    <DecisionView Source="@Source" Fence="decision" Ordinal="Ordinal" />
+    <DecisionView Fence="decision" Ordinal="Ordinal" />
 }
 else if (Block is CodeBlock fence)
 {
-    <CodeView Source="@Source" Fence="fence" Ordinal="Ordinal" />
+    <CodeView Fence="fence" Ordinal="Ordinal" />
 }
 else if (Block is QuoteBlock quote)
 {
     <blockquote>
         @foreach (Block child in quote.Children)
         {
-            <BlockView Source="@Source" Block="child" Ordinal="Ordinal" />
+            <BlockView Block="child" Ordinal="Ordinal" />
         }
     </blockquote>
 }
@@ -72,7 +72,7 @@ else if (Block is TableBlock table)
             <tr>
                 @foreach (TableCell cell in table.Header)
                 {
-                    <th><InlineView Source="@Source" Inlines="cell.Inlines" Ordinal="Ordinal" /></th>
+                    <th><InlineView Inlines="cell.Inlines" Ordinal="Ordinal" /></th>
                 }
             </tr>
         </thead>
@@ -82,7 +82,7 @@ else if (Block is TableBlock table)
                 <tr>
                     @foreach (TableCell cell in row)
                     {
-                        <td><InlineView Source="@Source" Inlines="cell.Inlines" Ordinal="Ordinal" /></td>
+                        <td><InlineView Inlines="cell.Inlines" Ordinal="Ordinal" /></td>
                     }
                 </tr>
             }
@@ -97,16 +97,16 @@ else if (Block is RuleBlock)
 else if (Block is DetailsBlock details)
 {
     <details>
-        <summary><InlineView Source="@Source" Inlines="details.Summary" Ordinal="Ordinal" /></summary>
+        <summary><InlineView Inlines="details.Summary" Ordinal="Ordinal" /></summary>
         @foreach (Block child in details.Children)
         {
-            <BlockView Source="@Source" Block="child" Ordinal="Ordinal" />
+            <BlockView Block="child" Ordinal="Ordinal" />
         }
     </details>
 }
 
 @code {
-    [Parameter, EditorRequired]
+    [CascadingParameter(Name = "Source")]
     public string Source { get; set; } = "";
 
     [Parameter, EditorRequired]

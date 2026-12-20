@@ -7,6 +7,9 @@
         <CascadingValue Value="ok.Document.Decisions">
         <CascadingValue Value="Review">
         <CascadingValue Name="Annotations" Value="Annotations">
+        @* Source is cascaded, not passed: Blazor Server writes every string parameter of an inserted component into
+           the render batch, so a parameter would send the whole plan once per component. *@
+        <CascadingValue Name="Source" Value="Markdown">
         <CascadingValue Name="LockedKeys" Value="LockedKeys">
         <CascadingValue Name="ToggleLock" Value="ToggleLock">
         <CascadingValue Value="links">
@@ -18,17 +21,18 @@
                 <div class="locked-section" data-locked-section>
                     @for (int inner = index; inner < end; inner++)
                     {
-                        <BlockView Source="@Markdown" Block="ok.Document.Blocks[inner]" Ordinal="inner" ReviewId="@ReviewId" BlockKey="@Key(ok, inner)" />
+                        <BlockView Block="ok.Document.Blocks[inner]" Ordinal="inner" ReviewId="@ReviewId" BlockKey="@Key(ok, inner)" />
                     }
                 </div>
                 index = end - 1;
             }
             else
             {
-                <BlockView Source="@Markdown" Block="ok.Document.Blocks[index]" Ordinal="index" ReviewId="@ReviewId" BlockKey="@Key(ok, index)" />
+                <BlockView Block="ok.Document.Blocks[index]" Ordinal="index" ReviewId="@ReviewId" BlockKey="@Key(ok, index)" />
             }
         }
-        <ReferenceList Source="@Markdown" Document="ok.Document" />
+        <ReferenceList Document="ok.Document" />
+        </CascadingValue>
         </CascadingValue>
         </CascadingValue>
         </CascadingValue>

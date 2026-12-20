@@ -11,14 +11,14 @@
                 <span class="diff-number">@line.OldNumber</span>
                 <span class="diff-number">@line.NewNumber</span>
                 <span class="diff-marker">@line.Marker</span>
-                <span class="diff-content" data-block-index="@Ordinal" data-seg-start="@line.Start" data-seg-end="@(line.Start + line.Text.Length)"><AnnotationText Source="@Source" Ordinal="Ordinal" Start="line.Start" End="@(line.Start + line.Text.Length)" /></span>
+                <span class="diff-content" data-block-index="@Ordinal" data-seg-start="@line.Start" data-seg-end="@(line.Start + line.Text.Length)"><AnnotationText Ordinal="Ordinal" Start="line.Start" End="@(line.Start + line.Text.Length)" /></span>
             </div>
         }
     </div>
 </div>
 
 @code {
-    [Parameter, EditorRequired]
+    [CascadingParameter(Name = "Source")]
     public string Source { get; set; } = "";
 
     [Parameter, EditorRequired]

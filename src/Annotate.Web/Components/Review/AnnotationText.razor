@@ -39,7 +39,7 @@ else
 }
 
 @code {
-    [Parameter, EditorRequired] public string Source { get; set; } = "";
+    [CascadingParameter(Name = "Source")] public string Source { get; set; } = "";
     [Parameter] public int Ordinal { get; set; }
     [Parameter] public int Start { get; set; }
     [Parameter] public int End { get; set; }
