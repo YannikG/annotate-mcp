@@ -42,6 +42,19 @@ public sealed class Mcp(HttpClient http, string? projectFolder = null, string ag
         return new Submitted(Field(text, "Review ID"), Field(text, "Document ID"), PathOf(Field(text, "Review URL")));
     }
 
+    public async Task<Submitted> ReviseDocumentAsync(string previousReviewId, string oldText, string newText)
+    {
+        string text = await CallAsync("annotate_document", new Dictionary<string, object?>
+        {
+            ["edits"] = new[] { new Dictionary<string, string> { ["oldText"] = oldText, ["newText"] = newText } },
+            ["previousReviewId"] = previousReviewId,
+            ["cwd"] = folder,
+            ["agent"] = agent,
+            ["model"] = model,
+        });
+        return new Submitted(Field(text, "Review ID"), Field(text, "Document ID"), PathOf(Field(text, "Review URL")));
+    }
+
     public async Task<string> AddImageAsync(string ownerId, string pngBase64, bool toDocument = false)
     {
         string text = await CallAsync("add_image", new Dictionary<string, object?>

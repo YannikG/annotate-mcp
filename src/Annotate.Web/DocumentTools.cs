@@ -1,5 +1,7 @@
 using System.ComponentModel;
 
+using Annotate.Plans.Application;
+
 using ModelContextProtocol.Server;
 
 namespace Annotate.Web;
@@ -12,7 +14,7 @@ internal sealed class DocumentTools
         IDocumentHost host,
         IHttpContextAccessor http,
         McpServer server,
-        string document,
+        [Description("The full document Markdown. Required on a first revision. Leave it out when you send edits.")] string? document = null,
         string? summary = null,
         string? previousReviewId = null,
         string? sessionId = null,
@@ -21,6 +23,7 @@ internal sealed class DocumentTools
         [Description("Required. Exact model id currently generating this document. Send it on every call.")] string? model = null,
         [Description("Optional. The document title. It names the topic and stays stable across revisions; never put a revision number in it. Send it to set or change the title. Without it, a revised document keeps its title, and a new one is named from summary or its first heading.")] string? title = null,
         [Description("Optional. A folder path in the project's document library, such as Audits/2026. Names are separated by /, match existing folders ignoring case, and missing folders are created. It files the document on its first revision only; a later revision ignores it, and a person moves the document from then on.")] string? folder = null,
+        [Description("Optional. Instead of the full text on a later revision: a list of {oldText, newText} that changes the newest revision named by previousReviewId. Each oldText must occur exactly once in the text the edits before it left, and an empty newText deletes. Send edits for a small change to a long document, and the full document for a first revision or a rewrite. Never send both.")] IReadOnlyList<TextEdit>? edits = null,
         CancellationToken cancellationToken = default)
     {
         string requestHost = http.HttpContext?.Request.Host.Value ?? "";
@@ -36,7 +39,8 @@ internal sealed class DocumentTools
                 server.ClientInfo?.Name,
                 server.ClientInfo?.Version,
                 title,
-                folder),
+                folder,
+                edits),
             requestHost,
             cancellationToken);
     }

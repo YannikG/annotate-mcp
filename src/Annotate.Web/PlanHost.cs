@@ -39,7 +39,7 @@ internal sealed class PlanHost(
 
         SubmitOutcome outcome = await plans.SubmitAsync(
             new SubmitRevision(
-                submission.Plan,
+                submission.Plan ?? "",
                 submission.Summary,
                 submission.FolderPath,
                 submission.SessionId,
@@ -49,7 +49,8 @@ internal sealed class PlanHost(
                 submission.Agent,
                 submission.Model,
                 submission.ClientName,
-                submission.ClientVersion),
+                submission.ClientVersion,
+                submission.Edits),
             cancellationToken);
         if (outcome is SubmitOutcome.Archived archived)
         {
@@ -69,7 +70,7 @@ internal sealed class PlanHost(
         SubmitOutcome.Created created = (SubmitOutcome.Created)outcome;
         OpenOutcome opened = await reviews.OpenAsync(
             new ReviewRevisionId(created.Revision.Value),
-            submission.Plan,
+            created.Markdown,
             cancellationToken);
         if (opened is OpenOutcome.Refused reviewRefused)
         {
@@ -78,7 +79,7 @@ internal sealed class PlanHost(
 
         OpenOutcome.Opened review = (OpenOutcome.Opened)opened;
         OpenReview(configuration, browser, requestHost, review.Id.Value);
-        return ReferenceWarnings.Append(Pending(review.Id.Value, created.Plan.Value, created.Number, requestHost), submission.Plan);
+        return ReferenceWarnings.Append(Pending(review.Id.Value, created.Plan.Value, created.Number, requestHost), created.Markdown);
     }
 
     public async Task<string> WaitAsync(string reviewId, int? waitSeconds, CancellationToken cancellationToken)

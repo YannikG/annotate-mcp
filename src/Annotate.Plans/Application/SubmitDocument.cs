@@ -11,4 +11,5 @@ public sealed record SubmitDocument(
     string? ClientName = null,
     string? ClientVersion = null,
     string? Title = null,
-    string? Folder = null);
+    string? Folder = null,
+    IReadOnlyList<TextEdit>? Edits = null);

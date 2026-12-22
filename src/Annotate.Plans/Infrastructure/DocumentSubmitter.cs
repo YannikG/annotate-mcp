@@ -14,6 +14,19 @@ internal sealed class DocumentSubmitter(IDbContextFactory<PlansDbContext> contex
     {
         await using PlansDbContext db = await contexts.CreateDbContextAsync(cancellationToken);
         await PlansDatabase.EnsureMigratedAsync(db, cancellationToken);
+        (string resolved, string? editError) = await EditedRevision.ResolveAsync(
+            db,
+            request.Markdown,
+            request.ParentRevisionId,
+            request.Edits,
+            document: true,
+            cancellationToken);
+        if (editError is not null)
+        {
+            return new DocumentSubmitOutcome.Refused(editError);
+        }
+
+        request = request with { Markdown = resolved };
         string? title = DocumentTitle.Explicit(request.Title);
         string? error = RevisionLimits.Reject(request.Markdown, request.Summary, null, request.SessionId)
             ?? DocumentTitle.Reject(title);
@@ -297,7 +310,8 @@ internal sealed class DocumentSubmitter(IDbContextFactory<PlansDbContext> contex
             new ProjectId(projectId),
             new DocumentId(documentId),
             new RevisionId(revision.Id),
-            revision.Number);
+            revision.Number,
+            revision.Markdown);
 
     private static string? EmptyToNull(string? value) =>
         string.IsNullOrWhiteSpace(value) ? null : value.Trim();

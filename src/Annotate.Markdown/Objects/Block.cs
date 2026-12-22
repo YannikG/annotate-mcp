@@ -85,6 +85,9 @@ public sealed record CodeBlock : Block
 
     public string Body { get; }
 
+    /// <summary>False when no closing line ends the fence, so it runs to the end of its container.</summary>
+    public bool Closed { get; init; } = true;
+
     public CodeBlock(string language, string body, int start, int end, string sectionPath)
         : base(BlockKind.Code, start, end, sectionPath)
     {

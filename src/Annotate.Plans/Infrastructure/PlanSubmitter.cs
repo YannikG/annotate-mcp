@@ -16,7 +16,19 @@ internal sealed class PlanSubmitter(
     {
         await using PlansDbContext db = await contexts.CreateDbContextAsync(cancellationToken);
         await PlansDatabase.EnsureMigratedAsync(db, cancellationToken);
+        (string markdown, string? editError) = await EditedRevision.ResolveAsync(
+            db,
+            request.Markdown,
+            request.ParentRevisionId,
+            request.Edits,
+            document: false,
+            cancellationToken);
+        if (editError is not null)
+        {
+            return new SubmitOutcome.Refused(editError);
+        }
 
+        request = request with { Markdown = markdown };
         string? error = RevisionLimits.Reject(
                 request.Markdown,
                 request.Summary,
@@ -315,7 +327,8 @@ internal sealed class PlanSubmitter(
             new ProjectId(projectId),
             new PlanId(planId),
             new RevisionId(revision.Id),
-            revision.Number);
+            revision.Number,
+            revision.Markdown);
 
     private static string? EmptyToNull(string? value) =>
         string.IsNullOrWhiteSpace(value) ? null : value.Trim();

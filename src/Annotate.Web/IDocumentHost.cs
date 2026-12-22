@@ -1,3 +1,5 @@
+using Annotate.Plans.Application;
+
 namespace Annotate.Web;
 
 public interface IDocumentHost
@@ -10,7 +12,7 @@ public interface IDocumentHost
 }
 
 public sealed record DocumentSubmission(
-    string Document,
+    string? Document,
     string? Summary,
     string? PreviousReviewId,
     string? SessionId,
@@ -20,4 +22,5 @@ public sealed record DocumentSubmission(
     string? ClientName,
     string? ClientVersion,
     string? Title = null,
-    string? Folder = null);
+    string? Folder = null,
+    IReadOnlyList<TextEdit>? Edits = null);

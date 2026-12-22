@@ -24,7 +24,7 @@ A document is Markdown that stays open across many rounds. It has no approval: t
 ## Results
 
 - `accepted`: the review is closed and the document stays editable. Do not submit again unless the user asks; then use that review id as `previousReviewId`.
-- `changes_requested`: the text under `## User feedback` is all of it: numbered phrase edits in `{-- --}}`, `{~~ ~> ~~}}`, `{++ ++}}`, and `{== ==}}{{>> <<}}` marks, `blockId:` notes, and answers under `### Decisions`. Revise, then call `annotate_document` once with `previousReviewId` set to that review id. Follow [references/revision-checklist.md](references/revision-checklist.md).
+- `changes_requested`: the text under `## User feedback` is all of it: numbered phrase edits in `{-- --}}`, `{~~ ~> ~~}}`, `{++ ++}}`, and `{== ==}}{{>> <<}}` marks, `blockId:` notes, and answers under `### Decisions`. Revise, then call `annotate_document` once with `previousReviewId` set to that review id. For a small change, send `edits` (`oldText` and `newText` pairs) instead of the whole `document`. Follow [references/revision-checklist.md](references/revision-checklist.md).
 - `read_only`: do not submit. Ask the user before changing anything. A submit to a read-only document is refused.
 - The document or its project is archived: ask the user what to do and do not submit until they answer.
 

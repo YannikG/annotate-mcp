@@ -6,7 +6,7 @@ public abstract record SubmitOutcome
     {
     }
 
-    public sealed record Created(ProjectId Project, PlanId Plan, RevisionId Revision, int Number) : SubmitOutcome;
+    public sealed record Created(ProjectId Project, PlanId Plan, RevisionId Revision, int Number, string Markdown) : SubmitOutcome;
 
     public sealed record Refused(string Error) : SubmitOutcome;
 

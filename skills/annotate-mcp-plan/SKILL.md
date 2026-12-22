@@ -18,7 +18,7 @@ A plan is Markdown that a person approves before you implement it. Each submit s
 ## Results
 
 - `plan_status=approved`: go ahead. The result repeats the Plan ID.
-- `plan_status=rejected`: the person requested changes. The text under `## User feedback` is all of it; there is nothing else to fetch. Revise, then call `annotate_plan` once with `previousReviewId` set to that review id. Follow [references/revision-checklist.md](references/revision-checklist.md).
+- `plan_status=rejected`: the person requested changes. The text under `## User feedback` is all of it; there is nothing else to fetch. Revise, then call `annotate_plan` once with `previousReviewId` set to that review id. For a small change, send `edits` (`oldText` and `newText` pairs) instead of the whole `plan`. Follow [references/revision-checklist.md](references/revision-checklist.md).
 - `unknown or expired reviewId`: submit the plan again.
 - The plan or its project is archived: ask the user what to do and do not submit until they answer.
 

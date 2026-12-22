@@ -31,6 +31,7 @@ These are the tools the agent calls. You mostly see their results: a new revisio
 
 - `agent` and `model` are required on every submit. They show in the line under the title and on the dashboard.
 - `cwd`, the agent's working directory, picks the project. A later revision must come from the same folder.
+- `plan` or `document` is the full Markdown. On a later revision the agent can send `edits` instead: pairs of `oldText` and `newText` that change the newest revision, each `oldText` occurring exactly once. You still review the whole new revision and its diff. An edit that does not apply stores nothing, and the agent is told what to fix.
 - `summary` sets a plan's title. Without it, the first heading is the title.
 - `title` sets a document's title. It must name the topic, not a revision: "Rev. 3" or "v2" in it is refused.
 - `folder`, such as `Audits/2026`, files a new document in that folder.

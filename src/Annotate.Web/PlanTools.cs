@@ -1,5 +1,7 @@
 using System.ComponentModel;
 
+using Annotate.Plans.Application;
+
 using ModelContextProtocol.Server;
 
 namespace Annotate.Web;
@@ -12,7 +14,7 @@ internal sealed class PlanTools
         IPlanHost host,
         IHttpContextAccessor http,
         McpServer server,
-        string plan,
+        [Description("The full plan Markdown. Required on a first revision. Leave it out when you send edits.")] string? plan = null,
         string? summary = null,
         string? previousReviewId = null,
         string? sessionId = null,
@@ -21,6 +23,7 @@ internal sealed class PlanTools
         string? acceptanceCriteria = null,
         [Description("Required. Agent product making this call, for example Cursor, Claude Code, or Codex CLI.")] string? agent = null,
         [Description("Required. Exact model id currently generating this plan. Send it on every call.")] string? model = null,
+        [Description("Optional. Instead of the full text on a later revision: a list of {oldText, newText} that changes the newest revision named by previousReviewId. Each oldText must occur exactly once in the text the edits before it left, and an empty newText deletes. Send edits for a small change to a long plan, and the full plan for a first revision or a rewrite. Never send both.")] IReadOnlyList<TextEdit>? edits = null,
         CancellationToken cancellationToken = default)
     {
         string requestHost = http.HttpContext?.Request.Host.Value ?? "";
@@ -36,7 +39,8 @@ internal sealed class PlanTools
                 agent,
                 model,
                 server.ClientInfo?.Name,
-                server.ClientInfo?.Version),
+                server.ClientInfo?.Version,
+                edits),
             requestHost,
             cancellationToken);
     }
