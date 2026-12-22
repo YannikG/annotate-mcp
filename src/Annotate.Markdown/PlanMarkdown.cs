@@ -49,6 +49,8 @@ public static class PlanMarkdown
         Figure: Request flow {#fig:flow}
 
         Once a revision has a definition, a [^key] without one refuses the submit; once it has a caption, a [@fig:key] or [@tab:key] without one does too. Without any definition or caption the brackets stay plain text. A definition that nothing cites is a warning.
+
+        A later revision can send edits instead of the whole text: pairs of oldText and newText that change the newest revision, applied in order. Each oldText occurs exactly once in the text the edits before it left; an empty newText deletes. Edits reach one table row or one line inside a fence. Send the whole text for a first revision or a rewrite.
         """;
 
     public static ParseOutcome Parse(string source)

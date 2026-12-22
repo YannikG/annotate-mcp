@@ -11,4 +11,5 @@ public sealed record SubmitRevision(
     string? Agent = null,
     string? Model = null,
     string? ClientName = null,
-    string? ClientVersion = null);
+    string? ClientVersion = null,
+    IReadOnlyList<TextEdit>? Edits = null);

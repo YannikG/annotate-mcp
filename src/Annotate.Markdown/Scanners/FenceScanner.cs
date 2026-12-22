@@ -40,7 +40,10 @@ internal static class FenceScanner
             next = limit;
         }
 
-        block = new CodeBlock(open.Language, source[bodyStart..bodyEnd], lines[index].Start, blockEnd, sectionPath);
+        block = new CodeBlock(open.Language, source[bodyStart..bodyEnd], lines[index].Start, blockEnd, sectionPath)
+        {
+            Closed = cursor < limit,
+        };
         return true;
     }
 

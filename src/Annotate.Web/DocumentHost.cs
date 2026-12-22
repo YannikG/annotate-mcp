@@ -37,7 +37,7 @@ internal sealed class DocumentHost(
 
         DocumentSubmitOutcome outcome = await documents.SubmitAsync(
             new SubmitDocument(
-                submission.Document,
+                submission.Document ?? "",
                 submission.Summary,
                 submission.FolderPath,
                 submission.SessionId,
@@ -47,7 +47,8 @@ internal sealed class DocumentHost(
                 submission.ClientName,
                 submission.ClientVersion,
                 submission.Title,
-                submission.Folder),
+                submission.Folder,
+                submission.Edits),
             cancellationToken);
         return outcome switch
         {
@@ -55,7 +56,7 @@ internal sealed class DocumentHost(
             DocumentSubmitOutcome.DocumentArchived archived => ArchivedDocument(archived.Title),
             DocumentSubmitOutcome.ReadOnlyDocument readOnly => ReadOnly(readOnly.Title),
             DocumentSubmitOutcome.Refused refused => Error(refused.Error),
-            DocumentSubmitOutcome.Created created => await Opened(created, submission.Document, requestHost, cancellationToken),
+            DocumentSubmitOutcome.Created created => await Opened(created, requestHost, cancellationToken),
             _ => throw new InvalidOperationException("Document submit was not recognised."),
         };
     }
@@ -133,13 +134,12 @@ internal sealed class DocumentHost(
 
     private async Task<string> Opened(
         DocumentSubmitOutcome.Created created,
-        string markdown,
         string requestHost,
         CancellationToken cancellationToken)
     {
         OpenOutcome opened = await reviews.OpenAsync(
             new ReviewRevisionId(created.Revision.Value),
-            markdown,
+            created.Markdown,
             cancellationToken);
         if (opened is OpenOutcome.Refused refused)
         {
@@ -159,7 +159,7 @@ internal sealed class DocumentHost(
             }
         }
 
-        return ReferenceWarnings.Append(Pending(review.Id.Value, created.Document.Value, created.Number, requestHost), markdown);
+        return ReferenceWarnings.Append(Pending(review.Id.Value, created.Document.Value, created.Number, requestHost), created.Markdown);
     }
 
     private int WaitSeconds(int? waitSeconds)

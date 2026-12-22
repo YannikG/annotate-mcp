@@ -5,6 +5,7 @@ sources:
   - https://github.com/YannikG/annotate-mcp/issues/35
   - https://github.com/YannikG/annotate-mcp/issues/52
   - https://github.com/YannikG/annotate-mcp/issues/37
+  - https://github.com/YannikG/annotate-mcp/issues/85
 ---
 
 # Spec: Submit a document via MCP
@@ -14,6 +15,8 @@ sources:
 - Accept `annotate_document` and return pending plus a review URL without waiting for the person.
 - Require `agent` and `model` on every submit. Refuse and insert nothing when either is missing.
 - Accept `previousReviewId` to attach the next revision after changes were requested.
+- Accept `edits` instead of the full text on a revision with `previousReviewId`: a list of `oldText` and `newText` applied in order to the newest revision, each `oldText` occurring exactly once in the text the edits before it left, an empty `newText` deleting. The result is stored and reviewed like a full submit.
+- Refuse edits and insert nothing when an `oldText` is empty, missing, or occurs more than once, when the parent is not the newest revision, when the edits leave a code fence without its closing line, when they change nothing, when there is no `previousReviewId`, and when the full text is sent as well. Each refusal says what to send instead.
 - Accept an optional `title` that sets or changes the document title. Without it, a revised document keeps its title, and a new document takes the summary or its first heading.
 - Accept an optional `folder` path, such as `Audits/2026`, on the first revision of a document. Names match existing folders ignoring case, missing folders are created, and the document is filed in the last one. A bad name is refused and inserts nothing. A later revision ignores `folder`.
 - Refuse a `title` that names a revision, and insert nothing: `rev` or `revision` with a number or roman numeral (`Rev. 3: …`, `rev-3`, `Revision #3`, `Revision II`), `draft` with a number (`Draft 2`), and `v3` or `Version 2` as the whole title, at its start, or at its end (`v3: …`, `… (v2)`).
@@ -57,4 +60,4 @@ sources:
 
 ## Verification
 
-Call `annotate_document`, open the review URL, and confirm Approve and Auto-close are absent and Accept is present. Add a draft and confirm Accept is disabled; remove it, accept, and confirm the document page opens without Review open, the dropdown shows Accepted, and `await_document_review` returns `accepted`. Lock a block, confirm a changed revision is refused and `annotate_block` writes nothing. Set read-only and confirm `await_document_review` returns `read_only`.
+Call `annotate_document`, open the review URL, and confirm Approve and Auto-close are absent and Accept is present. Add a draft and confirm Accept is disabled; remove it, accept, and confirm the document page opens without Review open, the dropdown shows Accepted, and `await_document_review` returns `accepted`. Lock a block, confirm a changed revision is refused and `annotate_block` writes nothing. Set read-only and confirm `await_document_review` returns `read_only`. On a document of more than 1000 lines, send one edit that changes one line and confirm the changes page shows only that line changed.

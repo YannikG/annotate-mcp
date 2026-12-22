@@ -10,5 +10,6 @@ Check each point before you call `annotate_document` with `previousReviewId`.
 - `title` is left out, so the title stays. `summary` says in one line what changed in this revision, at most 300 characters.
 - `folder` is left out; it only applies to the first revision.
 - `previousReviewId` is the review id from the result you are answering.
+- A small change to a long document goes as `edits` instead of `document`: each `oldText` copied exactly from the newest revision and long enough to occur once, `newText` the replacement, empty to delete. Edits apply in order, each to the text the ones before it left. A first revision, a rewrite, or a change to most of the text goes as the full `document`. Never send both.
 - `agent` and `model` are sent again, and `cwd` is the same folder as before.
 - Submit once per review, then send the new Review URL and wait again.

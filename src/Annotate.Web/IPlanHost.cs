@@ -1,3 +1,5 @@
+using Annotate.Plans.Application;
+
 namespace Annotate.Web;
 
 public interface IPlanHost
@@ -18,7 +20,7 @@ public interface IPlanHost
 }
 
 public sealed record PlanSubmission(
-    string Plan,
+    string? Plan,
     string? Summary,
     string? PreviousReviewId,
     string? SessionId,
@@ -28,4 +30,5 @@ public sealed record PlanSubmission(
     string? Agent = null,
     string? Model = null,
     string? ClientName = null,
-    string? ClientVersion = null);
+    string? ClientVersion = null,
+    IReadOnlyList<TextEdit>? Edits = null);
